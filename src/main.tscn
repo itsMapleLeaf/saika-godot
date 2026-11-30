@@ -1,8 +1,7 @@
 [gd_scene format=3 uid="uid://b78omdhvmw20n"]
 
-[ext_resource type="Script" uid="uid://chw2cg8eh5vw6" path="res://src/main.kt" id="1_eewff"]
+[ext_resource type="Script" uid="uid://pot4tx5hmxvq" path="res://src/main.kt" id="1_eewff"]
 [ext_resource type="Theme" uid="uid://dqu08nbc0xek8" path="res://assets/theme.tres" id="1_gh0ne"]
-[ext_resource type="PackedScene" uid="uid://dm5k2uwhh6grb" path="res://src/components/server_nav_item.tscn" id="3_5q4o7"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_5q4o7"]
 
@@ -43,6 +42,7 @@ theme_override_styles/panel = SubResource("StyleBoxEmpty_5q4o7")
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxEmpty_3cfgd")
 horizontal_scroll_mode = 0
+scroll_hint_mode = 1
 
 [node name="MarginContainer" type="MarginContainer" parent="MarginContainer/BoxContainer/ServerListPanel/ScrollContainer" unique_id=42486627]
 layout_mode = 2
@@ -58,16 +58,17 @@ layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 
-[node name="ServerItem" parent="MarginContainer/BoxContainer/ServerListPanel/ScrollContainer/MarginContainer/ServerList" unique_id=2084126249 instance=ExtResource("3_5q4o7")]
+[node name="ServerNavItem" parent="MarginContainer/BoxContainer/ServerListPanel/ScrollContainer/MarginContainer/ServerList" unique_id=2084126249 instance_placeholder="res://src/components/server_nav_item.tscn"]
+unique_name_in_owner = true
 layout_mode = 2
 
-[node name="ServerItem2" parent="MarginContainer/BoxContainer/ServerListPanel/ScrollContainer/MarginContainer/ServerList" unique_id=1303748448 instance=ExtResource("3_5q4o7")]
+[node name="ServerNavItem2" parent="MarginContainer/BoxContainer/ServerListPanel/ScrollContainer/MarginContainer/ServerList" unique_id=182524479 instance_placeholder="res://src/components/server_nav_item.tscn"]
 layout_mode = 2
 
-[node name="ServerItem3" parent="MarginContainer/BoxContainer/ServerListPanel/ScrollContainer/MarginContainer/ServerList" unique_id=1441421543 instance=ExtResource("3_5q4o7")]
+[node name="ServerNavItem3" parent="MarginContainer/BoxContainer/ServerListPanel/ScrollContainer/MarginContainer/ServerList" unique_id=1722583522 instance_placeholder="res://src/components/server_nav_item.tscn"]
 layout_mode = 2
 
-[node name="ServerItem4" parent="MarginContainer/BoxContainer/ServerListPanel/ScrollContainer/MarginContainer/ServerList" unique_id=307749171 instance=ExtResource("3_5q4o7")]
+[node name="ServerNavItem4" parent="MarginContainer/BoxContainer/ServerListPanel/ScrollContainer/MarginContainer/ServerList" unique_id=58568433 instance_placeholder="res://src/components/server_nav_item.tscn"]
 layout_mode = 2
 
 [node name="SessionContent" type="VBoxContainer" parent="MarginContainer/BoxContainer" unique_id=1743015045]

@@ -1,4 +1,4 @@
-package game.shared
+package app.shared
 
 fun joinLines(vararg lines: String) =
     lines.joinToString("\n")

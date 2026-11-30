@@ -30,7 +30,7 @@ theme_override_constants/separation = 1
 [node name="SlotName" type="Label" parent="MarginContainer/VBoxContainer" unique_id=1768543661]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_font_sizes/font_size = 24
+theme_override_font_sizes/font_size = 18
 theme_override_styles/normal = SubResource("StyleBoxEmpty_p7tn7")
 text = "SlotName"
 vertical_alignment = 1
@@ -39,6 +39,7 @@ vertical_alignment = 1
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.76862746, 0.76862746, 0.76862746, 1)
+theme_override_font_sizes/font_size = 13
 theme_override_styles/normal = SubResource("StyleBoxEmpty_p7tn7")
 text = "GameName"
 vertical_alignment = 1

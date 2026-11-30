@@ -1,4 +1,4 @@
-package game
+package app
 
 import godot.annotation.Script
 import godot.api.Node

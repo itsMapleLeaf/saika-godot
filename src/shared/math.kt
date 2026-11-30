@@ -1,4 +1,4 @@
-package game.shared
+package app.shared
 
 import godot.global.GD
 import kotlin.math.roundToInt

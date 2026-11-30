@@ -1,4 +1,4 @@
-package game.shared
+package app.shared
 
 import godot.api.InstancePlaceholder
 import godot.api.Node

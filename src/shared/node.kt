@@ -1,4 +1,4 @@
-package game.shared
+package app.shared
 
 import godot.api.CanvasItem
 import godot.api.InstancePlaceholder
