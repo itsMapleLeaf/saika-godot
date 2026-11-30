@@ -1,0 +1,14 @@
+[gd_resource type="Theme" format=3 uid="uid://dqu08nbc0xek8"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_x8exs"]
+bg_color = Color(1, 1, 1, 0.03529412)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[resource]
+BoxContainer/constants/separation = 8
+HBoxContainer/constants/separation = 8
+PanelContainer/styles/panel = SubResource("StyleBoxFlat_x8exs")
+VBoxContainer/constants/separation = 8

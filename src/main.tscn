@@ -1,0 +1,97 @@
+[gd_scene format=3 uid="uid://b78omdhvmw20n"]
+
+[ext_resource type="Script" uid="uid://chw2cg8eh5vw6" path="res://src/main.kt" id="1_eewff"]
+[ext_resource type="Theme" uid="uid://dqu08nbc0xek8" path="res://assets/theme.tres" id="1_gh0ne"]
+[ext_resource type="PackedScene" uid="uid://dm5k2uwhh6grb" path="res://src/components/server_nav_item.tscn" id="3_5q4o7"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_5q4o7"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_3cfgd"]
+
+[node name="Main" type="Control" unique_id=424040276]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("1_gh0ne")
+script = ExtResource("1_eewff")
+
+[node name="MarginContainer" type="MarginContainer" parent="." unique_id=211478332]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 8
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 8
+theme_override_constants/margin_bottom = 8
+
+[node name="BoxContainer" type="HBoxContainer" parent="MarginContainer" unique_id=1306109349]
+layout_mode = 2
+theme = ExtResource("1_gh0ne")
+
+[node name="ServerListPanel" type="PanelContainer" parent="MarginContainer/BoxContainer" unique_id=1125842552]
+custom_minimum_size = Vector2(300, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxEmpty_5q4o7")
+
+[node name="ScrollContainer" type="ScrollContainer" parent="MarginContainer/BoxContainer/ServerListPanel" unique_id=1715252154]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxEmpty_3cfgd")
+horizontal_scroll_mode = 0
+
+[node name="MarginContainer" type="MarginContainer" parent="MarginContainer/BoxContainer/ServerListPanel/ScrollContainer" unique_id=42486627]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/margin_left = 0
+theme_override_constants/margin_right = 8
+theme_override_constants/margin_bottom = 0
+
+[node name="ServerList" type="VBoxContainer" parent="MarginContainer/BoxContainer/ServerListPanel/ScrollContainer/MarginContainer" unique_id=1451010053]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="ServerItem" parent="MarginContainer/BoxContainer/ServerListPanel/ScrollContainer/MarginContainer/ServerList" unique_id=2084126249 instance=ExtResource("3_5q4o7")]
+layout_mode = 2
+
+[node name="ServerItem2" parent="MarginContainer/BoxContainer/ServerListPanel/ScrollContainer/MarginContainer/ServerList" unique_id=1303748448 instance=ExtResource("3_5q4o7")]
+layout_mode = 2
+
+[node name="ServerItem3" parent="MarginContainer/BoxContainer/ServerListPanel/ScrollContainer/MarginContainer/ServerList" unique_id=1441421543 instance=ExtResource("3_5q4o7")]
+layout_mode = 2
+
+[node name="ServerItem4" parent="MarginContainer/BoxContainer/ServerListPanel/ScrollContainer/MarginContainer/ServerList" unique_id=307749171 instance=ExtResource("3_5q4o7")]
+layout_mode = 2
+
+[node name="SessionContent" type="VBoxContainer" parent="MarginContainer/BoxContainer" unique_id=1743015045]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="HBoxContainer" type="HBoxContainer" parent="MarginContainer/BoxContainer/SessionContent" unique_id=1662484235]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="Panel" type="PanelContainer" parent="MarginContainer/BoxContainer/SessionContent/HBoxContainer" unique_id=1083983465]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Panel2" type="PanelContainer" parent="MarginContainer/BoxContainer/SessionContent/HBoxContainer" unique_id=132595880]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Panel" type="PanelContainer" parent="MarginContainer/BoxContainer/SessionContent" unique_id=1294188865]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="Panel2" type="PanelContainer" parent="MarginContainer/BoxContainer/SessionContent" unique_id=534086507]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3

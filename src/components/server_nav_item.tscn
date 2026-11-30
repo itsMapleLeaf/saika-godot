@@ -1,0 +1,20 @@
+[gd_scene format=3 uid="uid://dm5k2uwhh6grb"]
+
+[ext_resource type="PackedScene" uid="uid://ckfe783mikdbq" path="res://src/components/slot_nav_item.tscn" id="1_1fbbf"]
+
+[node name="ServerNavItem" type="FoldableContainer" unique_id=2084126249]
+offset_right = 162.0
+offset_bottom = 94.0
+title = "ServerName"
+
+[node name="VBoxContainer" type="VBoxContainer" parent="." unique_id=1474326499]
+layout_mode = 2
+
+[node name="SlotNavItem" parent="VBoxContainer" unique_id=1733788706 instance=ExtResource("1_1fbbf")]
+layout_mode = 2
+
+[node name="SlotNavItem2" parent="VBoxContainer" unique_id=9162285 instance=ExtResource("1_1fbbf")]
+layout_mode = 2
+
+[node name="SlotNavItem3" parent="VBoxContainer" unique_id=1853929549 instance=ExtResource("1_1fbbf")]
+layout_mode = 2

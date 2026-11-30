@@ -1,0 +1,7 @@
+[configuration]
+entry_symbol = "godot_analyzer_windows_focus_init"
+compatibility_minimum = "4.3"
+
+[libraries]
+windows.editor.x86_64 = "res://addons/godot_analyzer/.windows-focus-x86_64.dll"
+windows.editor.arm64 = "res://addons/godot_analyzer/.windows-focus-arm64.dll"
