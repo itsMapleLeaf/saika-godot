@@ -1,4 +1,4 @@
 [gd_resource type="ColorPalette" format=3 uid="uid://bascbbt61v02a"]
 
 [resource]
-colors = PackedColorArray(0.76862746, 0.76862746, 0.76862746, 1, 1, 1, 1, 1)
+colors = PackedColorArray(0.76862746, 0.76862746, 0.76862746, 1, 1, 1, 1, 1, 0.13725491, 0.09411765, 0.09803922, 1)

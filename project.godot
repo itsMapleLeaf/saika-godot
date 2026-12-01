@@ -40,8 +40,13 @@ folder_colors={
 "res://jvm/": "gray",
 "res://src/components/": "green",
 "res://src/data/": "yellow",
+"res://src/helpers/": "blue",
 "res://src/shared/": "blue"
 }
+
+[gui]
+
+theme/custom="uid://dqu08nbc0xek8"
 
 [input]
 
@@ -58,4 +63,4 @@ debug_quit={
 [rendering]
 
 rendering_device/driver.windows="d3d12"
-environment/defaults/default_clear_color=Color(0.17885074, 0.12345681, 0.12878132, 1)
+environment/defaults/default_clear_color=Color(0.13725491, 0.09411765, 0.09803922, 1)

@@ -2,8 +2,7 @@
 
 [ext_resource type="Script" uid="uid://pot4tx5hmxvq" path="res://src/main.kt" id="1_eewff"]
 [ext_resource type="Theme" uid="uid://dqu08nbc0xek8" path="res://assets/theme.tres" id="1_gh0ne"]
-
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_5q4o7"]
+[ext_resource type="PackedScene" uid="uid://dxejfyyi42g1k" path="res://src/components/new_server_button.tscn" id="3_5q4o7"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_3cfgd"]
 
@@ -33,18 +32,32 @@ theme_override_constants/margin_bottom = 8
 layout_mode = 2
 theme = ExtResource("1_gh0ne")
 
-[node name="ServerListPanel" type="PanelContainer" parent="MarginContainer/BoxContainer" unique_id=1125842552]
+[node name="LeftSidebar" type="PanelContainer" parent="MarginContainer/BoxContainer" unique_id=1760542958]
+layout_mode = 2
+
+[node name="MarginContainer" type="MarginContainer" parent="MarginContainer/BoxContainer/LeftSidebar" unique_id=1885336764]
+layout_mode = 2
+theme_override_constants/margin_left = 8
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 8
+theme_override_constants/margin_bottom = 8
+
+[node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer/BoxContainer/LeftSidebar/MarginContainer" unique_id=1311535262]
 custom_minimum_size = Vector2(300, 0)
 layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxEmpty_5q4o7")
 
-[node name="ScrollContainer" type="ScrollContainer" parent="MarginContainer/BoxContainer/ServerListPanel" unique_id=1715252154]
+[node name="NewServerButton" parent="MarginContainer/BoxContainer/LeftSidebar/MarginContainer/VBoxContainer" unique_id=1286593175 instance=ExtResource("3_5q4o7")]
+unique_name_in_owner = true
 layout_mode = 2
+
+[node name="ScrollContainer" type="ScrollContainer" parent="MarginContainer/BoxContainer/LeftSidebar/MarginContainer/VBoxContainer" unique_id=1715252154]
+layout_mode = 2
+size_flags_vertical = 3
 theme_override_styles/panel = SubResource("StyleBoxEmpty_3cfgd")
 horizontal_scroll_mode = 0
 scroll_hint_mode = 1
 
-[node name="MarginContainer" type="MarginContainer" parent="MarginContainer/BoxContainer/ServerListPanel/ScrollContainer" unique_id=42486627]
+[node name="MarginContainer" type="MarginContainer" parent="MarginContainer/BoxContainer/LeftSidebar/MarginContainer/VBoxContainer/ScrollContainer" unique_id=42486627]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
@@ -52,23 +65,22 @@ theme_override_constants/margin_left = 0
 theme_override_constants/margin_right = 8
 theme_override_constants/margin_bottom = 0
 
-[node name="ServerList" type="VBoxContainer" parent="MarginContainer/BoxContainer/ServerListPanel/ScrollContainer/MarginContainer" unique_id=1451010053]
+[node name="ServerList" type="VBoxContainer" parent="MarginContainer/BoxContainer/LeftSidebar/MarginContainer/VBoxContainer/ScrollContainer/MarginContainer" unique_id=1451010053]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 
-[node name="ServerNavItem" parent="MarginContainer/BoxContainer/ServerListPanel/ScrollContainer/MarginContainer/ServerList" unique_id=2084126249 instance_placeholder="res://src/components/server_nav_item.tscn"]
-unique_name_in_owner = true
+[node name="ServerTab" parent="MarginContainer/BoxContainer/LeftSidebar/MarginContainer/VBoxContainer/ScrollContainer/MarginContainer/ServerList" unique_id=2084126249 instance_placeholder="res://src/components/server_tab.tscn"]
 layout_mode = 2
 
-[node name="ServerNavItem2" parent="MarginContainer/BoxContainer/ServerListPanel/ScrollContainer/MarginContainer/ServerList" unique_id=182524479 instance_placeholder="res://src/components/server_nav_item.tscn"]
+[node name="ServerTab2" parent="MarginContainer/BoxContainer/LeftSidebar/MarginContainer/VBoxContainer/ScrollContainer/MarginContainer/ServerList" unique_id=1521632879 instance_placeholder="res://src/components/server_tab.tscn"]
 layout_mode = 2
 
-[node name="ServerNavItem3" parent="MarginContainer/BoxContainer/ServerListPanel/ScrollContainer/MarginContainer/ServerList" unique_id=1722583522 instance_placeholder="res://src/components/server_nav_item.tscn"]
+[node name="ServerTab3" parent="MarginContainer/BoxContainer/LeftSidebar/MarginContainer/VBoxContainer/ScrollContainer/MarginContainer/ServerList" unique_id=1701986117 instance_placeholder="res://src/components/server_tab.tscn"]
 layout_mode = 2
 
-[node name="ServerNavItem4" parent="MarginContainer/BoxContainer/ServerListPanel/ScrollContainer/MarginContainer/ServerList" unique_id=58568433 instance_placeholder="res://src/components/server_nav_item.tscn"]
+[node name="ServerTab4" parent="MarginContainer/BoxContainer/LeftSidebar/MarginContainer/VBoxContainer/ScrollContainer/MarginContainer/ServerList" unique_id=1749555175 instance_placeholder="res://src/components/server_tab.tscn"]
 layout_mode = 2
 
 [node name="SessionContent" type="VBoxContainer" parent="MarginContainer/BoxContainer" unique_id=1743015045]

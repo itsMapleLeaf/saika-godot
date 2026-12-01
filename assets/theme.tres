@@ -1,7 +1,32 @@
 [gd_resource type="Theme" format=3 uid="uid://dqu08nbc0xek8"]
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_y61vb"]
+content_margin_left = 4.0
+content_margin_top = 4.0
+content_margin_right = 4.0
+content_margin_bottom = 4.0
+bg_color = Color(1, 1, 1, 0.13333334)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+corner_detail = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_5x3i2"]
+content_margin_left = 4.0
+content_margin_top = 0.0
+content_margin_right = 4.0
+content_margin_bottom = 0.0
+bg_color = Color(0.1, 0.1, 0.1, 0.6)
+draw_center = false
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+corner_detail = 6
+
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_x8exs"]
-bg_color = Color(1, 1, 1, 0.03529412)
+bg_color = Color(0.18039216, 0.12156863, 0.12941177, 1)
 corner_radius_top_left = 4
 corner_radius_top_right = 4
 corner_radius_bottom_right = 4
@@ -10,5 +35,9 @@ corner_radius_bottom_left = 4
 [resource]
 BoxContainer/constants/separation = 8
 HBoxContainer/constants/separation = 8
+HScrollBar/styles/grabber = SubResource("StyleBoxFlat_y61vb")
+HScrollBar/styles/scroll = SubResource("StyleBoxFlat_5x3i2")
 PanelContainer/styles/panel = SubResource("StyleBoxFlat_x8exs")
 VBoxContainer/constants/separation = 8
+VScrollBar/styles/grabber = SubResource("StyleBoxFlat_y61vb")
+VScrollBar/styles/scroll = SubResource("StyleBoxFlat_5x3i2")
