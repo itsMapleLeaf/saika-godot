@@ -19,7 +19,7 @@ import godot.global.GD
 import io.ktor.client.*
 import io.ktor.client.engine.cio.*
 import io.ktor.client.plugins.websocket.*
-import io.ktor.websocket.*
+import io.ktor.serialization.kotlinx.*
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -52,6 +52,7 @@ class Main : Node() {
         }
 
         render()
+        connect()
     }
 
     fun addServer(server: Server) {
@@ -67,15 +68,16 @@ class Main : Node() {
     }
 
     fun connect() {
-        val client = HttpClient(CIO) {
-            install(WebSockets) {
-                pingIntervalMillis = 20_000
-            }
-        }
-
         val json = Json {
             namingStrategy = JsonNamingStrategy.SnakeCase
             ignoreUnknownKeys = true
+        }
+
+        val client = HttpClient(CIO) {
+            install(WebSockets) {
+                pingIntervalMillis = 20_000
+                contentConverter = KotlinxWebsocketSerializationConverter(json)
+            }
         }
 
         launch {
@@ -83,19 +85,9 @@ class Main : Node() {
                 GD.print("Connected")
 
                 while (true) {
-                    val frame = incoming.receive() as? Frame.Text ?: continue
-                    val data = frame.readText()
-                    GD.print("Message data: $data")
-
-                    val commands = try {
-                        json.decodeFromString<List<AP.IncomingCommand>>(data)
-                    } catch (e: Exception) {
-                        GD.printErr("Decode failure: ", e)
-                        continue
-                    }
-
+                    val commands = receiveDeserialized<List<AP.IncomingCommand>>()
                     for (command in commands) {
-                        GD.print(command)
+                        GD.print("Received command: $command")
                     }
                 }
             }
