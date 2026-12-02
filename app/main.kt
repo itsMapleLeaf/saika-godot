@@ -18,8 +18,6 @@ private const val SAVE_FILE_PATH = "user://servers.json"
 class Main : Node() {
     val servers = mutableListOf<Server>()
 
-    val serverTabScene = loadSceneAs<ServerTab>("res://src/components/server_tab.tscn")
-
     val serverListNode by lazy { ensureNode<Control>("%ServerList") }
     val firstServerForm by lazy { ensureNode<ServerForm>("%FirstServerForm") }
     val newServerButton by lazyNode<NewServerButton>("%NewServerButton")
@@ -60,6 +58,7 @@ class Main : Node() {
 
         mainRoute.show()
 
+        val serverTabScene = loadSceneAs<ServerTab>("res://src/components/server_tab.tscn")
         serverListNode.mapToChildren(servers) { server ->
             serverTabScene.instantiate().also {
                 it.render(server)

@@ -11,15 +11,14 @@ config_version=5
 [application]
 
 config/name="Saika"
-run/main_scene="uid://b78omdhvmw20n"
+run/main_scene="uid://dxtj8fr33ld78"
 config/features=PackedStringArray("4.7", "Forward Plus")
 
 [display]
 
 window/size/viewport_width=1280
 window/size/viewport_height=720
-window/stretch/mode="canvas_items"
-window/stretch/aspect="expand"
+window/stretch/aspect="ignore"
 
 [editor]
 
