@@ -6,8 +6,8 @@ import app.components.ServerTab
 import app.helpers.*
 import app.shared.loadSceneAs
 import godot.annotation.Script
-import godot.api.Control
-import godot.api.Node
+import godot.api.*
+import godot.core.Key
 import godot.extension.connectLambda
 import kotlinx.serialization.json.Json
 
@@ -23,12 +23,15 @@ class Main : Node() {
     val serverListNode by lazy { ensureNode<Control>("%ServerList") }
     val firstServerForm by lazy { ensureNode<ServerForm>("%FirstServerForm") }
     val newServerButton by lazyNode<NewServerButton>("%NewServerButton")
+    val sessionPanel by lazy { ensureNode<Control>("%SessionPanel") }
 
     val router = Router()
-    val onboardingRoute = router.route { ensureNode("%FirstServerFormPanel") }
-    val mainRoute = router.route { ensureNode("%MainContent") }
+    val onboardingRoute = router.route { ensureNode("%OnboardingContent") }
+    val mainRoute = router.route { sessionPanel }
 
-    
+    val serverListFoldableGroup = FoldableGroup()
+
+
     override fun _ready() {
         newServerButton.submit.connectLambda { submission ->
             handleServerFormSubmit(submission)
@@ -42,6 +45,12 @@ class Main : Node() {
         render()
     }
 
+    override fun _unhandledKeyInput(event: InputEvent) {
+        if (event is InputEventKey && event.pressed && event.keycode == Key.F2) {
+            render()
+        }
+    }
+
 
     fun render() {
         if (servers.isEmpty()) {
@@ -52,7 +61,9 @@ class Main : Node() {
         mainRoute.show()
 
         serverListNode.mapToChildren(servers) { server ->
-            serverTabScene.instantiate().also { it.render(server) }
+            serverTabScene.instantiate().also {
+                it.render(server)
+            }
         }
     }
 
@@ -82,3 +93,5 @@ class Main : Node() {
         render()
     }
 }
+
+class SessionPanel : Control()

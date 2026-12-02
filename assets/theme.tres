@@ -1,5 +1,38 @@
 [gd_resource type="Theme" format=3 uid="uid://dqu08nbc0xek8"]
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_wl1kw"]
+content_margin_left = 8.0
+content_margin_top = 4.0
+content_margin_right = 8.0
+content_margin_bottom = 4.0
+bg_color = Color(0.38278785, 0.28422278, 0.2940082, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_3cfgd"]
+content_margin_left = 8.0
+content_margin_top = 4.0
+content_margin_right = 8.0
+content_margin_bottom = 4.0
+bg_color = Color(0.2844929, 0.20956212, 0.21633273, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_lu33j"]
+content_margin_left = 8.0
+content_margin_top = 4.0
+content_margin_right = 8.0
+content_margin_bottom = 4.0
+bg_color = Color(0.21535668, 0.15263516, 0.15892863, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_y61vb"]
 content_margin_left = 4.0
 content_margin_top = 4.0
@@ -29,11 +62,22 @@ corner_detail = 6
 spacing_top = -5
 spacing_bottom = -5
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_fyndt"]
+content_margin_left = 10.0
+content_margin_top = 2.0
+content_margin_right = 10.0
+content_margin_bottom = 2.0
+bg_color = Color(0.22349, 0.16183555, 0.16623276, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_x8exs"]
-content_margin_left = 12.0
-content_margin_top = 12.0
-content_margin_right = 12.0
-content_margin_bottom = 12.0
+content_margin_left = 8.0
+content_margin_top = 8.0
+content_margin_right = 8.0
+content_margin_bottom = 8.0
 bg_color = Color(0.18039216, 0.12156863, 0.12941177, 1)
 corner_radius_top_left = 4
 corner_radius_top_right = 4
@@ -42,10 +86,16 @@ corner_radius_bottom_left = 4
 
 [resource]
 BoxContainer/constants/separation = 8
+Button/font_sizes/font_size = 20
+Button/styles/hover = SubResource("StyleBoxFlat_wl1kw")
+Button/styles/normal = SubResource("StyleBoxFlat_3cfgd")
+Button/styles/pressed = SubResource("StyleBoxFlat_lu33j")
 HBoxContainer/constants/separation = 8
 HScrollBar/styles/grabber = SubResource("StyleBoxFlat_y61vb")
 HScrollBar/styles/scroll = SubResource("StyleBoxFlat_5x3i2")
 Label/fonts/font = SubResource("FontVariation_h5w0j")
+LineEdit/font_sizes/font_size = 18
+LineEdit/styles/normal = SubResource("StyleBoxFlat_fyndt")
 PanelContainer/styles/panel = SubResource("StyleBoxFlat_x8exs")
 VBoxContainer/constants/separation = 8
 VScrollBar/styles/grabber = SubResource("StyleBoxFlat_y61vb")

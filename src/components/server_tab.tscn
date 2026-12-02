@@ -3,22 +3,25 @@
 [ext_resource type="Script" uid="uid://cs0nygthy0lap" path="res://src/components/server_tab.kt" id="1_4bxl0"]
 [ext_resource type="PackedScene" uid="uid://ckfe783mikdbq" path="res://src/components/slot_nav_item.tscn" id="2_qf07l"]
 
-[node name="ServerTab" type="FoldableContainer" unique_id=2084126249]
+[node name="ServerTab" type="VBoxContainer" unique_id=1368777229]
 offset_right = 162.0
-offset_bottom = 94.0
-title = "ServerName"
-title_text_overrun_behavior = 4
+offset_bottom = 200.0
 script = ExtResource("1_4bxl0")
 
-[node name="VBoxContainer" type="VBoxContainer" parent="." unique_id=1474326499]
+[node name="Title" type="Button" parent="." unique_id=1703233630]
+unique_name_in_owner = true
 layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "ServerName"
+flat = true
+alignment = 0
 
-[node name="SlotNavItem" parent="VBoxContainer" unique_id=1733788706 instance=ExtResource("2_qf07l")]
+[node name="SlotNavItem" parent="." unique_id=1733788706 instance=ExtResource("2_qf07l")]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="SlotNavItem2" parent="VBoxContainer" unique_id=9162285 instance=ExtResource("2_qf07l")]
+[node name="SlotNavItem2" parent="." unique_id=9162285 instance=ExtResource("2_qf07l")]
 layout_mode = 2
 
-[node name="SlotNavItem3" parent="VBoxContainer" unique_id=1663684559 instance=ExtResource("2_qf07l")]
+[node name="SlotNavItem3" parent="." unique_id=1663684559 instance=ExtResource("2_qf07l")]
 layout_mode = 2

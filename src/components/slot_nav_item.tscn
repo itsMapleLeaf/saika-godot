@@ -7,8 +7,8 @@ content_margin_left = 8.0
 content_margin_right = 8.0
 
 [node name="SlotNavItem" type="PanelContainer" unique_id=9162285]
-offset_right = 92.0
-offset_bottom = 44.0
+offset_right = 102.0
+offset_bottom = 34.0
 theme_override_styles/panel = SubResource("StyleBoxEmpty_h5w0j")
 
 [node name="Button" type="Button" parent="." unique_id=1733788706]
@@ -18,14 +18,13 @@ layout_mode = 2
 [node name="MarginContainer" type="MarginContainer" parent="." unique_id=211058328]
 layout_mode = 2
 mouse_behavior_recursive = 1
-theme_override_constants/margin_left = 0
-theme_override_constants/margin_top = 2
+theme_override_constants/margin_top = 6
 theme_override_constants/margin_bottom = 6
 
 [node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer" unique_id=2105050514]
 layout_mode = 2
 mouse_behavior_recursive = 1
-theme_override_constants/separation = 1
+theme_override_constants/separation = 6
 
 [node name="SlotName" type="Label" parent="MarginContainer/VBoxContainer" unique_id=1768543661]
 unique_name_in_owner = true

@@ -38,6 +38,7 @@ folder_colors={
 "res://game/extensions/": "green",
 "res://game/ui/": "pink",
 "res://jvm/": "gray",
+"res://src/archipelago/": "pink",
 "res://src/components/": "green",
 "res://src/data/": "yellow",
 "res://src/helpers/": "blue",
