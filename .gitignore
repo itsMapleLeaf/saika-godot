@@ -6,6 +6,7 @@
 /build/
 /.gradle/
 /jvm/
+/.kotlin/
 
 # weird temporary files
 ~*
