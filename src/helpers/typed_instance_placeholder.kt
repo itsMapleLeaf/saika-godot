@@ -1,11 +1,12 @@
 package app.shared
 
+import app.helpers.ensureNode
 import godot.api.InstancePlaceholder
 import godot.api.Node
 
 
 fun <T : Node> Node.getInstancePlaceholder(path: String) =
-    TypedInstancePlaceholder<T>(ensureNodeAs<InstancePlaceholder>(path))
+    TypedInstancePlaceholder<T>(ensureNode<InstancePlaceholder>(path))
 
 fun <T : Node> Node.lazyInstancePlaceholder(path: String) =
     lazy { getInstancePlaceholder<T>(path) }

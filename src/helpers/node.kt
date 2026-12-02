@@ -1,10 +1,10 @@
-package app.shared
+package app.helpers
 
 import godot.api.CanvasItem
 import godot.api.InstancePlaceholder
 import godot.api.Node
 
-inline fun <reified T : Node> Node.ensureNodeAs(nodePath: String): T {
+inline fun <reified T : Node> Node.ensureNode(nodePath: String): T {
     val node = getNode(nodePath) ?: error("Failed to find node at path \"$nodePath\"")
     return node as? T ?: error(
         "Expected instance of %s, got %s".format(T::class.simpleName, node.getGodotClass())
@@ -12,16 +12,8 @@ inline fun <reified T : Node> Node.ensureNodeAs(nodePath: String): T {
 }
 
 inline fun <reified T : Node> Node.lazyNode(nodePath: String) =
-    lazy { ensureNodeAs<T>(nodePath) }
+    lazy { ensureNode<T>(nodePath) }
 
-
-fun Node.clearNonPlaceholderChildren() {
-    for (node in getChildren()) {
-        if (node !is InstancePlaceholder) {
-            node.queueFree()
-        }
-    }
-}
 
 fun Node.replaceChildren(
     newChildren: Iterable<Node>,

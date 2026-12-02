@@ -1,130 +1,84 @@
-@file:OptIn(ExperimentalSerializationApi::class)
-
 package app
 
 import app.components.NewServerButton
+import app.components.ServerForm
 import app.components.ServerTab
-import app.data.Server
-import app.data.Session
-import app.shared.ensureNodeAs
-import app.shared.lazyNode
+import app.helpers.*
 import app.shared.loadSceneAs
-import app.shared.mapToChildren
 import godot.annotation.Script
 import godot.api.Control
 import godot.api.Node
-import godot.coroutines.launch
 import godot.extension.connectLambda
-import godot.global.GD
-import io.ktor.client.*
-import io.ktor.client.engine.cio.*
-import io.ktor.client.plugins.websocket.*
-import io.ktor.serialization.kotlinx.*
-import kotlinx.serialization.ExperimentalSerializationApi
-import kotlinx.serialization.SerialName
-import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.JsonClassDiscriminator
-import kotlinx.serialization.json.JsonNamingStrategy
-import kotlin.random.Random
 
-fun randomId() = Random.nextInt()
+
+private const val SAVE_FILE_PATH = "user://servers.json"
 
 @Script
 class Main : Node() {
-    val session = Session.fromFile()
+    val servers = mutableListOf<Server>()
 
     val serverTabScene = loadSceneAs<ServerTab>("res://src/components/server_tab.tscn")
 
-    val serverListNode by lazy { ensureNodeAs<Control>("%ServerList") }
+    val serverListNode by lazy { ensureNode<Control>("%ServerList") }
+    val firstServerForm by lazy { ensureNode<ServerForm>("%FirstServerForm") }
     val newServerButton by lazyNode<NewServerButton>("%NewServerButton")
 
+    val router = Router()
+    val onboardingRoute = router.route { ensureNode("%FirstServerFormPanel") }
+    val mainRoute = router.route { ensureNode("%MainContent") }
+
+    
     override fun _ready() {
         newServerButton.submit.connectLambda { submission ->
-            addServer(
-                Server(
-                    name = submission.alias,
-                    host = submission.host,
-                    port = submission.port,
-                    password = submission.password,
-                )
-            )
+            handleServerFormSubmit(submission)
         }
 
+        firstServerForm.submit.connectLambda { submission ->
+            handleServerFormSubmit(submission)
+        }
+
+        load()
         render()
-        connect()
     }
 
-    fun addServer(server: Server) {
-        session.addServer(server)
-        session.save()
-        render()
-    }
 
     fun render() {
-        serverListNode.mapToChildren(session.servers) { server ->
+        if (servers.isEmpty()) {
+            onboardingRoute.show()
+            return
+        }
+
+        mainRoute.show()
+
+        serverListNode.mapToChildren(servers) { server ->
             serverTabScene.instantiate().also { it.render(server) }
         }
     }
 
-    fun connect() {
-        val json = Json {
-            namingStrategy = JsonNamingStrategy.SnakeCase
-            ignoreUnknownKeys = true
-        }
-
-        val client = HttpClient(CIO) {
-            install(WebSockets) {
-                pingIntervalMillis = 20_000
-                contentConverter = KotlinxWebsocketSerializationConverter(json)
-            }
-        }
-
-        launch {
-            client.webSocket("ws://localhost:38281") {
-                GD.print("Connected")
-
-                while (true) {
-                    val commands = receiveDeserialized<List<AP.IncomingCommand>>()
-                    for (command in commands) {
-                        GD.print("Received command: $command")
-                    }
-                }
-            }
-            client.close()
+    fun load() {
+        withFileContent(SAVE_FILE_PATH) { content ->
+            servers.clear()
+            servers.addAll(
+                Json.decodeFromString<List<Server>>(content)
+            )
         }
     }
-}
 
-
-object AP {
-
-    @Serializable
-    @JsonClassDiscriminator("cmd")
-    sealed class IncomingCommand(val cmd: String) {
-
-        @Serializable
-        @SerialName("RoomInfo")
-        data class RoomInfo(
-            val password: Boolean,
-            val games: List<String>,
-            val tags: List<String>,
-            val version: Version,
-            val generatorVersion: Version,
-            val permissions: Map<String, Int>,
-            val hintCost: Int,
-            val locationCheckPoints: Int,
-            val datapackageChecksums: Map<String, String>,
-            val seedName: String,
-            val time: Double,
-        ) : IncomingCommand("RoomInfo")
-
+    fun save() {
+        saveTextToFile(SAVE_FILE_PATH, Json.encodeToString(servers))
     }
 
-    @Serializable
-    data class Version(
-        val major: Int,
-        val minor: Int,
-        val build: Int,
-    )
+    private fun handleServerFormSubmit(submission: ServerForm.Submission) {
+        servers.add(
+            Server(
+                name = submission.alias,
+                host = submission.host,
+                port = submission.port,
+                password = submission.password,
+            )
+        )
+        save()
+        render()
+    }
 }

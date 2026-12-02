@@ -25,7 +25,15 @@ corner_radius_bottom_right = 10
 corner_radius_bottom_left = 10
 corner_detail = 6
 
+[sub_resource type="FontVariation" id="FontVariation_h5w0j"]
+spacing_top = -5
+spacing_bottom = -5
+
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_x8exs"]
+content_margin_left = 12.0
+content_margin_top = 12.0
+content_margin_right = 12.0
+content_margin_bottom = 12.0
 bg_color = Color(0.18039216, 0.12156863, 0.12941177, 1)
 corner_radius_top_left = 4
 corner_radius_top_right = 4
@@ -37,6 +45,7 @@ BoxContainer/constants/separation = 8
 HBoxContainer/constants/separation = 8
 HScrollBar/styles/grabber = SubResource("StyleBoxFlat_y61vb")
 HScrollBar/styles/scroll = SubResource("StyleBoxFlat_5x3i2")
+Label/fonts/font = SubResource("FontVariation_h5w0j")
 PanelContainer/styles/panel = SubResource("StyleBoxFlat_x8exs")
 VBoxContainer/constants/separation = 8
 VScrollBar/styles/grabber = SubResource("StyleBoxFlat_y61vb")
