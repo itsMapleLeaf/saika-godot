@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://dxtj8fr33ld78"]
 
-[ext_resource type="Script" uid="uid://pb80nwuym42" path="res://app/session_panel.kt" id="1_niwpe"]
+[ext_resource type="Script" uid="uid://dmkd3725ex7ev" path="res://app/session_panel.kt" id="1_niwpe"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_h5w0j"]
 
@@ -32,12 +32,7 @@ text = "ReceivedItems"
 layout_mode = 2
 size_flags_vertical = 3
 
-[node name="VBoxContainer" type="VBoxContainer" parent="HBoxContainer/PanelContainer/VBoxContainer2/ScrollContainer" unique_id=415554463]
-layout_mode = 2
-size_flags_horizontal = 3
-size_flags_vertical = 3
-
-[node name="ReceivedItems" type="VBoxContainer" parent="HBoxContainer/PanelContainer/VBoxContainer2/ScrollContainer/VBoxContainer" unique_id=936737021]
+[node name="ReceivedItems" type="VBoxContainer" parent="HBoxContainer/PanelContainer/VBoxContainer2/ScrollContainer" unique_id=936737021]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
@@ -59,12 +54,7 @@ text = "Missing Locations:"
 layout_mode = 2
 size_flags_vertical = 3
 
-[node name="VBoxContainer" type="VBoxContainer" parent="HBoxContainer/PanelContainer2/VBoxContainer/ScrollContainer" unique_id=472701780]
-layout_mode = 2
-size_flags_horizontal = 3
-size_flags_vertical = 3
-
-[node name="MissingLocations" type="VBoxContainer" parent="HBoxContainer/PanelContainer2/VBoxContainer/ScrollContainer/VBoxContainer" unique_id=1165334721]
+[node name="MissingLocations" type="VBoxContainer" parent="HBoxContainer/PanelContainer2/VBoxContainer/ScrollContainer" unique_id=1165334721]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
