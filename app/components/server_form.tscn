@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://de5ad56x3prs1"]
 
-[ext_resource type="Script" uid="uid://dcfl3jkmkxkq7" path="res://src/components/server_form.kt" id="1_x8l4x"]
-[ext_resource type="PackedScene" uid="uid://caed6g1oksc2y" path="res://src/components/form_field.tscn" id="1_xxpeo"]
+[ext_resource type="Script" uid="uid://dcfl3jkmkxkq7" path="res://app/components/server_form.kt" id="1_x8l4x"]
+[ext_resource type="PackedScene" uid="uid://caed6g1oksc2y" path="res://app/components/form_field.tscn" id="1_xxpeo"]
 
 [node name="ServerForm" type="VBoxContainer" unique_id=959960976]
 custom_minimum_size = Vector2(280, 0)

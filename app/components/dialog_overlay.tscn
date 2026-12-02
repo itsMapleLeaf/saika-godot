@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://wguqtni77ap5"]
 
 [ext_resource type="Theme" uid="uid://dqu08nbc0xek8" path="res://assets/theme.tres" id="1_ojpsl"]
-[ext_resource type="Script" uid="uid://cyc70dc32yh72" path="res://src/components/dialog_overlay.kt" id="2_vo4mf"]
+[ext_resource type="Script" uid="uid://cyc70dc32yh72" path="res://app/components/dialog_overlay.kt" id="2_vo4mf"]
 
 [node name="DialogOverlay" type="ColorRect" unique_id=820489112]
 anchors_preset = 15

@@ -1,8 +1,8 @@
 [gd_scene format=3 uid="uid://dxejfyyi42g1k"]
 
-[ext_resource type="PackedScene" uid="uid://wguqtni77ap5" path="res://src/components/dialog_overlay.tscn" id="1_5ieqf"]
-[ext_resource type="Script" uid="uid://dwvavf3xidru" path="res://src/components/new_server_button.kt" id="1_dka0e"]
-[ext_resource type="PackedScene" uid="uid://de5ad56x3prs1" path="res://src/components/server_form.tscn" id="3_dka0e"]
+[ext_resource type="PackedScene" uid="uid://wguqtni77ap5" path="res://app/components/dialog_overlay.tscn" id="1_5ieqf"]
+[ext_resource type="Script" uid="uid://dwvavf3xidru" path="res://app/components/new_server_button.kt" id="1_dka0e"]
+[ext_resource type="PackedScene" uid="uid://de5ad56x3prs1" path="res://app/components/server_form.tscn" id="3_dka0e"]
 
 [node name="NewServerButton" type="Button" unique_id=1286593175]
 text = "Connect to Server"

@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://dm5k2uwhh6grb"]
 
-[ext_resource type="Script" uid="uid://cs0nygthy0lap" path="res://src/components/server_tab.kt" id="1_4bxl0"]
-[ext_resource type="PackedScene" uid="uid://ckfe783mikdbq" path="res://src/components/slot_nav_item.tscn" id="2_qf07l"]
+[ext_resource type="Script" uid="uid://cs0nygthy0lap" path="res://app/components/server_tab.kt" id="1_4bxl0"]
+[ext_resource type="PackedScene" uid="uid://ckfe783mikdbq" path="res://app/components/slot_nav_item.tscn" id="2_qf07l"]
 
 [node name="ServerTab" type="VBoxContainer" unique_id=1368777229]
 offset_right = 162.0

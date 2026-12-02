@@ -1,9 +1,9 @@
 [gd_scene format=3 uid="uid://b78omdhvmw20n"]
 
-[ext_resource type="Script" uid="uid://pot4tx5hmxvq" path="res://src/main.kt" id="1_eewff"]
+[ext_resource type="Script" uid="uid://pot4tx5hmxvq" path="res://app/main.kt" id="1_eewff"]
 [ext_resource type="Theme" uid="uid://dqu08nbc0xek8" path="res://assets/theme.tres" id="1_gh0ne"]
-[ext_resource type="PackedScene" uid="uid://de5ad56x3prs1" path="res://src/components/server_form.tscn" id="3_3cfgd"]
-[ext_resource type="PackedScene" uid="uid://dxejfyyi42g1k" path="res://src/components/new_server_button.tscn" id="3_5q4o7"]
+[ext_resource type="PackedScene" uid="uid://de5ad56x3prs1" path="res://app/components/server_form.tscn" id="3_3cfgd"]
+[ext_resource type="PackedScene" uid="uid://dxejfyyi42g1k" path="res://app/components/new_server_button.tscn" id="3_5q4o7"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_3cfgd"]
 

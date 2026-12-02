@@ -30,7 +30,7 @@ godot {
 }
 
 sourceSets.main {
-    kotlin.srcDir("src")
+    kotlin.srcDir("app")
 }
 
 idea.module.settings {
