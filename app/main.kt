@@ -92,5 +92,3 @@ class Main : Node() {
         render()
     }
 }
-
-class SessionPanel : Control()

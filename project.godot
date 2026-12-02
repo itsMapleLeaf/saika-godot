@@ -45,10 +45,6 @@ folder_colors={
 "res://src/shared/": "blue"
 }
 
-[gui]
-
-theme/custom="uid://dqu08nbc0xek8"
-
 [input]
 
 debug_quit={
