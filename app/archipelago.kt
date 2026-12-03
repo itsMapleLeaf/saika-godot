@@ -493,32 +493,31 @@ private val socketJson = Json {
 }
 
 
-private val client = HttpClient(CIO) {
-    install(WebSockets.Plugin) {
-        pingIntervalMillis = 10_000
-        contentConverter = KotlinxWebsocketSerializationConverter(socketJson)
-
-        extensions {
-            install(WebSocketDeflateExtension.Companion)
-        }
-    }
-
-    install(HttpTimeout) {
-        connectTimeoutMillis = 1_000
-        requestTimeoutMillis = 1_000
-    }
-}
-
-
 suspend fun connect(
     serverUrl: String,
     handleCommand: suspend IncomingCommandContext.() -> Unit,
 ) {
-    client.webSocket(serverUrl) {
-        while (true) {
-            val commands = receiveDeserialized<List<IncomingCommand>>()
-            for (command in commands) {
-                handleCommand(IncomingCommandContext(command, this))
+    HttpClient(CIO) {
+        install(WebSockets.Plugin) {
+            pingIntervalMillis = 10_000
+            contentConverter = KotlinxWebsocketSerializationConverter(socketJson)
+
+            extensions {
+                install(WebSocketDeflateExtension.Companion)
+            }
+        }
+
+        install(HttpTimeout) {
+            connectTimeoutMillis = 1_000
+            requestTimeoutMillis = 1_000
+        }
+    }.use { client ->
+        client.webSocket(serverUrl) {
+            while (true) {
+                val commands = receiveDeserialized<List<IncomingCommand>>()
+                for (command in commands) {
+                    handleCommand(IncomingCommandContext(command, this))
+                }
             }
         }
     }

@@ -10,7 +10,6 @@ import godot.api.TextServer
 import godot.coroutines.launch
 import godot.global.GD
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.ensureActive
 
 private const val SERVER_URL = "ws://localhost:38281"
 
@@ -47,13 +46,15 @@ class SessionPanel : Control() {
 
     override fun _ready() {
         launch {
-            try {
-                connect(SERVER_URL) { handleCommand() }
-            } catch (ex: Exception) {
-                if (ex is CancellationException) {
-                    ensureActive()
-                } else {
-                    GD.printErr("Socket error: $ex")
+            while (true) {
+                try {
+                    connect(SERVER_URL) { handleCommand() }
+                } catch (ex: Exception) {
+                    if (ex is CancellationException) {
+                        break
+                    } else {
+                        GD.printErr("Socket error: $ex")
+                    }
                 }
             }
         }
@@ -81,9 +82,10 @@ class SessionPanel : Control() {
             is IncomingCommand.RoomInfo -> {
                 reply(
                     OutgoingCommand.Connect(
-                        name = "MapleCraft",
-                        game = "Minecraft Fabric",
+                        name = "MapleFalsus",
+                        game = "Manual_InFalsus_MapleLeaf",
                         tags = listOf(Tag.Tracker, Tag.TextOnly),
+                        itemsHandling = ItemsHandling.All,
                     ),
                     OutgoingCommand.GetDataPackage(
                         games = command.games,
