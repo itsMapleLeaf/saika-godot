@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://pot4tx5hmxvq" path="res://app/main.kt" id="1_eewff"]
 [ext_resource type="PackedScene" uid="uid://df3m5iqasiuv1" path="res://app/session/new_session_form.tscn" id="2_s58fy"]
+[ext_resource type="PackedScene" uid="uid://dxtj8fr33ld78" path="res://app/session/session_panel.tscn" id="3_ysqge"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_s58fy"]
 content_margin_left = 8.0
@@ -28,18 +29,6 @@ corner_radius_bottom_left = 3
 corner_detail = 5
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_8bux2"]
-content_margin_left = 8.0
-content_margin_top = 4.0
-content_margin_right = 4.0
-content_margin_bottom = 4.0
-bg_color = Color(0.225, 0.225, 0.225, 0.6)
-corner_radius_top_left = 3
-corner_radius_top_right = 3
-corner_radius_bottom_right = 3
-corner_radius_bottom_left = 3
-corner_detail = 5
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_vw08i"]
 content_margin_left = 8.0
 content_margin_top = 4.0
 content_margin_right = 4.0
@@ -86,20 +75,32 @@ button_pressed = true
 text = "New Session"
 alignment = 0
 
-[node name="SessionButtons" type="VBoxContainer" parent="HBoxContainer/VBoxContainer" unique_id=1533749503]
-unique_name_in_owner = true
+[node name="ScrollContainer" type="ScrollContainer" parent="HBoxContainer/VBoxContainer" unique_id=2126664045]
 layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
 
-[node name="SessionButton" type="Button" parent="HBoxContainer/VBoxContainer/SessionButtons" unique_id=1367045953]
+[node name="SessionButtons" type="VBoxContainer" parent="HBoxContainer/VBoxContainer/ScrollContainer" unique_id=1533749503]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_font_sizes/font_size = 16
-theme_override_styles/normal = SubResource("StyleBoxFlat_s58fy")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_ysqge")
-theme_override_styles/hover = SubResource("StyleBoxFlat_vw08i")
-toggle_mode = true
-text = "MapleFalsus"
-alignment = 0
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="SessionButton" parent="HBoxContainer/VBoxContainer/ScrollContainer/SessionButtons" unique_id=2106500381 instance_placeholder="res://app/session/session_button.tscn"]
+unique_name_in_owner = true
+layout_mode = 2
+name_text = null
+active = null
+
+[node name="SessionButton2" parent="HBoxContainer/VBoxContainer/ScrollContainer/SessionButtons" unique_id=2068392658 instance_placeholder="res://app/session/session_button.tscn"]
+layout_mode = 2
+name_text = null
+active = null
+
+[node name="SessionButton3" parent="HBoxContainer/VBoxContainer/ScrollContainer/SessionButtons" unique_id=739115658 instance_placeholder="res://app/session/session_button.tscn"]
+layout_mode = 2
+name_text = null
+active = null
 
 [node name="RouteContent" type="PanelContainer" parent="HBoxContainer" unique_id=335449252]
 unique_name_in_owner = true
@@ -121,5 +122,9 @@ theme_override_constants/margin_right = 8
 theme_override_constants/margin_bottom = 8
 
 [node name="NewSessionForm" parent="HBoxContainer/RouteContent/NewSessionPanel/MarginContainer" unique_id=959960976 instance=ExtResource("2_s58fy")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="SessionPanel" parent="HBoxContainer/RouteContent" unique_id=1469125205 instance=ExtResource("3_ysqge")]
 unique_name_in_owner = true
 layout_mode = 2

@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://dxtj8fr33ld78"]
 
-[ext_resource type="Script" uid="uid://dmkd3725ex7ev" path="res://app/session_panel.kt" id="1_niwpe"]
+[ext_resource type="Script" uid="uid://rmy47qc4qbid" path="res://app/session/session_panel.kt" id="1_niwpe"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_h5w0j"]
 

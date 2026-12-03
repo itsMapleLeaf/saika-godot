@@ -4,9 +4,13 @@ class Router {
     private val routes = mutableListOf<Route>()
     private var current: Route? = null
 
-    fun addRoute(render: Route.RenderFn): Route {
-        return Route(render).also { routes.add(it) }
+    fun addRoute(route: Route): Route {
+        routes.add(route)
+        return route
     }
+
+    fun addRoute(render: Route.RenderFn): Route =
+        addRoute(Route(render))
 
     fun removeRoute(route: Route) {
         routes.remove(route)
@@ -17,7 +21,7 @@ class Router {
         routes.forEach { it.render(it == route) }
     }
 
-    data class Route(val render: RenderFn) {
+    class Route(val render: RenderFn) {
         typealias RenderFn = (isCurrent: Boolean) -> Unit
     }
 }

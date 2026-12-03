@@ -1,15 +1,9 @@
 package app
 
-import app.helpers.ensureNode
-import app.helpers.loadTextFromFile
-import app.helpers.saveTextToFile
-import app.session.NewSessionForm
-import app.session.Session
-import app.session.SessionInput
-import app.session.SessionPanel
+import app.helpers.*
+import app.session.*
 import godot.annotation.Script
 import godot.api.Button
-import godot.api.CanvasItem
 import godot.api.Control
 import godot.api.Node
 import godot.coroutines.launch
@@ -23,46 +17,89 @@ private const val SESSIONS_FILE_PATH = "user://sessions.json"
 
 @Script
 class Main : Node() {
-    private val router = Router()
-    private val routeContent by lazy { ensureNode<Control>("%RouteContent") }
-
     private val newSessionForm by lazy { ensureNode<NewSessionForm>("%NewSessionForm") }
     private val newSessionPanel by lazy { ensureNode<Control>("%NewSessionPanel") }
     private val newSessionButton by lazy { ensureNode<Button>("%NewSessionButton") }
-    private val newSessionRoute by lazy { addSimpleRoute(newSessionButton, newSessionPanel) }
 
-    private val sessions = mutableListOf<SessionInput>()
+    private val sessions = mutableListOf<Session>()
+    private val sessionPanel by lazy { ensureNode<SessionPanel>("%SessionPanel") }
     private val sessionButtonsContainer by lazy { ensureNode<Control>("%SessionButtons") }
-    private val sessionButtonPlaceholder by lazy { ensureNode<Button>("%SessionButton") }
 
+    private val sessionJson = Json {
+        prettyPrint = true
+        prettyPrintIndent = "\t"
+    }
+
+    private var currentRoute: Route = Route.NewSession
+    private val routeContent by lazy { ensureNode<Control>("%RouteContent") }
+
+    private sealed class Route {
+        object NewSession : Route()
+        class Session(val session: app.session.Session) : Route()
+    }
 
     override fun _ready() {
-        sessionButtonPlaceholder.hide()
+        newSessionButton.pressed.connectLambda {
+            update { currentRoute = Route.NewSession }
+        }
 
         newSessionForm.submit.connectLambda { submission ->
             handleSessionSubmit(submission)
         }
 
-        loadSessions()
-
-        router.show(newSessionRoute)
+        update { createSessions(loadSessions()) }
+        render()
     }
 
-    private fun loadSessions() {
-        val loadedSessions = Json.decodeFromString<List<SessionInput>>(
-            loadTextFromFile(SESSIONS_FILE_PATH)
-        )
-        addSessions(*loadedSessions.toTypedArray())
+    private fun render() {
+        val route = currentRoute
+
+        newSessionButton.setPressedNoSignal(false)
+        routeContent.getChildren().forEach { (it as? Control)?.hide() }
+
+        when (route) {
+            Route.NewSession -> {
+                newSessionButton.setPressedNoSignal(true)
+                newSessionPanel.show()
+            }
+
+            is Route.Session -> {
+                sessionPanel.show()
+                sessionPanel.render(route.session)
+            }
+        }
+
+        sessionButtonsContainer.mapToChildren(sessions) { session ->
+            val button = SessionButton.create()
+            button.nameText = session.input.slotName
+            button.active = (route as? Route.Session)?.session == session
+
+            button.activate.connectLambda {
+                update { currentRoute = Route.Session(session) }
+            }
+
+            button.close.connectLambda {
+                update {
+                    val sessionIndex = sessions.indexOf(session)
+                    removeSession(session)
+                    currentRoute = if (sessions.isEmpty()) {
+                        Route.NewSession
+                    } else {
+                        Route.Session(sessions.getClamped(sessionIndex))
+                    }
+                }
+            }
+
+            button
+        }
     }
 
-    private fun saveSessions() {
-        saveTextToFile(
-            SESSIONS_FILE_PATH,
-            Json.encodeToString(sessions),
-        )
+    private fun update(block: () -> Unit) {
+        block()
+        render()
     }
 
-    fun handleSessionSubmit(submission: NewSessionForm.Submission) {
+    private fun handleSessionSubmit(submission: NewSessionForm.Submission) {
         val protocol = when (submission.host) {
             "localhost", "127.0.0.1", "::1" -> "ws"
             else -> "wss"
@@ -74,25 +111,36 @@ class Main : Node() {
             slotName = submission.slotName,
         )
 
-        addSessions(input)
+        update { createSession(input) }
     }
 
-    private fun addSessions(vararg sessionInputs: SessionInput) {
+    private fun loadSessions() =
+        sessionJson.decodeFromString<List<SessionInput>>(
+            loadTextFromFile(SESSIONS_FILE_PATH)
+        )
+
+    private fun saveSessions() {
+        saveTextToFile(
+            SESSIONS_FILE_PATH,
+            sessionJson.encodeToString(sessions.map { it.input }),
+        )
+    }
+
+    private fun createSession(input: SessionInput) {
+        createSessions(listOf(input))
+    }
+
+    private fun createSessions(sessionInputs: List<SessionInput>) {
         for (input in sessionInputs) {
+            val panel = sessionPanelScene.instantiate()
+            routeContent.addChild(panel)
+
             val session = Session(
                 input = input,
-                panel = sessionPanelScene.instantiate().also { routeContent.addChild(it) }
+                onUpdate = { render() }
             )
 
-            val button = (sessionButtonPlaceholder.duplicate() as Button)
-            button.text = input.slotName
-            button.show()
-            sessionButtonsContainer.addChild(button)
-
-            val route = addSimpleRoute(button, session.panel)
-            router.show(route)
-
-            sessions.add(input)
+            sessions.add(session)
 
             launch {
                 session.startServerConnection()
@@ -102,26 +150,8 @@ class Main : Node() {
         saveSessions()
     }
 
-    fun render() {
-        // TODO
+    private fun removeSession(session: Session) {
+        sessions.remove(session)
+        saveSessions()
     }
-
-    fun update(block: () -> Unit) {
-        block()
-        render()
-    }
-
-    private fun addSimpleRoute(button: Button, content: CanvasItem): Router.Route {
-        val route = router.addRoute { visible ->
-            button.setPressedNoSignal(visible)
-            content.visible = visible
-        }
-
-        button.pressed.connectLambda {
-            router.show(route)
-        }
-
-        return route
-    }
-
 }

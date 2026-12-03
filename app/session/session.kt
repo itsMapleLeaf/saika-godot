@@ -21,7 +21,7 @@ data class SessionInput(
 
 class Session(
     val input: SessionInput,
-    val panel: SessionPanel,
+    val onUpdate: () -> Unit,
 ) {
     private var gameDataMap = mutableMapOf<String, GameData>()
 
@@ -76,7 +76,7 @@ class Session(
                 GD.print("Connected as ${slotInfo.name}\n")
 
                 missingLocationIds.addAll(command.missingLocations)
-                panel.render(this@Session)
+                onUpdate()
             }
 
             is IncomingCommand.DataPackage -> {
@@ -90,12 +90,12 @@ class Session(
                         incomingGameData.itemNameToId.invert()
                     )
                 }
-                panel.render(this@Session)
+                onUpdate()
             }
 
             is IncomingCommand.ReceivedItems -> {
                 command.items.mapTo(receivedItemIds) { it.itemId }
-                panel.render(this@Session)
+                onUpdate()
             }
 
             is IncomingCommand.InvalidPacket -> {

@@ -1,18 +1,8 @@
-package app.shared
+package app.helpers
 
 import godot.global.GD
 import kotlin.math.roundToInt
 import kotlin.random.Random
-
-
-fun List<Double>.normalize(): List<Double> {
-    val total = sum()
-    return map { it / total }
-}
-
-
-fun <T> List<T>.getBounded(index: Int): T =
-    get(index.clamp(0, lastIndex))
 
 
 fun Int.clamp(min: Int, max: Int) = when {
