@@ -1,9 +1,11 @@
 package app
 
-import app.Router.Route.RenderFn
 import app.helpers.ensureNode
+import app.helpers.loadTextFromFile
+import app.helpers.saveTextToFile
 import app.session.NewSessionForm
 import app.session.Session
+import app.session.SessionInput
 import app.session.SessionPanel
 import godot.annotation.Script
 import godot.api.Button
@@ -12,11 +14,12 @@ import godot.api.Control
 import godot.api.Node
 import godot.coroutines.launch
 import godot.extension.connectLambda
+import kotlinx.serialization.json.Json
 
-
-private const val SAVE_FILE_PATH = "user://servers.json"
 
 private val sessionPanelScene = SessionPanel.loadScene()
+
+private const val SESSIONS_FILE_PATH = "user://sessions.json"
 
 @Script
 class Main : Node() {
@@ -28,25 +31,35 @@ class Main : Node() {
     private val newSessionButton by lazy { ensureNode<Button>("%NewSessionButton") }
     private val newSessionRoute by lazy { addSimpleRoute(newSessionButton, newSessionPanel) }
 
-    private val sessions = mutableListOf<Session>()
+    private val sessions = mutableListOf<SessionInput>()
     private val sessionButtonsContainer by lazy { ensureNode<Control>("%SessionButtons") }
     private val sessionButtonPlaceholder by lazy { ensureNode<Button>("%SessionButton") }
 
 
     override fun _ready() {
-        // prefill for debugging
-        newSessionForm.hostField.inputText = "localhost"
-        newSessionForm.portField.inputText = "38281"
-        newSessionForm.gameField.inputText = "Minecraft Fabric"
-        newSessionForm.slotField.inputText = "MapleCraft"
-
         sessionButtonPlaceholder.hide()
 
         newSessionForm.submit.connectLambda { submission ->
             handleSessionSubmit(submission)
         }
 
+        loadSessions()
+
         router.show(newSessionRoute)
+    }
+
+    private fun loadSessions() {
+        val loadedSessions = Json.decodeFromString<List<SessionInput>>(
+            loadTextFromFile(SESSIONS_FILE_PATH)
+        )
+        addSessions(*loadedSessions.toTypedArray())
+    }
+
+    private fun saveSessions() {
+        saveTextToFile(
+            SESSIONS_FILE_PATH,
+            Json.encodeToString(sessions),
+        )
     }
 
     fun handleSessionSubmit(submission: NewSessionForm.Submission) {
@@ -55,26 +68,38 @@ class Main : Node() {
             else -> "wss"
         }
 
-        val session = Session(
+        val input = SessionInput(
             serverUrl = "$protocol://${submission.host}:${submission.port}",
             gameName = submission.gameName,
             slotName = submission.slotName,
-            panel = sessionPanelScene.instantiate().also { routeContent.addChild(it) }
         )
 
-        val button = (sessionButtonPlaceholder.duplicate() as Button).also { button ->
-            button.text = session.slotName
+        addSessions(input)
+    }
+
+    private fun addSessions(vararg sessionInputs: SessionInput) {
+        for (input in sessionInputs) {
+            val session = Session(
+                input = input,
+                panel = sessionPanelScene.instantiate().also { routeContent.addChild(it) }
+            )
+
+            val button = (sessionButtonPlaceholder.duplicate() as Button)
+            button.text = input.slotName
             button.show()
             sessionButtonsContainer.addChild(button)
+
+            val route = addSimpleRoute(button, session.panel)
+            router.show(route)
+
+            sessions.add(input)
+
+            launch {
+                session.startServerConnection()
+            }
         }
 
-        val route = addSimpleRoute(button, session.panel)
-
-        router.show(route)
-
-        launch {
-            session.startServerConnection()
-        }
+        saveSessions()
     }
 
     fun render() {
@@ -99,27 +124,4 @@ class Main : Node() {
         return route
     }
 
-}
-
-
-class Router {
-    private val routes = mutableListOf<Route>()
-    private var current: Route? = null
-
-    fun addRoute(render: RenderFn): Route {
-        return Route(render).also { routes.add(it) }
-    }
-
-    fun removeRoute(route: Route) {
-        routes.remove(route)
-    }
-
-    fun show(route: Route) {
-        current = route
-        routes.forEach { it.render(it == route) }
-    }
-
-    data class Route(val render: RenderFn) {
-        typealias RenderFn = (isCurrent: Boolean) -> Unit
-    }
 }

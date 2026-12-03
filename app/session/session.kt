@@ -6,13 +6,21 @@ import godot.global.GD
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
+import kotlinx.serialization.Serializable
 
 const val SERVER_URL = "ws://localhost:38281"
 
-class Session(
+
+@Serializable
+data class SessionInput(
     val serverUrl: String,
     val gameName: String,
     val slotName: String,
+)
+
+
+class Session(
+    val input: SessionInput,
     val panel: SessionPanel,
 ) {
     private var gameDataMap = mutableMapOf<String, GameData>()
@@ -21,7 +29,7 @@ class Session(
     private val missingLocationIds = mutableSetOf<Int>()
 
     private val gameData
-        get() = gameDataMap[gameName] ?: GameData.empty
+        get() = gameDataMap[input.gameName] ?: GameData.empty
 
     val receivedItemNames
         get() = mapNames(receivedItemIds, gameData.itemNamesById) {
@@ -35,7 +43,7 @@ class Session(
 
     suspend fun startServerConnection() {
         try {
-            startArchipelagoServerConnection(serverUrl) { handleCommand() }
+            startArchipelagoServerConnection(input.serverUrl) { handleCommand() }
         } catch (ex: Exception) {
             if (ex is CancellationException) {
                 currentCoroutineContext().ensureActive()
@@ -50,8 +58,8 @@ class Session(
             is IncomingCommand.RoomInfo -> {
                 reply(
                     OutgoingCommand.Connect(
-                        game = gameName,
-                        name = slotName,
+                        game = input.gameName,
+                        name = input.slotName,
                         tags = listOf(Tag.Tracker, Tag.TextOnly),
                         itemsHandling = ItemsHandling.All,
                     ),

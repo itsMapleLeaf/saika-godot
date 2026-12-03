@@ -35,6 +35,14 @@ fun saveTextToFile(
     }
 }
 
+fun loadTextFromFile(filePath: String): String {
+    var content = ""
+    withFileContent(filePath) { loadedContent ->
+        content = loadedContent
+    }
+    return content
+}
+
 fun withFileContent(
     @Suppress("SameParameterValue") filePath: String,
     block: (content: String) -> Unit
