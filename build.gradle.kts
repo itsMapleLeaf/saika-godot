@@ -36,3 +36,12 @@ sourceSets.main {
 idea.module.settings {
     packagePrefix["app"] = "app"
 }
+
+tasks.register<Exec>("runGodot") {
+    group = "application"
+    description = "Builds the app and launches its main scene in Godot."
+    dependsOn(tasks.named("build"))
+    workingDir(layout.projectDirectory.asFile)
+    executable = providers.gradleProperty("godotExecutable").getOrElse("godot")
+    args("--path", workingDir.absolutePath)
+}
