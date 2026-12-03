@@ -12,7 +12,6 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.descriptors.PrimitiveKind
 import kotlinx.serialization.descriptors.PrimitiveSerialDescriptor
-import kotlinx.serialization.descriptors.SerialDescriptor
 import kotlinx.serialization.encoding.Decoder
 import kotlinx.serialization.encoding.Encoder
 import kotlinx.serialization.json.ClassDiscriminatorMode
@@ -493,7 +492,7 @@ private val socketJson = Json {
 }
 
 
-suspend fun connect(
+suspend fun startArchipelagoServerConnection(
     serverUrl: String,
     handleCommand: suspend IncomingCommandContext.() -> Unit,
 ) {

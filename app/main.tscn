@@ -1,11 +1,57 @@
 [gd_scene format=3 uid="uid://b78omdhvmw20n"]
 
 [ext_resource type="Script" uid="uid://pot4tx5hmxvq" path="res://app/main.kt" id="1_eewff"]
-[ext_resource type="Theme" uid="uid://dqu08nbc0xek8" path="res://assets/theme.tres" id="1_gh0ne"]
-[ext_resource type="PackedScene" uid="uid://de5ad56x3prs1" path="res://app/components/server_form.tscn" id="3_3cfgd"]
-[ext_resource type="PackedScene" uid="uid://dxejfyyi42g1k" path="res://app/components/new_server_button.tscn" id="3_5q4o7"]
+[ext_resource type="PackedScene" uid="uid://df3m5iqasiuv1" path="res://app/session/new_session_form.tscn" id="2_s58fy"]
 
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_3cfgd"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_s58fy"]
+content_margin_left = 8.0
+content_margin_top = 4.0
+content_margin_right = 4.0
+content_margin_bottom = 4.0
+bg_color = Color(0.1, 0.1, 0.1, 0.6)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+corner_detail = 5
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ysqge"]
+content_margin_left = 8.0
+content_margin_top = 4.0
+content_margin_right = 4.0
+content_margin_bottom = 4.0
+bg_color = Color(0, 0, 0, 0.6)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+corner_detail = 5
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_8bux2"]
+content_margin_left = 8.0
+content_margin_top = 4.0
+content_margin_right = 4.0
+content_margin_bottom = 4.0
+bg_color = Color(0.225, 0.225, 0.225, 0.6)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+corner_detail = 5
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_vw08i"]
+content_margin_left = 8.0
+content_margin_top = 4.0
+content_margin_right = 4.0
+content_margin_bottom = 4.0
+bg_color = Color(0.225, 0.225, 0.225, 0.6)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+corner_detail = 5
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_h5w0j"]
 
 [node name="Main" type="Control" unique_id=424040276]
 layout_mode = 3
@@ -14,12 +60,9 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme = ExtResource("1_gh0ne")
 script = ExtResource("1_eewff")
 
-[node name="OnboardingContent" type="CenterContainer" parent="." unique_id=704092057]
-unique_name_in_owner = true
-visible = false
+[node name="HBoxContainer" type="HBoxContainer" parent="." unique_id=860295836]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -27,97 +70,56 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="PanelContainer" type="PanelContainer" parent="OnboardingContent" unique_id=1054073867]
+[node name="VBoxContainer" type="VBoxContainer" parent="HBoxContainer" unique_id=1843698368]
+custom_minimum_size = Vector2(240, 0)
 layout_mode = 2
 
-[node name="MarginContainer" type="MarginContainer" parent="OnboardingContent/PanelContainer" unique_id=1243811054]
+[node name="NewSessionButton" type="Button" parent="HBoxContainer/VBoxContainer" unique_id=1749137999]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+theme_override_styles/normal = SubResource("StyleBoxFlat_s58fy")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_ysqge")
+theme_override_styles/hover = SubResource("StyleBoxFlat_8bux2")
+toggle_mode = true
+button_pressed = true
+text = "New Session"
+alignment = 0
+
+[node name="SessionButtons" type="VBoxContainer" parent="HBoxContainer/VBoxContainer" unique_id=1533749503]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="SessionButton" type="Button" parent="HBoxContainer/VBoxContainer/SessionButtons" unique_id=1367045953]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+theme_override_styles/normal = SubResource("StyleBoxFlat_s58fy")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_ysqge")
+theme_override_styles/hover = SubResource("StyleBoxFlat_vw08i")
+toggle_mode = true
+text = "MapleFalsus"
+alignment = 0
+
+[node name="RouteContent" type="PanelContainer" parent="HBoxContainer" unique_id=335449252]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxEmpty_h5w0j")
+
+[node name="NewSessionPanel" type="PanelContainer" parent="HBoxContainer/RouteContent" unique_id=1612891753]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+
+[node name="MarginContainer" type="MarginContainer" parent="HBoxContainer/RouteContent/NewSessionPanel" unique_id=187438379]
 layout_mode = 2
 theme_override_constants/margin_left = 8
 theme_override_constants/margin_top = 8
 theme_override_constants/margin_right = 8
 theme_override_constants/margin_bottom = 8
 
-[node name="FirstServerForm" parent="OnboardingContent/PanelContainer/MarginContainer" unique_id=959960976 instance=ExtResource("3_3cfgd")]
+[node name="NewSessionForm" parent="HBoxContainer/RouteContent/NewSessionPanel/MarginContainer" unique_id=959960976 instance=ExtResource("2_s58fy")]
 unique_name_in_owner = true
 layout_mode = 2
-cancellable = false
-
-[node name="SessionPanel" type="MarginContainer" parent="." unique_id=211478332]
-unique_name_in_owner = true
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-theme_override_constants/margin_left = 8
-theme_override_constants/margin_top = 8
-theme_override_constants/margin_right = 8
-theme_override_constants/margin_bottom = 8
-
-[node name="BoxContainer" type="HBoxContainer" parent="SessionPanel" unique_id=1306109349]
-layout_mode = 2
-theme = ExtResource("1_gh0ne")
-
-[node name="LeftSidebar" type="PanelContainer" parent="SessionPanel/BoxContainer" unique_id=1760542958]
-layout_mode = 2
-
-[node name="VBoxContainer" type="VBoxContainer" parent="SessionPanel/BoxContainer/LeftSidebar" unique_id=1311535262]
-custom_minimum_size = Vector2(300, 0)
-layout_mode = 2
-
-[node name="NewServerButton" parent="SessionPanel/BoxContainer/LeftSidebar/VBoxContainer" unique_id=1286593175 instance=ExtResource("3_5q4o7")]
-unique_name_in_owner = true
-layout_mode = 2
-
-[node name="ScrollContainer" type="ScrollContainer" parent="SessionPanel/BoxContainer/LeftSidebar/VBoxContainer" unique_id=1715252154]
-layout_mode = 2
-size_flags_vertical = 3
-theme_override_constants/scrollbar_h_separation = 8
-theme_override_styles/panel = SubResource("StyleBoxEmpty_3cfgd")
-horizontal_scroll_mode = 0
-scroll_hint_mode = 1
-
-[node name="ServerList" type="VBoxContainer" parent="SessionPanel/BoxContainer/LeftSidebar/VBoxContainer/ScrollContainer" unique_id=1451010053]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_horizontal = 3
-size_flags_vertical = 3
-
-[node name="ServerTab" parent="SessionPanel/BoxContainer/LeftSidebar/VBoxContainer/ScrollContainer/ServerList" unique_id=2084126249 instance_placeholder="res://src/components/server_tab.tscn"]
-layout_mode = 2
-
-[node name="ServerTab2" parent="SessionPanel/BoxContainer/LeftSidebar/VBoxContainer/ScrollContainer/ServerList" unique_id=1521632879 instance_placeholder="res://src/components/server_tab.tscn"]
-layout_mode = 2
-
-[node name="ServerTab3" parent="SessionPanel/BoxContainer/LeftSidebar/VBoxContainer/ScrollContainer/ServerList" unique_id=1701986117 instance_placeholder="res://src/components/server_tab.tscn"]
-layout_mode = 2
-
-[node name="ServerTab4" parent="SessionPanel/BoxContainer/LeftSidebar/VBoxContainer/ScrollContainer/ServerList" unique_id=1749555175 instance_placeholder="res://src/components/server_tab.tscn"]
-layout_mode = 2
-
-[node name="SlotContent" type="VBoxContainer" parent="SessionPanel/BoxContainer" unique_id=1743015045]
-layout_mode = 2
-size_flags_horizontal = 3
-
-[node name="HBoxContainer" type="HBoxContainer" parent="SessionPanel/BoxContainer/SlotContent" unique_id=1662484235]
-layout_mode = 2
-size_flags_vertical = 3
-
-[node name="Panel" type="PanelContainer" parent="SessionPanel/BoxContainer/SlotContent/HBoxContainer" unique_id=1083983465]
-layout_mode = 2
-size_flags_horizontal = 3
-
-[node name="Panel2" type="PanelContainer" parent="SessionPanel/BoxContainer/SlotContent/HBoxContainer" unique_id=132595880]
-layout_mode = 2
-size_flags_horizontal = 3
-
-[node name="Panel" type="PanelContainer" parent="SessionPanel/BoxContainer/SlotContent" unique_id=1294188865]
-layout_mode = 2
-size_flags_horizontal = 3
-size_flags_vertical = 3
-
-[node name="Panel2" type="PanelContainer" parent="SessionPanel/BoxContainer/SlotContent" unique_id=534086507]
-layout_mode = 2
-size_flags_horizontal = 3
-size_flags_vertical = 3

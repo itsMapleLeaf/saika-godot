@@ -1,4 +1,4 @@
-package app.shared
+package app.helpers
 
 import godot.api.Node
 import godot.api.PackedScene
@@ -21,9 +21,9 @@ class TypedPackedScene<T : Node>(val path: String) {
 }
 
 open class PackedSceneCompanion<N : Node>(val scenePath: String) {
-    fun loadScene() =
-        loadSceneAs<N>(scenePath)
+    fun loadScene(): TypedPackedScene<N> =
+        loadSceneAs(scenePath)
 
-    fun create(configure: N.() -> Unit): N =
-        loadScene().instantiate().also(configure)
+    fun create(): N =
+        loadScene().instantiate()
 }

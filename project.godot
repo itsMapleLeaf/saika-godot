@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="Saika"
-run/main_scene="uid://dxtj8fr33ld78"
+run/main_scene="uid://b78omdhvmw20n"
 config/features=PackedStringArray("4.7", "Forward Plus")
 
 [display]

@@ -4,11 +4,13 @@ extends Control
 
 signal input_text_changed(new_text: String)
 
+@export_group("Label", "label_")
 @export var label_text := "":
 	set(value):
 		label_text = value
 		_update()
 
+@export_group("Input", "input_")
 @export var input_text := "":
 	set(value):
 		input_text = value
@@ -18,6 +20,11 @@ signal input_text_changed(new_text: String)
 @export var input_placeholder := "":
 	set(value):
 		input_placeholder = value
+		_update()
+
+@export var input_alignment := HorizontalAlignment.HORIZONTAL_ALIGNMENT_LEFT:
+	set(value):
+		input_alignment = value
 		_update()
 
 var _internal_update = false
@@ -43,3 +50,4 @@ func _update() -> void:
 	label.text = label_text
 	input.placeholder_text = input_placeholder
 	input.text = input_text
+	input.alignment = input_alignment

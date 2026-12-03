@@ -1,94 +1,125 @@
 package app
 
-import app.components.NewServerButton
-import app.components.ServerForm
-import app.components.ServerTab
-import app.helpers.*
-import app.shared.loadSceneAs
+import app.Router.Route.RenderFn
+import app.helpers.ensureNode
+import app.session.NewSessionForm
+import app.session.Session
+import app.session.SessionPanel
 import godot.annotation.Script
-import godot.api.*
-import godot.core.Key
+import godot.api.Button
+import godot.api.CanvasItem
+import godot.api.Control
+import godot.api.Node
+import godot.coroutines.launch
 import godot.extension.connectLambda
-import kotlinx.serialization.json.Json
 
 
 private const val SAVE_FILE_PATH = "user://servers.json"
 
+private val sessionPanelScene = SessionPanel.loadScene()
+
 @Script
 class Main : Node() {
-    val servers = mutableListOf<Server>()
+    private val router = Router()
+    private val routeContent by lazy { ensureNode<Control>("%RouteContent") }
 
-    val serverListNode by lazy { ensureNode<Control>("%ServerList") }
-    val firstServerForm by lazy { ensureNode<ServerForm>("%FirstServerForm") }
-    val newServerButton by lazyNode<NewServerButton>("%NewServerButton")
-    val sessionPanel by lazy { ensureNode<Control>("%SessionPanel") }
+    private val newSessionForm by lazy { ensureNode<NewSessionForm>("%NewSessionForm") }
+    private val newSessionPanel by lazy { ensureNode<Control>("%NewSessionPanel") }
+    private val newSessionButton by lazy { ensureNode<Button>("%NewSessionButton") }
+    private val newSessionRoute by lazy { addSimpleRoute(newSessionButton, newSessionPanel) }
 
-    val router = Router()
-    val onboardingRoute = router.route { ensureNode("%OnboardingContent") }
-    val mainRoute = router.route { sessionPanel }
-
-    val serverListFoldableGroup = FoldableGroup()
+    private val sessions = mutableListOf<Session>()
+    private val sessionButtonsContainer by lazy { ensureNode<Control>("%SessionButtons") }
+    private val sessionButtonPlaceholder by lazy { ensureNode<Button>("%SessionButton") }
 
 
     override fun _ready() {
-        newServerButton.submit.connectLambda { submission ->
-            handleServerFormSubmit(submission)
+        // prefill for debugging
+        newSessionForm.hostField.inputText = "localhost"
+        newSessionForm.portField.inputText = "38281"
+        newSessionForm.gameField.inputText = "Minecraft Fabric"
+        newSessionForm.slotField.inputText = "MapleCraft"
+
+        sessionButtonPlaceholder.hide()
+
+        newSessionForm.submit.connectLambda { submission ->
+            handleSessionSubmit(submission)
         }
 
-        firstServerForm.submit.connectLambda { submission ->
-            handleServerFormSubmit(submission)
-        }
-
-        load()
-        render()
+        router.show(newSessionRoute)
     }
 
-    override fun _unhandledKeyInput(event: InputEvent) {
-        if (event is InputEventKey && event.pressed && event.keycode == Key.F2) {
-            render()
+    fun handleSessionSubmit(submission: NewSessionForm.Submission) {
+        val protocol = when (submission.host) {
+            "localhost", "127.0.0.1", "::1" -> "ws"
+            else -> "wss"
+        }
+
+        val session = Session(
+            serverUrl = "$protocol://${submission.host}:${submission.port}",
+            gameName = submission.gameName,
+            slotName = submission.slotName,
+            panel = sessionPanelScene.instantiate().also { routeContent.addChild(it) }
+        )
+
+        val button = (sessionButtonPlaceholder.duplicate() as Button).also { button ->
+            button.text = session.slotName
+            button.show()
+            sessionButtonsContainer.addChild(button)
+        }
+
+        val route = addSimpleRoute(button, session.panel)
+
+        router.show(route)
+
+        launch {
+            session.startServerConnection()
         }
     }
-
 
     fun render() {
-        if (servers.isEmpty()) {
-            onboardingRoute.show()
-            return
-        }
-
-        mainRoute.show()
-
-        val serverTabScene = loadSceneAs<ServerTab>("res://src/components/server_tab.tscn")
-        serverListNode.mapToChildren(servers) { server ->
-            serverTabScene.instantiate().also {
-                it.render(server)
-            }
-        }
+        // TODO
     }
 
-    fun load() {
-        withFileContent(SAVE_FILE_PATH) { content ->
-            servers.clear()
-            servers.addAll(
-                Json.decodeFromString<List<Server>>(content)
-            )
-        }
-    }
-
-    fun save() {
-        saveTextToFile(SAVE_FILE_PATH, Json.encodeToString(servers))
-    }
-
-    private fun handleServerFormSubmit(submission: ServerForm.Submission) {
-        servers.add(
-            Server(
-                name = submission.alias,
-                host = submission.host,
-                port = submission.port,
-                password = submission.password,
-            )
-        )
-        save()
+    fun update(block: () -> Unit) {
+        block()
         render()
+    }
+
+    private fun addSimpleRoute(button: Button, content: CanvasItem): Router.Route {
+        val route = router.addRoute { visible ->
+            button.setPressedNoSignal(visible)
+            content.visible = visible
+        }
+
+        button.pressed.connectLambda {
+            router.show(route)
+        }
+
+        return route
+    }
+
+}
+
+
+class Router {
+    private val routes = mutableListOf<Route>()
+    private var current: Route? = null
+
+    fun addRoute(render: RenderFn): Route {
+        return Route(render).also { routes.add(it) }
+    }
+
+    fun removeRoute(route: Route) {
+        routes.remove(route)
+    }
+
+    fun show(route: Route) {
+        current = route
+        routes.forEach { it.render(it == route) }
+    }
+
+    data class Route(val render: RenderFn) {
+        typealias RenderFn = (isCurrent: Boolean) -> Unit
     }
 }
