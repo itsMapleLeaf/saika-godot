@@ -1,0 +1,43 @@
+[gd_scene format=3 uid="uid://88e2icnyd2co"]
+
+[ext_resource type="Script" uid="uid://cn3fiv3gcpphr" path="res://app/session/session_tab.kt" id="1_1d3x1"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_dsokl"]
+
+[node name="SessionButton" type="PanelContainer" unique_id=2106500381]
+custom_minimum_size = Vector2(0, 32)
+offset_right = 249.0
+offset_bottom = 32.0
+size_flags_horizontal = 3
+script = ExtResource("1_1d3x1")
+
+[node name="HBoxContainer" type="HBoxContainer" parent="." unique_id=738916373]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="PanelContainer" type="PanelContainer" parent="HBoxContainer" unique_id=2009769557]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxEmpty_dsokl")
+
+[node name="MarginContainer" type="MarginContainer" parent="HBoxContainer/PanelContainer" unique_id=179544319]
+layout_mode = 2
+theme_override_constants/margin_left = 8
+
+[node name="NameLabel" type="Label" parent="HBoxContainer/PanelContainer/MarginContainer" unique_id=1938303195]
+unique_name_in_owner = true
+layout_mode = 2
+text = "SessionName"
+
+[node name="ActivateButton" type="Button" parent="HBoxContainer/PanelContainer" unique_id=183789160]
+unique_name_in_owner = true
+layout_mode = 2
+flat = true
+alignment = 0
+
+[node name="CloseButton" type="Button" parent="HBoxContainer" unique_id=1019495887]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(30, 0)
+layout_mode = 2
+text = "⨯"
+flat = true

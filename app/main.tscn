@@ -1,79 +1,35 @@
 [gd_scene format=3 uid="uid://b78omdhvmw20n"]
 
 [ext_resource type="Script" uid="uid://pot4tx5hmxvq" path="res://app/main.kt" id="1_eewff"]
-[ext_resource type="PackedScene" uid="uid://df3m5iqasiuv1" path="res://app/session/new_session_form.tscn" id="2_s58fy"]
-[ext_resource type="PackedScene" uid="uid://dxtj8fr33ld78" path="res://app/session/session_panel.tscn" id="3_ysqge"]
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_s58fy"]
-content_margin_left = 8.0
-content_margin_top = 4.0
-content_margin_right = 4.0
-content_margin_bottom = 4.0
-bg_color = Color(0.1, 0.1, 0.1, 0.6)
-corner_radius_top_left = 3
-corner_radius_top_right = 3
-corner_radius_bottom_right = 3
-corner_radius_bottom_left = 3
-corner_detail = 5
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ysqge"]
-content_margin_left = 8.0
-content_margin_top = 4.0
-content_margin_right = 4.0
-content_margin_bottom = 4.0
-bg_color = Color(0, 0, 0, 0.6)
-corner_radius_top_left = 3
-corner_radius_top_right = 3
-corner_radius_bottom_right = 3
-corner_radius_bottom_left = 3
-corner_detail = 5
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_8bux2"]
-content_margin_left = 8.0
-content_margin_top = 4.0
-content_margin_right = 4.0
-content_margin_bottom = 4.0
-bg_color = Color(0.225, 0.225, 0.225, 0.6)
-corner_radius_top_left = 3
-corner_radius_top_right = 3
-corner_radius_bottom_right = 3
-corner_radius_bottom_left = 3
-corner_detail = 5
+[ext_resource type="PackedScene" uid="uid://bep7uu8jr50og" path="res://app/components/tab.tscn" id="2_s58fy"]
+[ext_resource type="PackedScene" uid="uid://df3m5iqasiuv1" path="res://app/session/new_session_form.tscn" id="3_ysqge"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_h5w0j"]
 
-[node name="Main" type="Control" unique_id=424040276]
-layout_mode = 3
+[node name="Main" type="MarginContainer" unique_id=1514021307]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+theme_override_constants/margin_left = 4
+theme_override_constants/margin_top = 4
+theme_override_constants/margin_right = 4
+theme_override_constants/margin_bottom = 4
 script = ExtResource("1_eewff")
 
 [node name="HBoxContainer" type="HBoxContainer" parent="." unique_id=860295836]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
+layout_mode = 2
 
 [node name="VBoxContainer" type="VBoxContainer" parent="HBoxContainer" unique_id=1843698368]
 custom_minimum_size = Vector2(240, 0)
 layout_mode = 2
 
-[node name="NewSessionButton" type="Button" parent="HBoxContainer/VBoxContainer" unique_id=1749137999]
+[node name="NewSessionTab" parent="HBoxContainer/VBoxContainer" unique_id=2106500381 instance=ExtResource("2_s58fy")]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_font_sizes/font_size = 16
-theme_override_styles/normal = SubResource("StyleBoxFlat_s58fy")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_ysqge")
-theme_override_styles/hover = SubResource("StyleBoxFlat_8bux2")
-toggle_mode = true
-button_pressed = true
-text = "New Session"
-alignment = 0
+title = "New Session"
+closeable = false
 
 [node name="ScrollContainer" type="ScrollContainer" parent="HBoxContainer/VBoxContainer" unique_id=2126664045]
 layout_mode = 2
@@ -86,21 +42,19 @@ layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 
-[node name="SessionButton" parent="HBoxContainer/VBoxContainer/ScrollContainer/SessionButtons" unique_id=2106500381 instance_placeholder="res://app/session/session_button.tscn"]
-unique_name_in_owner = true
+[node name="SessionTab" parent="HBoxContainer/VBoxContainer/ScrollContainer/SessionButtons" unique_id=1654560172 instance_placeholder="res://app/components/tab.tscn"]
+modulate = Color(1, 1, 1, 1)
 layout_mode = 2
-name_text = null
-active = null
+title = "Session Name"
+active = true
 
-[node name="SessionButton2" parent="HBoxContainer/VBoxContainer/ScrollContainer/SessionButtons" unique_id=2068392658 instance_placeholder="res://app/session/session_button.tscn"]
+[node name="SessionTab2" parent="HBoxContainer/VBoxContainer/ScrollContainer/SessionButtons" unique_id=1895681612 instance_placeholder="res://app/components/tab.tscn"]
 layout_mode = 2
-name_text = null
-active = null
+title = "Session Name"
 
-[node name="SessionButton3" parent="HBoxContainer/VBoxContainer/ScrollContainer/SessionButtons" unique_id=739115658 instance_placeholder="res://app/session/session_button.tscn"]
+[node name="SessionTab3" parent="HBoxContainer/VBoxContainer/ScrollContainer/SessionButtons" unique_id=731300181 instance_placeholder="res://app/components/tab.tscn"]
 layout_mode = 2
-name_text = null
-active = null
+title = "Session Name"
 
 [node name="RouteContent" type="PanelContainer" parent="HBoxContainer" unique_id=335449252]
 unique_name_in_owner = true
@@ -108,23 +62,19 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme_override_styles/panel = SubResource("StyleBoxEmpty_h5w0j")
 
-[node name="NewSessionPanel" type="PanelContainer" parent="HBoxContainer/RouteContent" unique_id=1612891753]
+[node name="NewSessionPanel" type="PanelContainer" parent="HBoxContainer/RouteContent" unique_id=553433107]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
 
-[node name="MarginContainer" type="MarginContainer" parent="HBoxContainer/RouteContent/NewSessionPanel" unique_id=187438379]
+[node name="MarginContainer" type="MarginContainer" parent="HBoxContainer/RouteContent/NewSessionPanel" unique_id=1647002672]
 layout_mode = 2
 theme_override_constants/margin_left = 8
 theme_override_constants/margin_top = 8
 theme_override_constants/margin_right = 8
 theme_override_constants/margin_bottom = 8
 
-[node name="NewSessionForm" parent="HBoxContainer/RouteContent/NewSessionPanel/MarginContainer" unique_id=959960976 instance=ExtResource("2_s58fy")]
-unique_name_in_owner = true
-layout_mode = 2
-
-[node name="SessionPanel" parent="HBoxContainer/RouteContent" unique_id=1469125205 instance=ExtResource("3_ysqge")]
+[node name="NewSessionForm" parent="HBoxContainer/RouteContent/NewSessionPanel/MarginContainer" unique_id=959960976 instance=ExtResource("3_ysqge")]
 unique_name_in_owner = true
 layout_mode = 2

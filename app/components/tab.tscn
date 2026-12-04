@@ -1,15 +1,17 @@
-[gd_scene format=3 uid="uid://88e2icnyd2co"]
+[gd_scene format=3 uid="uid://bep7uu8jr50og"]
 
-[ext_resource type="Script" uid="uid://cn3fiv3gcpphr" path="res://app/session/session_button.kt" id="1_1d3x1"]
+[ext_resource type="Script" uid="uid://jkgd6ijatf5v" path="res://app/components/tab.gd" id="1_kk5ab"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_dsokl"]
 
-[node name="SessionButton" type="PanelContainer" unique_id=2106500381]
+[node name="Tab" type="PanelContainer" unique_id=2106500381]
+modulate = Color(0.5, 0.5, 0.5, 1)
 custom_minimum_size = Vector2(0, 32)
 offset_right = 249.0
 offset_bottom = 32.0
 size_flags_horizontal = 3
-script = ExtResource("1_1d3x1")
+script = ExtResource("1_kk5ab")
+title = "Tab Name"
 
 [node name="HBoxContainer" type="HBoxContainer" parent="." unique_id=738916373]
 layout_mode = 2
@@ -24,10 +26,10 @@ theme_override_styles/panel = SubResource("StyleBoxEmpty_dsokl")
 layout_mode = 2
 theme_override_constants/margin_left = 8
 
-[node name="NameLabel" type="Label" parent="HBoxContainer/PanelContainer/MarginContainer" unique_id=1938303195]
+[node name="TitleLabel" type="Label" parent="HBoxContainer/PanelContainer/MarginContainer" unique_id=1938303195]
 unique_name_in_owner = true
 layout_mode = 2
-text = "SessionName"
+text = "Tab Name"
 
 [node name="ActivateButton" type="Button" parent="HBoxContainer/PanelContainer" unique_id=183789160]
 unique_name_in_owner = true
@@ -37,6 +39,7 @@ alignment = 0
 
 [node name="CloseButton" type="Button" parent="HBoxContainer" unique_id=1019495887]
 unique_name_in_owner = true
+visible = false
 custom_minimum_size = Vector2(30, 0)
 layout_mode = 2
 text = "⨯"

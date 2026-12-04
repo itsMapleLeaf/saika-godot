@@ -1,23 +1,18 @@
 package app.helpers
 
-import godot.api.CanvasItem
-
 class Router {
-    private val routes = mutableSetOf<Route>()
+    private var currentRoute: Route? = null
 
-    fun route(lazyNode: () -> CanvasItem): Route {
-        val route = Route(lazyNode)
-        routes.add(route)
-        return route
+    fun show(newRoute: Route) {
+        currentRoute?.render(false)
+        currentRoute = newRoute
+        newRoute.render(true)
     }
 
-    fun route(node: CanvasItem): Route =
-        route { node }
-
-    inner class Route(private val lazyNode: () -> CanvasItem) {
-        fun show() {
-            routes.forEach { it.lazyNode().hide() }
-            lazyNode().show()
-        }
+    class Route(val render: RenderFn) {
+        typealias RenderFn = (isCurrent: Boolean) -> Unit
     }
 }
+
+fun route(render: Router.Route.RenderFn) =
+    Router.Route(render)

@@ -7,7 +7,6 @@ import godot.annotation.Script
 import godot.annotation.Tool
 import godot.api.Button
 import godot.api.Control
-import godot.api.InputEvent
 import godot.api.Label
 import godot.core.Color
 import godot.core.signal0
@@ -59,9 +58,6 @@ class SessionButton : Control() {
         }
 
         render()
-    }
-
-    override fun _guiInput(event: InputEvent) {
     }
 
     private fun render() {

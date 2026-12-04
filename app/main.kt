@@ -1,9 +1,12 @@
 package app
 
+import app.components.Tab
 import app.helpers.*
-import app.session.*
+import app.session.NewSessionForm
+import app.session.Session
+import app.session.SessionInput
+import app.session.SessionPanel
 import godot.annotation.Script
-import godot.api.Button
 import godot.api.Control
 import godot.api.Node
 import godot.coroutines.launch
@@ -11,92 +14,43 @@ import godot.extension.connectLambda
 import kotlinx.serialization.json.Json
 
 
-private val sessionPanelScene = SessionPanel.loadScene()
-
-private const val SESSIONS_FILE_PATH = "user://sessions.json"
+private val sessionStore = FileStore<List<SessionInput>>(
+    path = "user://sessions.json",
+    json = Json {
+        prettyPrint = true
+        prettyPrintIndent = "\t"
+    },
+)
 
 @Script
 class Main : Node() {
-    private val newSessionForm by lazy { ensureNode<NewSessionForm>("%NewSessionForm") }
-    private val newSessionPanel by lazy { ensureNode<Control>("%NewSessionPanel") }
-    private val newSessionButton by lazy { ensureNode<Button>("%NewSessionButton") }
-
-    private val sessions = mutableListOf<Session>()
-    private val sessionPanel by lazy { ensureNode<SessionPanel>("%SessionPanel") }
-    private val sessionButtonsContainer by lazy { ensureNode<Control>("%SessionButtons") }
-
-    private val sessionJson = Json {
-        prettyPrint = true
-        prettyPrintIndent = "\t"
-    }
-
-    private var currentRoute: Route = Route.NewSession
+    private val router = Router()
     private val routeContent by lazy { ensureNode<Control>("%RouteContent") }
 
-    private sealed class Route {
-        object NewSession : Route()
-        class Session(val session: app.session.Session) : Route()
+    private val sessionInstances = mutableListOf<SessionInstance>()
+    private val sessionButtonsContainer by lazy { ensureNode<Control>("%SessionButtons") }
+
+    private val newSessionTab by lazy { Tab(ensureNode<Control>("%NewSessionTab")) }
+    private val newSessionPanel by lazy { ensureNode<Control>("%NewSessionPanel") }
+    private val newSessionForm by lazy { ensureNode<NewSessionForm>("%NewSessionForm") }
+
+    private val newSessionRoute = route { isCurrent ->
+        newSessionTab.active = isCurrent
+        newSessionPanel.visible = isCurrent
     }
+
 
     override fun _ready() {
-        newSessionButton.pressed.connectLambda {
-            update { currentRoute = Route.NewSession }
+        newSessionTab.activate.connectLambda {
+            router.show(newSessionRoute)
         }
 
-        newSessionForm.submit.connectLambda { submission ->
-            handleSessionSubmit(submission)
+        newSessionForm.submit.connectLambda {
+            handleSessionSubmit(it)
         }
 
-        update { createSessions(loadSessions()) }
-        render()
-    }
-
-    private fun render() {
-        val route = currentRoute
-
-        newSessionButton.setPressedNoSignal(false)
-        routeContent.getChildren().forEach { (it as? Control)?.hide() }
-
-        when (route) {
-            Route.NewSession -> {
-                newSessionButton.setPressedNoSignal(true)
-                newSessionPanel.show()
-            }
-
-            is Route.Session -> {
-                sessionPanel.show()
-                sessionPanel.render(route.session)
-            }
-        }
-
-        sessionButtonsContainer.mapToChildren(sessions) { session ->
-            val button = SessionButton.create()
-            button.nameText = session.input.slotName
-            button.active = (route as? Route.Session)?.session == session
-
-            button.activate.connectLambda {
-                update { currentRoute = Route.Session(session) }
-            }
-
-            button.close.connectLambda {
-                update {
-                    val sessionIndex = sessions.indexOf(session)
-                    removeSession(session)
-                    currentRoute = if (sessions.isEmpty()) {
-                        Route.NewSession
-                    } else {
-                        Route.Session(sessions.getClamped(sessionIndex))
-                    }
-                }
-            }
-
-            button
-        }
-    }
-
-    private fun update(block: () -> Unit) {
-        block()
-        render()
+        createSessions(sessionStore.load())
+        router.show(newSessionRoute)
     }
 
     private fun handleSessionSubmit(submission: NewSessionForm.Submission) {
@@ -111,19 +65,8 @@ class Main : Node() {
             slotName = submission.slotName,
         )
 
-        update { createSession(input) }
-    }
-
-    private fun loadSessions() =
-        sessionJson.decodeFromString<List<SessionInput>>(
-            loadTextFromFile(SESSIONS_FILE_PATH)
-        )
-
-    private fun saveSessions() {
-        saveTextToFile(
-            SESSIONS_FILE_PATH,
-            sessionJson.encodeToString(sessions.map { it.input }),
-        )
+        createSession(input)
+        saveSessions()
     }
 
     private fun createSession(input: SessionInput) {
@@ -131,27 +74,77 @@ class Main : Node() {
     }
 
     private fun createSessions(sessionInputs: List<SessionInput>) {
-        for (input in sessionInputs) {
-            val panel = sessionPanelScene.instantiate()
-            routeContent.addChild(panel)
-
-            val session = Session(
-                input = input,
-                onUpdate = { render() }
-            )
-
-            sessions.add(session)
-
-            launch {
-                session.startServerConnection()
-            }
+        for (sessionInput in sessionInputs) {
+            val sessionInstance = SessionInstance(sessionInput)
+            sessionInstances.add(sessionInstance)
+            router.show(sessionInstance.sessionRoute)
         }
-
-        saveSessions()
     }
 
-    private fun removeSession(session: Session) {
-        sessions.remove(session)
-        saveSessions()
+    private fun removeSession(sessionInstance: SessionInstance) {
+        val index = sessionInstances.indexOf(sessionInstance)
+
+        sessionInstance.sessionConnectionJob.cancel()
+        sessionInstance.sessionTab.node.queueFree()
+        sessionInstance.sessionPanel.queueFree()
+        sessionInstances.remove(sessionInstance)
+
+        router.show(
+            if (sessionInstances.isEmpty()) {
+                newSessionRoute
+            } else {
+                sessionInstances.getClamped(index).sessionRoute
+            }
+        )
+    }
+
+    private fun saveSessions() {
+        sessionStore.save(sessionInstances.map { it.session.input })
+    }
+
+    private inner class SessionInstance(sessionInput: SessionInput) {
+        val sessionTab = Tab.create().also { sessionTab ->
+            sessionTab.title = sessionInput.slotName
+            sessionTab.active = false
+            sessionButtonsContainer.addChild(sessionTab.node)
+        }
+
+        val sessionPanel = SessionPanel.create().also { sessionPanel ->
+            routeContent.addChild(sessionPanel)
+        }
+
+        val sessionRoute = route { isCurrent ->
+            sessionTab.active = isCurrent
+            sessionPanel.visible = isCurrent
+        }
+
+        val session = Session(sessionInput) { session ->
+            sessionPanel.render(session)
+        }
+
+        val sessionConnectionJob = launch {
+            session.startServerConnection()
+        }
+
+        init {
+            sessionTab.activate.connectLambda {
+                router.show(sessionRoute)
+            }
+
+            sessionTab.close.connectLambda {
+                removeSession(this)
+            }
+        }
+    }
+
+}
+
+
+private class FileStore<Data>(val path: String, val json: Json) {
+    inline fun <reified D : Data> load(): D =
+        json.decodeFromString(loadTextFromFile(path))
+
+    inline fun <reified D : Data> save(data: D) {
+        saveTextToFile(path, json.encodeToString(data))
     }
 }
