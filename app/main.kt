@@ -7,6 +7,7 @@ import app.session.Session
 import app.session.SessionInput
 import app.session.SessionPanel
 import godot.annotation.Script
+import godot.api.CanvasItem
 import godot.api.Control
 import godot.api.Node
 import godot.coroutines.godotCoroutine
@@ -34,21 +35,17 @@ class Main : Node() {
     private val sessionInstances = mutableListOf<SessionInstance>()
     private val sessionTabsContainer by lazy { ensureNode<Control>("%SessionButtons") }
 
-    private val newSessionTab by lazy { Tab(ensureNode<Control>("%NewSessionTab")) }
-    private val newSessionPanel by lazy { ensureNode<Control>("%NewSessionPanel") }
     private val newSessionForm by lazy { ensureNode<NewSessionForm>("%NewSessionForm") }
 
-    private val newSessionRoute = route { isCurrent ->
-        newSessionTab.active = isCurrent
-        newSessionPanel.visible = isCurrent
+    private val newSessionRoute by lazy {
+        router.tabbedRoute(
+            Tab(ensureNode<Control>("%NewSessionTab")),
+            ensureNode<Control>("%NewSessionPanel"),
+        )
     }
 
 
     override fun _ready() {
-        newSessionTab.activate.connectLambda {
-            router.show(newSessionRoute)
-        }
-
         newSessionForm.submit.connectLambda {
             handleSessionSubmit(it)
         }
@@ -56,6 +53,20 @@ class Main : Node() {
         sessionStore.load().forEach(::createSession)
         router.show(newSessionRoute)
     }
+
+    private fun Router.tabbedRoute(tab: Tab, panel: CanvasItem): Router.Route {
+        val route = route { isCurrent ->
+            tab.active = isCurrent
+            panel.visible = isCurrent
+        }
+
+        tab.activate.connectLambda {
+            show(route)
+        }
+
+        return route
+    }
+
 
     private fun handleSessionSubmit(submission: NewSessionForm.Submission) {
         val protocol = when (submission.host) {
@@ -74,18 +85,12 @@ class Main : Node() {
     }
 
     private fun createSession(input: SessionInput) {
-        val instance = SessionInstance(
-            input = input,
-            tabContainer = sessionTabsContainer,
-            panelContainer = sessionPanelsContainer,
-            onShow = {
-                router.show(it.route)
-            },
-            onClose = {
-                removeSession(it)
-                saveSessions()
-            },
-        )
+        val instance = SessionInstance(input)
+
+        instance.tab.close.connectLambda {
+            removeSession(instance)
+            saveSessions()
+        }
 
         sessionInstances.add(instance)
         router.show(instance.route)
@@ -98,52 +103,40 @@ class Main : Node() {
             return
         }
 
-        router.show(
-            if (sessionInstances.isEmpty()) {
-                newSessionRoute
-            } else {
-                sessionInstances.getClamped(index).route
-            }
-        )
+        sessionInstances.removeAt(index)
+
+        if (router.isCurrent(instance.route)) {
+            router.show(
+                if (sessionInstances.isEmpty()) {
+                    newSessionRoute
+                } else {
+                    sessionInstances.getClamped(index).route
+                }
+            )
+        }
 
         instance.dispose()
-        sessionInstances.removeAt(index)
     }
 
     private fun saveSessions() {
         sessionStore.save(sessionInstances.map { it.session.input })
     }
 
-    private class SessionInstance(
+    private inner class SessionInstance(
         input: SessionInput,
-        tabContainer: Node,
-        panelContainer: Node,
-        onShow: (SessionInstance) -> Unit,
-        onClose: (SessionInstance) -> Unit,
     ) {
         val tab: Tab = Tab.create().apply {
             title = input.slotName
             active = false
 
-            activate.connectLambda {
-                onShow(this@SessionInstance)
-            }
-
-            close.connectLambda {
-                onClose(this@SessionInstance)
-            }
-
-            tabContainer.addChild(node)
+            sessionTabsContainer.addChild(node)
         }
 
         val panel = SessionPanel.create().also {
-            panelContainer.addChild(it)
+            sessionPanelsContainer.addChild(it)
         }
 
-        val route = route { isCurrent ->
-            tab.active = isCurrent
-            panel.visible = isCurrent
-        }
+        val route = router.tabbedRoute(tab, panel)
 
         val session = Session(input) { session ->
             panel.render(session)

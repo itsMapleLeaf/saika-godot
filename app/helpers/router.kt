@@ -9,6 +9,9 @@ class Router {
         newRoute.render(true)
     }
 
+    fun isCurrent(route: Route) =
+        route == currentRoute
+
     class Route(val render: RenderFn) {
         typealias RenderFn = (isCurrent: Boolean) -> Unit
     }
