@@ -17,6 +17,9 @@ class SessionPanel : Control() {
             createNode = { Label() },
             updateNode = { item, node ->
                 node.text = item.name
+                if (item.count > 1) {
+                    node.text += " (x${item.count})"
+                }
             },
         )
     }
@@ -33,34 +36,34 @@ class SessionPanel : Control() {
     }
 
     fun render(session: Session) {
-        items.render(session.receivedItems)
+        items.render(session.items)
         locations.render(session.locations)
     }
 
-    private class NodeListRenderer<I, N : Node>(
+    private class NodeListRenderer<V, N : Node>(
         val container: Node,
-        val createNode: (item: I) -> N,
-        val updateNode: (item: I, node: N) -> Unit,
+        val createNode: (value: V) -> N,
+        val updateNode: (value: V, node: N) -> Unit,
     ) {
-        val itemNodes = mutableMapOf<I, N>()
+        val itemNodes = mutableMapOf<Any, N>()
 
-        fun render(items: Iterable<I>) {
+        fun render(entries: Map<*, V>) {
             val uncheckedItems = itemNodes.keys.toMutableSet()
 
-            for (item in items) {
-                uncheckedItems.remove(item)
+            for ((key, value) in entries) {
+                uncheckedItems.remove(key)
 
                 var isNew = false
-                val node = itemNodes.getOrPut(item) {
+                val node = itemNodes.getOrPut(key!!) {
                     isNew = true
-                    createNode(item)
+                    createNode(value)
                 }
 
                 if (isNew) {
                     container.addChild(node)
                 }
 
-                updateNode(item, node)
+                updateNode(value, node)
             }
 
             for (item in uncheckedItems) {

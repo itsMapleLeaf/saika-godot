@@ -28,49 +28,10 @@ class Session(val input: SessionInput) : Node() {
     val changed by signal0()
 
     val gameDataMap = mutableMapOf<String, GameData>()
-    val receivedItemIds = mutableSetOf<Int>()
-    val missingLocationIds = mutableSetOf<Int>()
-    val checkedLocationIds = mutableSetOf<Int>()
-
     val gameData get() = gameDataMap[input.gameName] ?: GameData.empty
 
-    val receivedItems
-        get() = receivedItemIds.map { itemId ->
-            Item(
-                itemId,
-                gameData.itemNamesById[itemId]
-                    ?: "Unknown item ID $itemId"
-            )
-        }
-
-    // TODO: make this less horrifying
-    val locations
-        get() = missingLocationIds.map { locationId ->
-            Location(
-                locationId,
-                gameData.locationNamesById[locationId]
-                    ?: "Unknown location ID $locationId",
-                checked = false,
-            )
-        } + checkedLocationIds.map { locationId ->
-            Location(
-                locationId,
-                gameData.locationNamesById[locationId]
-                    ?: "Unknown location ID $locationId",
-                checked = true,
-            )
-        }
-
-    data class Item(
-        val id: Int,
-        val name: String,
-    )
-
-    data class Location(
-        val id: Int,
-        val name: String,
-        val checked: Boolean,
-    )
+    val items = mutableMapOf<Int, Item>()
+    val locations = mutableMapOf<Int, Location>()
 
     class GameData {
         val locationNamesById = mutableMapOf<Int, String>()
@@ -81,15 +42,32 @@ class Session(val input: SessionInput) : Node() {
         }
     }
 
-    data class LocationState(
-        val name: String,
-        val checked: Boolean,
-    )
+    inner class Item(val id: Int) {
+        val name get() = gameData.itemNamesById[id] ?: "Unknown item ID $id"
+        var count = 0
+    }
+
+    inner class Location(val id: Int) {
+        val name get() = gameData.locationNamesById[id] ?: "Unknown location ID $id"
+        var checked = false
+    }
 
     override fun _ready() {
         launch {
             startServerConnection()
         }
+    }
+
+    private fun setLocationChecked(id: Int, checked: Boolean) {
+        locations
+            .getOrPut(id) { Location(id) }
+            .also { it.checked = checked }
+    }
+
+    private fun incrementItemCount(id: Int) {
+        items
+            .getOrPut(id) { Item(id) }
+            .apply { count += 1 }
     }
 
 
@@ -127,8 +105,15 @@ class Session(val input: SessionInput) : Node() {
 
                 GD.print("Connected as ${slotInfo.name}\n")
 
-                missingLocationIds.addAll(command.missingLocations)
-                checkedLocationIds.addAll(command.checkedLocations)
+
+                for (locationId in command.missingLocations) {
+                    setLocationChecked(locationId, false)
+                }
+
+                for (locationId in command.checkedLocations) {
+                    setLocationChecked(locationId, true)
+                }
+
                 changed.emit()
             }
 
@@ -148,7 +133,9 @@ class Session(val input: SessionInput) : Node() {
             }
 
             is IncomingCommand.ReceivedItems -> {
-                receivedItemIds.addAll(command.items.map { it.itemId })
+                for (item in command.items) {
+                    incrementItemCount(item.itemId)
+                }
                 changed.emit()
             }
 
@@ -162,7 +149,9 @@ class Session(val input: SessionInput) : Node() {
 
             is IncomingCommand.RoomUpdate -> {
                 GD.print("$command\n")
-                checkedLocationIds.addAll(command.checkedLocations)
+                for (locationId in command.checkedLocations) {
+                    setLocationChecked(locationId, true)
+                }
                 changed.emit()
             }
 
