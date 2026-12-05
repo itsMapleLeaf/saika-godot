@@ -5,6 +5,8 @@ import godot.api.InstancePlaceholder
 import godot.api.Node
 
 inline fun <reified T : Node> Node.ensureNode(nodePath: String): T {
+    require(isNodeReady()) { "Attempt to get node before ready" }
+
     val node = getNode(nodePath) ?: error("Failed to find node at path \"$nodePath\"")
     return node as? T ?: error(
         "Expected instance of %s, got %s".format(T::class.simpleName, node.getGodotClass())

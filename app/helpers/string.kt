@@ -1,6 +1,4 @@
-package app.shared
-
-import app.helpers.asPercent
+package app.helpers
 
 fun joinLines(vararg lines: String) =
     lines.joinToString("\n")

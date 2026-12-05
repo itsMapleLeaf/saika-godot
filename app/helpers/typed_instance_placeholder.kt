@@ -1,6 +1,5 @@
-package app.shared
+package app.helpers
 
-import app.helpers.ensureNode
 import godot.api.InstancePlaceholder
 import godot.api.Node
 

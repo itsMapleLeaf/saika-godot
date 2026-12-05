@@ -1,4 +1,4 @@
-package app.shared
+package app.helpers
 
 typealias CounterMap<T> = MutableMap<T, Int>
 
