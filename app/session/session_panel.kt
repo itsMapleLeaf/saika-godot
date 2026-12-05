@@ -4,6 +4,7 @@ import app.helpers.PackedSceneCompanion
 import app.helpers.lazyNode
 import app.helpers.mapToChildren
 import godot.annotation.Script
+import godot.api.CheckBox
 import godot.api.Control
 import godot.api.Label
 import godot.api.TextServer
@@ -14,10 +15,11 @@ class SessionPanel : Control() {
     val receivedItemsNode by lazyNode<Control>("%ReceivedItems")
 
     fun render(state: Session) {
-        missingLocationsNode.mapToChildren(state.missingLocationNames) { name ->
-            Label().apply {
-                text = name
+        missingLocationsNode.mapToChildren(state.locationStates) { state ->
+            CheckBox().apply {
+                text = state.name
                 autowrapMode = TextServer.AutowrapMode.WORD_SMART
+                setPressedNoSignal(state.checked)
             }
         }
 

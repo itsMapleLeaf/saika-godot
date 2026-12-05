@@ -1,15 +1,19 @@
 package app
 
+import godot.global.GD
 import io.ktor.client.*
 import io.ktor.client.engine.cio.*
 import io.ktor.client.plugins.*
 import io.ktor.client.plugins.websocket.*
+import io.ktor.serialization.JsonConvertException
+import io.ktor.serialization.WebsocketDeserializeException
 import io.ktor.serialization.kotlinx.*
 import io.ktor.websocket.*
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.SerializationException
 import kotlinx.serialization.descriptors.PrimitiveKind
 import kotlinx.serialization.descriptors.PrimitiveSerialDescriptor
 import kotlinx.serialization.encoding.Decoder
@@ -18,11 +22,12 @@ import kotlinx.serialization.json.ClassDiscriminatorMode
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNamingStrategy
+import kotlinx.serialization.json.JsonObject
+import java.util.Dictionary
 import kotlin.uuid.Uuid
 
 
 @Serializable
-@Suppress("CanSealedSubClassBeObject")
 sealed class IncomingCommand {
 
     @Serializable
@@ -66,7 +71,9 @@ sealed class IncomingCommand {
 
     @Serializable
     @SerialName("ConnectionRefused")
-    class ConnectionRefused : IncomingCommand()
+    data class ConnectionRefused(
+        val errors: List<String>,
+    ) : IncomingCommand()
 
 
     @Serializable
@@ -142,12 +149,34 @@ sealed class IncomingCommand {
 
     @Serializable
     @SerialName("LocationInfo")
-    class LocationInfo : IncomingCommand()
+    data class LocationInfo(
+        val locations: List<NetworkItem>,
+    ) : IncomingCommand()
 
 
     @Serializable
     @SerialName("RoomUpdate")
-    class RoomUpdate : IncomingCommand()
+    data class RoomUpdate(
+        val password: Boolean? = null,
+        val games: List<String>? = null,
+        val tags: List<String>? = null,
+        val version: Version? = null,
+        val generatorVersion: Version? = null,
+        val permissions: Map<String, Int>? = null,
+        val hintCost: Int? = null,
+        val locationCheckPoints: Int? = null,
+        val datapackageChecksums: Map<String, String>? = null,
+        val seedName: String? = null,
+        val time: Double? = null,
+        val team: Int? = null,
+        val slot: Int? = null,
+        val players: List<NetworkPlayer>? = null,
+        val missingLocations: List<Int>? = null,
+        val checkedLocations: List<Int> = emptyList(), // partial update
+        val slotData: Map<String, JsonElement>? = null,
+        val slotInfo: Map<String, NetworkSlot>? = null,
+        val hintPoints: Int? = null,
+    ) : IncomingCommand()
 
 
     @Serializable
@@ -172,17 +201,31 @@ sealed class IncomingCommand {
 
     @Serializable
     @SerialName("Bounced")
-    class Bounced : IncomingCommand()
+    data class Bounced(
+        val teams: List<Int>? = null,
+        val games: List<String>? = null,
+        val slots: List<Int>? = null,
+        val tags: List<String>? = null,
+        val operator: String? = null,
+        val data: JsonObject? = null,
+    ) : IncomingCommand()
 
 
     @Serializable
     @SerialName("Retrieved")
-    class Retrieved : IncomingCommand()
+    data class Retrieved(
+        val keys: Map<String, JsonElement>? = null,
+    ) : IncomingCommand()
 
 
     @Serializable
     @SerialName("SetReply")
-    class SetReply : IncomingCommand()
+    class SetReply(
+        val key: String,
+        val value: JsonElement,
+        val originalValue: JsonElement? = null,
+        val slot: Int,
+    ) : IncomingCommand()
 }
 
 
@@ -513,9 +556,15 @@ suspend fun startArchipelagoServerConnection(
     }.use { client ->
         client.webSocket(serverUrl) {
             while (true) {
-                val commands = receiveDeserialized<List<IncomingCommand>>()
-                for (command in commands) {
-                    handleCommand(IncomingCommandContext(command, this))
+                try {
+                    val commands = receiveDeserialized<List<IncomingCommand>>()
+                    for (command in commands) {
+                        handleCommand(IncomingCommandContext(command, this))
+                    }
+                } catch (ex: WebsocketDeserializeException) {
+                    GD.printErr(ex)
+                } catch (ex: SerializationException) {
+                    GD.printErr(ex)
                 }
             }
         }

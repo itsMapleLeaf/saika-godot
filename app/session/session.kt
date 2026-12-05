@@ -25,21 +25,40 @@ class Session(
 ) {
     private var gameDataMap = mutableMapOf<String, GameData>()
 
-    private val receivedItemIds = mutableSetOf<Int>()
-    private val missingLocationIds = mutableSetOf<Int>()
 
     private val gameData
-        get() = gameDataMap[input.gameName] ?: GameData.empty
+        get() = gameDataMap[input.gameName] ?: GameData()
 
+    private val receivedItemIds = mutableSetOf<Int>()
     val receivedItemNames
         get() = mapNames(receivedItemIds, gameData.itemNamesById) {
             "Unknown item (ID: $it)"
         }
 
-    val missingLocationNames
-        get() = mapNames(missingLocationIds, gameData.locationNamesById) {
-            "Unknown item (ID: $it)"
+    private val missingLocationIds = mutableSetOf<Int>()
+    private val checkedLocationIds = mutableSetOf<Int>()
+
+    val locationStates
+        get(): List<LocationState> {
+            val missingLocationNames = mapNames(missingLocationIds, gameData.locationNamesById) {
+                "Unknown location (ID: $it)"
+            }
+
+            val checkedLocationNames = mapNames(checkedLocationIds, gameData.locationNamesById) {
+                "Unknown location (ID: $it)"
+            }
+
+            return missingLocationNames.map { LocationState(it, false) }.plus(
+                checkedLocationNames.map { LocationState(it, true) }
+            )
         }
+
+
+    data class LocationState(
+        val name: String,
+        val checked: Boolean,
+    )
+
 
     suspend fun startServerConnection() {
         try {
@@ -76,6 +95,7 @@ class Session(
                 GD.print("Connected as ${slotInfo.name}\n")
 
                 missingLocationIds.addAll(command.missingLocations)
+                checkedLocationIds.addAll(command.checkedLocations)
                 onUpdate(this@Session)
             }
 
@@ -103,7 +123,13 @@ class Session(
             }
 
             is IncomingCommand.PrintJSON -> {
-                // TODO
+                GD.print(command)
+            }
+
+            is IncomingCommand.RoomUpdate -> {
+                GD.print(command)
+                checkedLocationIds.addAll(command.checkedLocations)
+                onUpdate(this@Session)
             }
 
             else -> {
@@ -111,21 +137,16 @@ class Session(
             }
         }
     }
-}
 
+    private fun mapNames(
+        ids: Iterable<Int>,
+        names: Map<Int, String>,
+        fallback: (Int) -> String,
+    ): List<String> =
+        ids.map { id -> names[id] ?: fallback(id) }.sorted()
 
-private class GameData {
-    val locationNamesById = mutableMapOf<Int, String>()
-    val itemNamesById = mutableMapOf<Int, String>()
-
-    companion object {
-        val empty = GameData()
+    private class GameData {
+        val locationNamesById = mutableMapOf<Int, String>()
+        val itemNamesById = mutableMapOf<Int, String>()
     }
 }
-
-private fun mapNames(
-    ids: Iterable<Int>,
-    names: Map<Int, String>,
-    fallback: (Int) -> String,
-): List<String> =
-    ids.map { id -> names[id] ?: fallback(id) }
