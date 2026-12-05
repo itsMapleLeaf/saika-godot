@@ -36,7 +36,7 @@ text = "Items"
 layout_mode = 2
 size_flags_vertical = 3
 
-[node name="ReceivedItems" type="VBoxContainer" parent="VBoxContainer/HBoxContainer/PanelContainer/VBoxContainer2/ScrollContainer" unique_id=936737021]
+[node name="Items" type="VBoxContainer" parent="VBoxContainer/HBoxContainer/PanelContainer/VBoxContainer2/ScrollContainer" unique_id=936737021]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
@@ -58,7 +58,7 @@ text = "Locations"
 layout_mode = 2
 size_flags_vertical = 3
 
-[node name="MissingLocations" type="VBoxContainer" parent="VBoxContainer/HBoxContainer/PanelContainer2/VBoxContainer/ScrollContainer" unique_id=1165334721]
+[node name="Locations" type="VBoxContainer" parent="VBoxContainer/HBoxContainer/PanelContainer2/VBoxContainer/ScrollContainer" unique_id=1165334721]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3

@@ -1,35 +1,75 @@
 package app.session
 
 import app.helpers.PackedSceneCompanion
-import app.helpers.lazyNode
-import app.helpers.mapToChildren
+import app.helpers.ensureNode
 import godot.annotation.Script
 import godot.api.CheckBox
 import godot.api.Control
 import godot.api.Label
-import godot.api.TextServer
+import godot.api.Node
+
 
 @Script
 class SessionPanel : Control() {
-    val missingLocationsNode by lazyNode<Control>("%MissingLocations")
-    val receivedItemsNode by lazyNode<Control>("%ReceivedItems")
+    private val items by lazy {
+        NodeListRenderer<Session.Item, Label>(
+            ensureNode<Control>("%Items"),
+            createNode = { Label() },
+            updateNode = { item, node ->
+                node.text = item.name
+            },
+        )
+    }
 
-    fun render(state: Session) {
-        missingLocationsNode.mapToChildren(state.locationStates) { state ->
-            CheckBox().apply {
-                text = state.name
-                autowrapMode = TextServer.AutowrapMode.WORD_SMART
-                setPressedNoSignal(state.checked)
+    private val locations by lazy {
+        NodeListRenderer<Session.Location, CheckBox>(
+            ensureNode<Control>("%Locations"),
+            createNode = { CheckBox() },
+            updateNode = { item, node ->
+                node.text = item.name
+                node.setPressedNoSignal(item.checked)
+            },
+        )
+    }
+
+    fun render(session: Session) {
+        items.render(session.receivedItems)
+        locations.render(session.locations)
+    }
+
+    private class NodeListRenderer<I, N : Node>(
+        val container: Node,
+        val createNode: (item: I) -> N,
+        val updateNode: (item: I, node: N) -> Unit,
+    ) {
+        val itemNodes = mutableMapOf<I, N>()
+
+        fun render(items: Iterable<I>) {
+            val uncheckedItems = itemNodes.keys.toMutableSet()
+
+            for (item in items) {
+                uncheckedItems.remove(item)
+
+                var isNew = false
+                val node = itemNodes.getOrPut(item) {
+                    isNew = true
+                    createNode(item)
+                }
+
+                if (isNew) {
+                    container.addChild(node)
+                }
+
+                updateNode(item, node)
             }
-        }
 
-        receivedItemsNode.mapToChildren(state.receivedItemNames) { name ->
-            Label().apply {
-                text = name
-                autowrapMode = TextServer.AutowrapMode.WORD_SMART
+            for (item in uncheckedItems) {
+                itemNodes[item]?.queueFree()
+                itemNodes.remove(item)
             }
         }
     }
+
 
     companion object : PackedSceneCompanion<SessionPanel>("uid://dxtj8fr33ld78")
 }

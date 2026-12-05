@@ -2,6 +2,10 @@ package app.session
 
 import app.*
 import app.helpers.invert
+import godot.annotation.Script
+import godot.api.Node
+import godot.core.signal0
+import godot.coroutines.launch
 import godot.global.GD
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.currentCoroutineContext
@@ -19,45 +23,74 @@ data class SessionInput(
 )
 
 
-class Session(
-    val input: SessionInput,
-    val onUpdate: (Session) -> Unit,
-) {
-    private var gameDataMap = mutableMapOf<String, GameData>()
+@Script
+class Session(val input: SessionInput) : Node() {
+    val changed by signal0()
 
+    val gameDataMap = mutableMapOf<String, GameData>()
+    val receivedItemIds = mutableSetOf<Int>()
+    val missingLocationIds = mutableSetOf<Int>()
+    val checkedLocationIds = mutableSetOf<Int>()
 
-    private val gameData
-        get() = gameDataMap[input.gameName] ?: GameData()
+    val gameData get() = gameDataMap[input.gameName] ?: GameData.empty
 
-    private val receivedItemIds = mutableSetOf<Int>()
-    val receivedItemNames
-        get() = mapNames(receivedItemIds, gameData.itemNamesById) {
-            "Unknown item (ID: $it)"
-        }
-
-    private val missingLocationIds = mutableSetOf<Int>()
-    private val checkedLocationIds = mutableSetOf<Int>()
-
-    val locationStates
-        get(): List<LocationState> {
-            val missingLocationNames = mapNames(missingLocationIds, gameData.locationNamesById) {
-                "Unknown location (ID: $it)"
-            }
-
-            val checkedLocationNames = mapNames(checkedLocationIds, gameData.locationNamesById) {
-                "Unknown location (ID: $it)"
-            }
-
-            return missingLocationNames.map { LocationState(it, false) }.plus(
-                checkedLocationNames.map { LocationState(it, true) }
+    val receivedItems
+        get() = receivedItemIds.map { itemId ->
+            Item(
+                itemId,
+                gameData.itemNamesById[itemId]
+                    ?: "Unknown item ID $itemId"
             )
         }
 
+    // TODO: make this less horrifying
+    val locations
+        get() = missingLocationIds.map { locationId ->
+            Location(
+                locationId,
+                gameData.locationNamesById[locationId]
+                    ?: "Unknown location ID $locationId",
+                checked = false,
+            )
+        } + checkedLocationIds.map { locationId ->
+            Location(
+                locationId,
+                gameData.locationNamesById[locationId]
+                    ?: "Unknown location ID $locationId",
+                checked = true,
+            )
+        }
+
+    data class Item(
+        val id: Int,
+        val name: String,
+    )
+
+    data class Location(
+        val id: Int,
+        val name: String,
+        val checked: Boolean,
+    )
+
+    class GameData {
+        val locationNamesById = mutableMapOf<Int, String>()
+        val itemNamesById = mutableMapOf<Int, String>()
+
+        companion object {
+            val empty = GameData()
+        }
+    }
 
     data class LocationState(
         val name: String,
         val checked: Boolean,
     )
+
+    override fun _ready() {
+        launch {
+            startServerConnection()
+        }
+    }
 
 
     suspend fun startServerConnection() {
@@ -96,7 +129,7 @@ class Session(
 
                 missingLocationIds.addAll(command.missingLocations)
                 checkedLocationIds.addAll(command.checkedLocations)
-                onUpdate(this@Session)
+                changed.emit()
             }
 
             is IncomingCommand.DataPackage -> {
@@ -110,12 +143,13 @@ class Session(
                         incomingGameData.itemNameToId.invert()
                     )
                 }
-                onUpdate(this@Session)
+
+                changed.emit()
             }
 
             is IncomingCommand.ReceivedItems -> {
-                command.items.mapTo(receivedItemIds) { it.itemId }
-                onUpdate(this@Session)
+                receivedItemIds.addAll(command.items.map { it.itemId })
+                changed.emit()
             }
 
             is IncomingCommand.InvalidPacket -> {
@@ -123,13 +157,13 @@ class Session(
             }
 
             is IncomingCommand.PrintJSON -> {
-                GD.print(command)
+                GD.print("$command\n")
             }
 
             is IncomingCommand.RoomUpdate -> {
-                GD.print(command)
+                GD.print("$command\n")
                 checkedLocationIds.addAll(command.checkedLocations)
-                onUpdate(this@Session)
+                changed.emit()
             }
 
             else -> {
@@ -138,15 +172,4 @@ class Session(
         }
     }
 
-    private fun mapNames(
-        ids: Iterable<Int>,
-        names: Map<Int, String>,
-        fallback: (Int) -> String,
-    ): List<String> =
-        ids.map { id -> names[id] ?: fallback(id) }.sorted()
-
-    private class GameData {
-        val locationNamesById = mutableMapOf<Int, String>()
-        val itemNamesById = mutableMapOf<Int, String>()
-    }
 }

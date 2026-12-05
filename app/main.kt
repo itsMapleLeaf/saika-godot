@@ -10,10 +10,8 @@ import godot.annotation.Script
 import godot.api.CanvasItem
 import godot.api.Control
 import godot.api.Node
-import godot.coroutines.godotCoroutine
 import godot.extension.connectLambda
 import godot.global.GD
-import kotlinx.coroutines.launch
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.serializer
 
@@ -119,37 +117,32 @@ class Main : Node() {
     }
 
     private fun saveSessions() {
-        sessionStore.save(sessionInstances.map { it.session.input })
+        sessionStore.save(sessionInstances.map { it.input })
     }
 
-    private inner class SessionInstance(
-        input: SessionInput,
-    ) {
-        val tab: Tab = Tab.create().apply {
-            title = input.slotName
-            active = false
-
-            sessionTabsContainer.addChild(node)
+    private inner class SessionInstance(val input: SessionInput) {
+        private val session = Session(input).also { session ->
+            addChild(session)
         }
 
-        val panel = SessionPanel.create().also {
-            sessionPanelsContainer.addChild(it)
+        val tab: Tab = Tab.create().also { tab ->
+            tab.title = input.slotName
+            tab.active = false
+
+            sessionTabsContainer.addChild(tab.node)
+        }
+
+        val panel = SessionPanel.create().also { panel ->
+            session.changed.connectLambda { panel.render(session) }
+            sessionPanelsContainer.addChild(panel)
         }
 
         val route = router.tabbedRoute(tab, panel)
 
-        val session = Session(input) { session ->
-            panel.render(session)
-        }
-
-        val connectionJob = godotCoroutine().launch {
-            session.startServerConnection()
-        }
-
         fun dispose() {
             tab.node.queueFree()
             panel.queueFree()
-            connectionJob.cancel()
+            session.queueFree()
         }
     }
 }
