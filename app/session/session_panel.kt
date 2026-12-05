@@ -7,6 +7,8 @@ import godot.annotation.Script
 import godot.api.CheckBox
 import godot.api.Control
 import godot.api.Label
+import godot.api.RichTextLabel
+import godot.core.VerticalAlignment
 
 
 @Script
@@ -15,7 +17,7 @@ class SessionPanel : Control() {
 
     private val items by lazy {
         NodeListRenderer(
-            ensureNode<Control>("%Items"),
+            ensureNode("%Items"),
             keyOf = Session.Item::id,
             createNode = { Label() },
             updateNode = { item, node ->
@@ -29,7 +31,7 @@ class SessionPanel : Control() {
 
     private val locations by lazy {
         NodeListRenderer(
-            ensureNode<Control>("%Locations"),
+            ensureNode("%Locations"),
             keyOf = Session.Location::id,
             createNode = { CheckBox() },
             updateNode = { item, node ->
@@ -39,8 +41,27 @@ class SessionPanel : Control() {
         )
     }
 
+    private val messages by lazy {
+        NodeListRenderer(
+            ensureNode("%Messages"),
+            keyOf = Session.Message::id,
+            createNode = {
+                RichTextLabel().apply {
+                    bbcodeEnabled = true
+                    fitContent = true
+                    scrollActive = false
+                    verticalAlignment = VerticalAlignment.CENTER
+                }
+            },
+            updateNode = { message, node ->
+                node.text = message.text
+            },
+        )
+    }
+
     fun render(session: Session) {
         items.render(session.items.values.sortedBy { it.name.lowercase() })
         locations.render(session.locations.values.sortedBy { it.name.lowercase() })
+        messages.render(session.messages)
     }
 }

@@ -11,6 +11,8 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.serialization.Serializable
+import kotlin.random.Random
+import kotlin.random.nextUInt
 
 const val SERVER_URL = "ws://localhost:38281"
 
@@ -32,6 +34,7 @@ class Session(val input: SessionInput) : Node() {
 
     val items = mutableMapOf<Int, Item>()
     val locations = mutableMapOf<Int, Location>()
+    val messages = mutableListOf<Message>()
 
     class GameData {
         val locationNamesById = mutableMapOf<Int, String>()
@@ -50,6 +53,32 @@ class Session(val input: SessionInput) : Node() {
     inner class Location(val id: Int) {
         val name get() = gameData.locationNamesById[id] ?: "Unknown location ID $id"
         var checked = false
+    }
+
+    class Message(parts: List<JSONMessagePart>) {
+        val id = Random.nextUInt()
+
+        val text = parts.joinToString("") { part ->
+            when (part.type) {
+                JSONMessagePart.Type.Text, null -> part.text
+                JSONMessagePart.Type.Color -> formatColorPart(part)
+                else -> part.text
+            }
+        }
+
+        companion object {
+            private fun formatColorPart(part: JSONMessagePart) =
+                when (part.color) {
+                    null -> part.text
+                    JSONMessagePart.Color.Bold -> "[b]${part.text}[/b]"
+                    JSONMessagePart.Color.Underline -> "[u]${part.text}[/u]"
+                    else ->
+                        when (val bg = part.color.fromBackgroundColor) {
+                            null -> "[color${part.color}]${part.text}[/color]"
+                            else -> "[bgcolor=$bg]${part.text}[/bgcolor]"
+                        }
+                }
+        }
     }
 
     override fun _ready() {
@@ -144,7 +173,8 @@ class Session(val input: SessionInput) : Node() {
             }
 
             is IncomingCommand.PrintJSON -> {
-                GD.print("$command\n")
+                messages.add(Message(command.data))
+                changed.emit()
             }
 
             is IncomingCommand.RoomUpdate -> {

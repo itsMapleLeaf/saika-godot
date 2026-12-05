@@ -5,25 +5,15 @@ import io.ktor.client.*
 import io.ktor.client.engine.cio.*
 import io.ktor.client.plugins.*
 import io.ktor.client.plugins.websocket.*
-import io.ktor.serialization.JsonConvertException
-import io.ktor.serialization.WebsocketDeserializeException
+import io.ktor.serialization.*
 import io.ktor.serialization.kotlinx.*
 import io.ktor.websocket.*
-import kotlinx.serialization.ExperimentalSerializationApi
-import kotlinx.serialization.KSerializer
-import kotlinx.serialization.SerialName
-import kotlinx.serialization.Serializable
-import kotlinx.serialization.SerializationException
+import kotlinx.serialization.*
 import kotlinx.serialization.descriptors.PrimitiveKind
 import kotlinx.serialization.descriptors.PrimitiveSerialDescriptor
 import kotlinx.serialization.encoding.Decoder
 import kotlinx.serialization.encoding.Encoder
-import kotlinx.serialization.json.ClassDiscriminatorMode
-import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.JsonElement
-import kotlinx.serialization.json.JsonNamingStrategy
-import kotlinx.serialization.json.JsonObject
-import java.util.Dictionary
+import kotlinx.serialization.json.*
 import kotlin.uuid.Uuid
 
 
@@ -426,7 +416,7 @@ value class SlotType(val id: Int) {
 @Serializable
 data class JSONMessagePart(
     val type: Type? = null,
-    val text: String? = null,
+    val text: String = "",
     val color: Color? = null,
     val flags: Int? = null,
     val player: Int? = null,
@@ -520,6 +510,14 @@ data class JSONMessagePart(
 
         @SerialName("white_bg")
         WhiteBg,
+        ;
+
+        val fromBackgroundColor
+            get() = if (name.endsWith("Bg")) {
+                valueOf(name.dropLast(2))
+            } else {
+                null
+            }
     }
 }
 
