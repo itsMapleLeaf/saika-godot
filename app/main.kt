@@ -9,13 +9,17 @@ import app.session.SessionPanel
 import godot.annotation.Script
 import godot.api.Control
 import godot.api.Node
-import godot.coroutines.launch
+import godot.coroutines.godotCoroutine
 import godot.extension.connectLambda
+import godot.global.GD
+import kotlinx.coroutines.launch
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.serializer
 
 
-private val sessionStore = FileStore<List<SessionInput>>(
+private val sessionStore = FileStore(
     path = "user://sessions.json",
+    serializer = serializer<List<SessionInput>>(),
     json = Json {
         prettyPrint = true
         prettyPrintIndent = "\t"
@@ -25,10 +29,10 @@ private val sessionStore = FileStore<List<SessionInput>>(
 @Script
 class Main : Node() {
     private val router = Router()
-    private val routeContent by lazy { ensureNode<Control>("%RouteContent") }
+    private val sessionPanelsContainer by lazy { ensureNode<Control>("%RouteContent") }
 
     private val sessionInstances = mutableListOf<SessionInstance>()
-    private val sessionButtonsContainer by lazy { ensureNode<Control>("%SessionButtons") }
+    private val sessionTabsContainer by lazy { ensureNode<Control>("%SessionButtons") }
 
     private val newSessionTab by lazy { Tab(ensureNode<Control>("%NewSessionTab")) }
     private val newSessionPanel by lazy { ensureNode<Control>("%NewSessionPanel") }
@@ -49,7 +53,7 @@ class Main : Node() {
             handleSessionSubmit(it)
         }
 
-        createSessions(sessionStore.load())
+        sessionStore.load().forEach(::createSession)
         router.show(newSessionRoute)
     }
 
@@ -70,81 +74,89 @@ class Main : Node() {
     }
 
     private fun createSession(input: SessionInput) {
-        createSessions(listOf(input))
+        val instance = SessionInstance(
+            input = input,
+            tabContainer = sessionTabsContainer,
+            panelContainer = sessionPanelsContainer,
+            onShow = {
+                router.show(it.route)
+            },
+            onClose = {
+                removeSession(it)
+                saveSessions()
+            },
+        )
+
+        sessionInstances.add(instance)
+        router.show(instance.route)
     }
 
-    private fun createSessions(sessionInputs: List<SessionInput>) {
-        for (sessionInput in sessionInputs) {
-            val sessionInstance = SessionInstance(sessionInput)
-            sessionInstances.add(sessionInstance)
-            router.show(sessionInstance.sessionRoute)
+    private fun removeSession(instance: SessionInstance) {
+        val index = sessionInstances.indexOf(instance)
+        if (index == -1) {
+            GD.pushWarning("Attempt to remove instance that was not found in instances array")
+            return
         }
-    }
-
-    private fun removeSession(sessionInstance: SessionInstance) {
-        val index = sessionInstances.indexOf(sessionInstance)
-
-        sessionInstance.sessionConnectionJob.cancel()
-        sessionInstance.sessionTab.node.queueFree()
-        sessionInstance.sessionPanel.queueFree()
-        sessionInstances.remove(sessionInstance)
 
         router.show(
             if (sessionInstances.isEmpty()) {
                 newSessionRoute
             } else {
-                sessionInstances.getClamped(index).sessionRoute
+                sessionInstances.getClamped(index).route
             }
         )
+
+        instance.dispose()
+        sessionInstances.removeAt(index)
     }
 
     private fun saveSessions() {
         sessionStore.save(sessionInstances.map { it.session.input })
     }
 
-    private inner class SessionInstance(sessionInput: SessionInput) {
-        val sessionTab = Tab.create().also { sessionTab ->
-            sessionTab.title = sessionInput.slotName
-            sessionTab.active = false
-            sessionButtonsContainer.addChild(sessionTab.node)
+    private class SessionInstance(
+        input: SessionInput,
+        tabContainer: Node,
+        panelContainer: Node,
+        onShow: (SessionInstance) -> Unit,
+        onClose: (SessionInstance) -> Unit,
+    ) {
+        val tab: Tab = Tab.create().apply {
+            title = input.slotName
+            active = false
+
+            activate.connectLambda {
+                onShow(this@SessionInstance)
+            }
+
+            close.connectLambda {
+                onClose(this@SessionInstance)
+            }
+
+            tabContainer.addChild(node)
         }
 
-        val sessionPanel = SessionPanel.create().also { sessionPanel ->
-            routeContent.addChild(sessionPanel)
+        val panel = SessionPanel.create().also {
+            panelContainer.addChild(it)
         }
 
-        val sessionRoute = route { isCurrent ->
-            sessionTab.active = isCurrent
-            sessionPanel.visible = isCurrent
+        val route = route { isCurrent ->
+            tab.active = isCurrent
+            panel.visible = isCurrent
         }
 
-        val session = Session(sessionInput) { session ->
-            sessionPanel.render(session)
+        val session = Session(input) { session ->
+            panel.render(session)
         }
 
-        val sessionConnectionJob = launch {
+        val connectionJob = godotCoroutine().launch {
             session.startServerConnection()
         }
 
-        init {
-            sessionTab.activate.connectLambda {
-                router.show(sessionRoute)
-            }
-
-            sessionTab.close.connectLambda {
-                removeSession(this)
-            }
+        fun dispose() {
+            tab.node.queueFree()
+            panel.queueFree()
+            connectionJob.cancel()
         }
-    }
-
-}
-
-
-private class FileStore<Data>(val path: String, val json: Json) {
-    inline fun <reified D : Data> load(): D =
-        json.decodeFromString(loadTextFromFile(path))
-
-    inline fun <reified D : Data> save(data: D) {
-        saveTextToFile(path, json.encodeToString(data))
     }
 }
