@@ -41,7 +41,9 @@ sealed class OutgoingCommand {
 
 	@Serializable
 	@SerialName("LocationChecks")
-	data class LocationChecks(val locations: List<Int>) : OutgoingCommand()
+	data class LocationChecks(val locations: List<Int>) : OutgoingCommand() {
+		constructor(vararg locationIds: Int) : this(locations = locationIds.toList())
+	}
 
 	/**
 	 * Sent to the server to retrieve the items that are on a specified list of locations. The server will respond with

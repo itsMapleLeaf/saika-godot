@@ -36,6 +36,7 @@ text = "Items"
 [node name="ScrollContainer" type="ScrollContainer" parent="VSplitContainer/HSplitContainer/PanelContainer/VBoxContainer2" unique_id=335131800]
 layout_mode = 2
 size_flags_vertical = 3
+horizontal_scroll_mode = 0
 
 [node name="Items" type="VBoxContainer" parent="VSplitContainer/HSplitContainer/PanelContainer/VBoxContainer2/ScrollContainer" unique_id=936737021]
 unique_name_in_owner = true
@@ -58,6 +59,7 @@ text = "Locations"
 [node name="ScrollContainer" type="ScrollContainer" parent="VSplitContainer/HSplitContainer/PanelContainer2/VBoxContainer" unique_id=2037311890]
 layout_mode = 2
 size_flags_vertical = 3
+horizontal_scroll_mode = 0
 
 [node name="Locations" type="VBoxContainer" parent="VSplitContainer/HSplitContainer/PanelContainer2/VBoxContainer/ScrollContainer" unique_id=1165334721]
 unique_name_in_owner = true

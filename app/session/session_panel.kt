@@ -4,7 +4,6 @@ import app.helpers.NodeListRenderer
 import app.helpers.PackedSceneCompanion
 import app.helpers.ensureNode
 import godot.annotation.Script
-import godot.api.CheckBox
 import godot.api.Control
 import godot.api.Label
 import godot.api.RichTextLabel
@@ -18,6 +17,7 @@ class SessionPanel : Control() {
 	companion object : PackedSceneCompanion<SessionPanel>("uid://dxtj8fr33ld78")
 
 	val messageSubmitted by signal1<String>()
+	val locationSent by signal1<Session.Location>()
 
 	private val chatMessageInput by lazy { ensureNode<ChatMessageInput>("%ChatMessageInput") }
 
@@ -27,7 +27,7 @@ class SessionPanel : Control() {
 			keyOf = Session.Item::id,
 			createNode = { Label() },
 			updateNode = { item, node ->
-				node.text = item.name
+				node.text = item.displayName
 				if (item.count > 1) {
 					node.text += " (x${item.count})"
 				}
@@ -39,10 +39,16 @@ class SessionPanel : Control() {
 		NodeListRenderer(
 			ensureNode("%Locations"),
 			keyOf = Session.Location::id,
-			createNode = { CheckBox() },
-			updateNode = { item, node ->
-				node.text = item.name
-				node.setPressedNoSignal(item.checked)
+			createNode = { location ->
+				val button = LocationButton.create()
+				button.sent.connectLambda {
+					locationSent.emit(location)
+				}
+				button
+			},
+			updateNode = { location, node ->
+				node.label = location.displayName
+				node.disabled = location.checked
 			},
 		)
 	}
@@ -72,8 +78,14 @@ class SessionPanel : Control() {
 	}
 
 	fun render(session: Session) {
-		items.render(session.items.values.sortedBy { it.name.lowercase() })
-		locations.render(session.locations.values.sortedBy { it.name.lowercase() })
+		items.render(session.items.values.sortedBy { it.displayName.lowercase() })
+
+		locations.render(
+			session.locations.values
+				.sortedBy { it.displayName.lowercase() }
+				.sortedBy { it.checked }
+		)
+
 		messages.render(session.messages)
 	}
 }

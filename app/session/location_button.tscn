@@ -1,0 +1,54 @@
+[gd_scene format=3 uid="uid://ccvukg7iuhyra"]
+
+[ext_resource type="Script" uid="uid://d1er7mqhkxuey" path="res://app/session/location_button.kt" id="1_moye2"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_h5w0j"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_o7kyq"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+bg_color = Color(1, 1, 1, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[node name="LocationButton" type="PanelContainer" unique_id=1540862538]
+offset_right = 314.0
+offset_bottom = 31.0
+theme_override_styles/panel = SubResource("StyleBoxEmpty_h5w0j")
+script = ExtResource("1_moye2")
+label = "Location Text"
+
+[node name="Button" type="Button" parent="." unique_id=576555451]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Location Button"
+alignment = 0
+autowrap_mode = 3
+
+[node name="Control" type="Control" parent="." unique_id=1637420030]
+layout_mode = 2
+mouse_behavior_recursive = 1
+
+[node name="Panel" type="Panel" parent="Control" unique_id=231808646]
+modulate = Color(0.121940635, 0.3569106, 0.6390731, 0.5294118)
+clip_children = 1
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_o7kyq")
+
+[node name="ProgressFill" type="ColorRect" parent="Control/Panel" unique_id=208694685]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2

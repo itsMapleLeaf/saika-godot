@@ -4,6 +4,7 @@ import app.archipelago.*
 import app.helpers.invert
 import godot.annotation.Script
 import godot.api.Node
+import godot.api.Resource
 import godot.core.signal0
 import godot.global.GD
 import kotlinx.serialization.Serializable
@@ -28,7 +29,7 @@ class Session(val input: SessionInput) : Node() {
 	val locations = mutableMapOf<Int, Location>()
 	val messages = mutableListOf<Message>()
 
-	private val client = Client(input.serverUrl, onReceivedCommand = ::handleCommand)
+	val client = Client(input.serverUrl, onReceivedCommand = ::handleCommand)
 
 
 	override fun _ready() {
@@ -63,7 +64,6 @@ class Session(val input: SessionInput) : Node() {
 					OutgoingCommand.Connect(
 						game = input.gameName,
 						name = input.slotName,
-						tags = listOf(ClientTag.Tracker, ClientTag.TextOnly),
 						itemsHandling = ItemsHandling.All,
 					),
 					OutgoingCommand.GetDataPackage(
@@ -146,12 +146,13 @@ class Session(val input: SessionInput) : Node() {
 	}
 
 	inner class Item(val id: Int) {
-		val name get() = gameData.itemNamesById[id] ?: "Unknown item ID $id"
+		val displayName get() = gameData.itemNamesById[id] ?: "Unknown item ID $id"
 		var count = 0
 	}
 
-	inner class Location(val id: Int) {
-		val name get() = gameData.locationNamesById[id] ?: "Unknown location ID $id"
+	@Script("SessionLocation")
+	inner class Location(val id: Int) : Resource() {
+		val displayName get() = gameData.locationNamesById[id] ?: "Unknown location ID $id"
 		var checked = false
 	}
 
