@@ -9,10 +9,15 @@ import io.ktor.client.*
 import io.ktor.client.engine.cio.*
 import io.ktor.client.plugins.*
 import io.ktor.client.plugins.websocket.*
+import io.ktor.serialization.*
 import io.ktor.serialization.kotlinx.*
 import io.ktor.websocket.*
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.ExperimentalSerializationApi
+import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.ClassDiscriminatorMode
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonNamingStrategy
@@ -57,21 +62,48 @@ class Client(
 		}
 
 		connectionJob = launch {
-			client.webSocket(serverUrl) {
-				socket = this
+			val socket = try {
+				client.webSocketSession(serverUrl)
+			} catch (ex: CancellationException) {
+				GD.print("Cancelled")
+				return@launch
+			} catch (ex: Exception) {
+				GD.printErr("Failed to connect: $ex")
+				return@launch
+			}
+
+			try {
+				this@Client.socket = socket
 
 				while (true) {
-					val commands = receiveDeserialized<List<IncomingCommand>>()
+					val commands = try {
+						socket.receiveDeserialized<List<IncomingCommand>>()
+					} catch (ex: SerializationException) {
+						GD.printErr("Failed to deserialize commands: $ex")
+						continue
+					} catch (ex: WebsocketDeserializeException) {
+						GD.printErr("Failed to deserialize commands: $ex")
+						continue
+					} catch (_: CancellationException) {
+						GD.print("Cancelled")
+						break
+					}
+
 					for (command in commands) {
 						onReceivedCommand(command)
 					}
 				}
+			} finally {
+				withContext(NonCancellable) {
+					socket.close()
+				}
 			}
-			client.close()
 		}
 
 		connectionJob!!.invokeOnCompletion { ex ->
-			if (ex != null) GD.printErr("error on connect: $ex")
+			if (ex != null && ex !is CancellationException) {
+				GD.printErr("error on connect: $ex")
+			}
 			socket = null
 			connectionJob = null
 		}
