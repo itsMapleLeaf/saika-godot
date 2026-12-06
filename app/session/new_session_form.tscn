@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://df3m5iqasiuv1"]
 
-[ext_resource type="Script" uid="uid://byj7qj2eppvdv" path="res://app/session/new_session_form.kt" id="1_u5hk6"]
+[ext_resource type="Script" uid="uid://de4w6nx1d33kb" path="res://app/session/new_session_form.kt" id="1_u5hk6"]
 [ext_resource type="PackedScene" uid="uid://caed6g1oksc2y" path="res://app/components/form_field.tscn" id="2_71bb5"]
 
 [node name="NewSessionForm" type="VBoxContainer" unique_id=959960976]
@@ -49,13 +49,6 @@ input_placeholder = "A Hat in Time"
 
 [node name="HBoxContainer" type="HBoxContainer" parent="." unique_id=1859753818]
 layout_mode = 2
-
-[node name="CancelButton" type="Button" parent="HBoxContainer" unique_id=868618234]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_horizontal = 3
-text = "Cancel"
-flat = true
 
 [node name="SubmitButton" type="Button" parent="HBoxContainer" unique_id=624201979]
 unique_name_in_owner = true

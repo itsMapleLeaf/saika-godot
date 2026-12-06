@@ -5,9 +5,11 @@ import godot.core.Signal1
 
 @JvmInline
 value class FormField(val control: Control) {
-    @Suppress("UNCHECKED_CAST")
     val inputTextChanged
-        get() = control.get("input_text_changed") as Signal1<String>
+        get() = control.Signal1<String>("input_text_changed")
+
+    val submitted
+        get() = control.Signal1<String>("submitted")
 
     var labelText
         get() = control.get("label_text") as String

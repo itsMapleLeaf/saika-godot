@@ -1,0 +1,98 @@
+package app.archipelago
+
+import godot.annotation.Script
+import godot.api.Node
+import godot.coroutines.GodotDispatchers
+import godot.coroutines.launch
+import godot.global.GD
+import io.ktor.client.*
+import io.ktor.client.engine.cio.*
+import io.ktor.client.plugins.*
+import io.ktor.client.plugins.websocket.*
+import io.ktor.serialization.kotlinx.*
+import io.ktor.websocket.*
+import kotlinx.coroutines.Job
+import kotlinx.serialization.ExperimentalSerializationApi
+import kotlinx.serialization.json.ClassDiscriminatorMode
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonNamingStrategy
+
+@Script
+class Client(
+	private val serverUrl: String,
+	private val onReceivedCommand: (IncomingCommand) -> Unit,
+) : Node() {
+	private var socket: DefaultClientWebSocketSession? = null
+	private var connectionJob: Job? = null
+
+	private val socketJson = Json {
+		namingStrategy = JsonNamingStrategy.SnakeCase
+		ignoreUnknownKeys = true
+		classDiscriminator = "cmd"
+		encodeDefaults = true
+
+		@OptIn(ExperimentalSerializationApi::class)
+		classDiscriminatorMode = ClassDiscriminatorMode.POLYMORPHIC
+	}
+
+	private val client = HttpClient(CIO) {
+		install(WebSockets.Plugin) {
+			pingIntervalMillis = 10_000
+			contentConverter = KotlinxWebsocketSerializationConverter(socketJson)
+
+			extensions {
+				install(WebSocketDeflateExtension.Companion)
+			}
+		}
+
+		install(HttpTimeout) {
+			connectTimeoutMillis = 1_000
+			requestTimeoutMillis = 1_000
+		}
+	}
+
+	fun connect() {
+		if (connectionJob != null) {
+			error("Already connected")
+		}
+
+		connectionJob = launch {
+			client.webSocket(serverUrl) {
+				socket = this
+
+				while (true) {
+					val commands = receiveDeserialized<List<IncomingCommand>>()
+					for (command in commands) {
+						onReceivedCommand(command)
+					}
+				}
+			}
+			client.close()
+		}
+
+		connectionJob!!.invokeOnCompletion { ex ->
+			if (ex != null) GD.printErr("error on connect: $ex")
+			socket = null
+			connectionJob = null
+		}
+	}
+
+	fun disconnect() {
+		connectionJob?.cancel()
+	}
+
+	fun send(commands: List<OutgoingCommand>) {
+		launch(GodotDispatchers.MainThreadDeferred) {
+			val socket = this@Client.socket
+			if (socket == null) {
+				GD.printErr("Not connected")
+				return@launch
+			}
+			socket.sendSerialized(commands)
+		}
+	}
+
+	fun send(vararg commands: OutgoingCommand) {
+		send(commands.toList())
+	}
+}

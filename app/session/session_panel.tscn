@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://dxtj8fr33ld78"]
 
 [ext_resource type="Script" uid="uid://rmy47qc4qbid" path="res://app/session/session_panel.kt" id="1_niwpe"]
+[ext_resource type="PackedScene" uid="uid://bbb4cpo8qygt2" path="res://app/session/chat_message_input.tscn" id="2_2y1tf"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_h5w0j"]
 
@@ -13,76 +14,84 @@ grow_vertical = 2
 theme_override_styles/panel = SubResource("StyleBoxEmpty_h5w0j")
 script = ExtResource("1_niwpe")
 
-[node name="VBoxContainer" type="VSplitContainer" parent="." unique_id=1710440177]
+[node name="VSplitContainer" type="VSplitContainer" parent="." unique_id=1710440177]
 layout_mode = 2
 
-[node name="HBoxContainer" type="HSplitContainer" parent="VBoxContainer" unique_id=503592969]
+[node name="HSplitContainer" type="HSplitContainer" parent="VSplitContainer" unique_id=503592969]
 layout_mode = 2
 size_flags_vertical = 3
 
-[node name="PanelContainer" type="PanelContainer" parent="VBoxContainer/HBoxContainer" unique_id=1697596405]
+[node name="PanelContainer" type="PanelContainer" parent="VSplitContainer/HSplitContainer" unique_id=1697596405]
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="VBoxContainer2" type="VBoxContainer" parent="VBoxContainer/HBoxContainer/PanelContainer" unique_id=1679442097]
+[node name="VBoxContainer2" type="VBoxContainer" parent="VSplitContainer/HSplitContainer/PanelContainer" unique_id=1679442097]
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="Label" type="Label" parent="VBoxContainer/HBoxContainer/PanelContainer/VBoxContainer2" unique_id=41034723]
+[node name="Label" type="Label" parent="VSplitContainer/HSplitContainer/PanelContainer/VBoxContainer2" unique_id=41034723]
 layout_mode = 2
 text = "Items"
 
-[node name="ScrollContainer" type="ScrollContainer" parent="VBoxContainer/HBoxContainer/PanelContainer/VBoxContainer2" unique_id=335131800]
+[node name="ScrollContainer" type="ScrollContainer" parent="VSplitContainer/HSplitContainer/PanelContainer/VBoxContainer2" unique_id=335131800]
 layout_mode = 2
 size_flags_vertical = 3
 
-[node name="Items" type="VBoxContainer" parent="VBoxContainer/HBoxContainer/PanelContainer/VBoxContainer2/ScrollContainer" unique_id=936737021]
+[node name="Items" type="VBoxContainer" parent="VSplitContainer/HSplitContainer/PanelContainer/VBoxContainer2/ScrollContainer" unique_id=936737021]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 
-[node name="PanelContainer2" type="PanelContainer" parent="VBoxContainer/HBoxContainer" unique_id=1866739481]
+[node name="PanelContainer2" type="PanelContainer" parent="VSplitContainer/HSplitContainer" unique_id=1866739481]
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="VBoxContainer" type="VBoxContainer" parent="VBoxContainer/HBoxContainer/PanelContainer2" unique_id=1593584780]
+[node name="VBoxContainer" type="VBoxContainer" parent="VSplitContainer/HSplitContainer/PanelContainer2" unique_id=1593584780]
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="Label" type="Label" parent="VBoxContainer/HBoxContainer/PanelContainer2/VBoxContainer" unique_id=243051531]
+[node name="Label" type="Label" parent="VSplitContainer/HSplitContainer/PanelContainer2/VBoxContainer" unique_id=243051531]
 layout_mode = 2
 text = "Locations"
 
-[node name="ScrollContainer" type="ScrollContainer" parent="VBoxContainer/HBoxContainer/PanelContainer2/VBoxContainer" unique_id=2037311890]
+[node name="ScrollContainer" type="ScrollContainer" parent="VSplitContainer/HSplitContainer/PanelContainer2/VBoxContainer" unique_id=2037311890]
 layout_mode = 2
 size_flags_vertical = 3
 
-[node name="Locations" type="VBoxContainer" parent="VBoxContainer/HBoxContainer/PanelContainer2/VBoxContainer/ScrollContainer" unique_id=1165334721]
+[node name="Locations" type="VBoxContainer" parent="VSplitContainer/HSplitContainer/PanelContainer2/VBoxContainer/ScrollContainer" unique_id=1165334721]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 
-[node name="PanelContainer" type="PanelContainer" parent="VBoxContainer" unique_id=2032489825]
+[node name="VBoxContainer" type="VBoxContainer" parent="VSplitContainer" unique_id=1173978208]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 
-[node name="VBoxContainer2" type="VBoxContainer" parent="VBoxContainer/PanelContainer" unique_id=1173978208]
+[node name="PanelContainer" type="PanelContainer" parent="VSplitContainer/VBoxContainer" unique_id=2032489825]
 layout_mode = 2
 size_flags_horizontal = 3
+size_flags_vertical = 3
 
-[node name="Chat" type="Label" parent="VBoxContainer/PanelContainer/VBoxContainer2" unique_id=2039251385]
+[node name="VBoxContainer" type="VBoxContainer" parent="VSplitContainer/VBoxContainer/PanelContainer" unique_id=1454149958]
+layout_mode = 2
+
+[node name="Chat" type="Label" parent="VSplitContainer/VBoxContainer/PanelContainer/VBoxContainer" unique_id=2039251385]
 layout_mode = 2
 text = "Chat"
 
-[node name="ScrollContainer" type="ScrollContainer" parent="VBoxContainer/PanelContainer/VBoxContainer2" unique_id=903490475]
+[node name="ScrollContainer" type="ScrollContainer" parent="VSplitContainer/VBoxContainer/PanelContainer/VBoxContainer" unique_id=903490475]
 layout_mode = 2
 size_flags_vertical = 3
 
-[node name="Messages" type="VBoxContainer" parent="VBoxContainer/PanelContainer/VBoxContainer2/ScrollContainer" unique_id=254197869]
+[node name="Messages" type="VBoxContainer" parent="VSplitContainer/VBoxContainer/PanelContainer/VBoxContainer/ScrollContainer" unique_id=254197869]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
+
+[node name="ChatMessageInput" parent="VSplitContainer/VBoxContainer" unique_id=1106223112 instance=ExtResource("2_2y1tf")]
+unique_name_in_owner = true
+layout_mode = 2

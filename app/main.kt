@@ -134,6 +134,7 @@ class Main : Node() {
 
         val panel = SessionPanel.create().also { panel ->
             session.changed.connectLambda { panel.render(session) }
+            panel.messageSubmitted.connectLambda { session.sendMessage(it) }
             sessionPanelsContainer.addChild(panel)
         }
 
