@@ -138,14 +138,6 @@ sealed class OutgoingCommand {
 	data class SetNotify(val keys: List<String>) : OutgoingCommand()
 
 
-	enum class HintStatus(override val value: Int) : IntEnum {
-		Unspecified(0),
-		NoPriority(10),
-		Avoid(20),
-		Priority(30),
-		Found(40),
-	}
-
 	enum class ClientStatus(override val value: Int) : IntEnum {
 		Unknown(0),
 		Connected(5),

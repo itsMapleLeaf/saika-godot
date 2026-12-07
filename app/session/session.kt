@@ -5,6 +5,7 @@ import app.helpers.invert
 import godot.annotation.Script
 import godot.api.Node
 import godot.api.Resource
+import godot.common.extensions.convertToTitleCase
 import godot.core.signal0
 import godot.global.GD
 import kotlinx.serialization.Serializable
@@ -22,14 +23,18 @@ data class SessionInput(
 class Session(val input: SessionInput) : Node() {
 	val changed by signal0()
 
+	val client = Client(input.serverUrl, onReceivedCommand = ::handleCommand)
+
 	val gameDataMap = mutableMapOf<String, GameData>()
 	val gameData get() = gameDataMap[input.gameName] ?: GameData.empty
 
 	val items = mutableMapOf<Int, Item>()
 	val locations = mutableMapOf<Int, Location>()
 	val messages = mutableListOf<Message>()
+	val playerSlots = mutableMapOf<Int, PlayerSlot>()
 
-	val client = Client(input.serverUrl, onReceivedCommand = ::handleCommand)
+	private var localSlotId: Int? = null
+	val localPlayerSlot get() = localSlotId?.let { id -> playerSlots[id] }
 
 
 	override fun _ready() {
@@ -44,20 +49,20 @@ class Session(val input: SessionInput) : Node() {
 
 
 	private fun setLocationChecked(id: Int, checked: Boolean) {
-		locations
-			.getOrPut(id) { Location(id) }
-			.also { it.checked = checked }
+		locations.getOrPut(id) { Location(id) }.also { it.checked = checked }
 	}
 
 
 	private fun incrementItemCount(id: Int) {
-		items
-			.getOrPut(id) { Item(id) }
-			.apply { count += 1 }
+		items.getOrPut(id) { Item(id) }.apply { count += 1 }
 	}
 
 
 	private fun handleCommand(command: IncomingCommand) {
+		if (command !is IncomingCommand.DataPackage) {
+			GD.print("[${input.slotName}] $command\n")
+		}
+
 		when (command) {
 			is IncomingCommand.RoomInfo -> {
 				client.send(
@@ -73,11 +78,14 @@ class Session(val input: SessionInput) : Node() {
 			}
 
 			is IncomingCommand.Connected -> {
-				val slotInfo = command.slotInfo[command.slot.toString()]
-					?: error("Player slot info is missing")
+				localSlotId = command.slot
 
-				GD.print("Connected as ${slotInfo.name}\n")
-
+				for (playerData in command.players) {
+					playerSlots[playerData.slot] = PlayerSlot.fromNetwork(
+						playerData,
+						command.slotInfo[playerData.slot.toString()],
+					)
+				}
 
 				for (locationId in command.missingLocations) {
 					setLocationChecked(locationId, false)
@@ -117,7 +125,7 @@ class Session(val input: SessionInput) : Node() {
 			}
 
 			is IncomingCommand.PrintJSON -> {
-				messages.add(Message(command.data))
+				messages.add(Message(command))
 				changed.emit()
 			}
 
@@ -129,9 +137,7 @@ class Session(val input: SessionInput) : Node() {
 				changed.emit()
 			}
 
-			else -> {
-				GD.print("Unhandled command: $command\n")
-			}
+			else -> {}
 		}
 	}
 
@@ -156,30 +162,112 @@ class Session(val input: SessionInput) : Node() {
 		var checked = false
 	}
 
-	class Message(parts: List<JSONMessagePart>) {
+	data class PlayerSlot(
+		val slotId: Int,
+		val name: String,
+		val alias: String,
+		val team: Int,
+		val game: String?,
+	) {
+		val gameDisplayName
+			get(): String {
+				if (game == null) return "Unknown Game"
+				if (!game.startsWith("Manual", ignoreCase = true)) return game
+
+				val parts = game.split('_').drop(1)
+				val name = parts.dropLast(1).joinToString(" ").convertToTitleCase()
+				val creator = parts.lastOrNull()
+				return "$name (by $creator)"
+			}
+
+		companion object {
+			fun fromNetwork(
+				networkPlayer: IncomingCommand.NetworkPlayer,
+				networkSlot: IncomingCommand.NetworkSlot?,
+			) = PlayerSlot(
+				slotId = networkPlayer.slot,
+				name = networkPlayer.name,
+				alias = networkPlayer.alias,
+				team = networkPlayer.team,
+				game = networkSlot?.game,
+			)
+		}
+	}
+
+	inner class Message(val source: IncomingCommand.PrintJSON) {
 		val id = Random.nextUInt()
-		val text = parts.joinToString("") { part ->
+
+		val sender
+			get(): String? = when (source.type) {
+				IncomingCommand.PrintJSONType.Chat -> {
+					val playerSlotId = source.slot
+						?: return "Unknown Player"
+
+					val playerSlot = playerSlots[playerSlotId]
+						?: return "Player $playerSlotId"
+
+					listOfNotNull(playerSlot.name, playerSlot.gameDisplayName).joinToString(" · ")
+				}
+
+				else -> null
+			}
+
+		fun getBody(): String = source.data.joinToString("") { part ->
 			when (part.type) {
-				JSONMessagePart.Type.Text, null -> part.text
 				JSONMessagePart.Type.Color -> formatColorPart(part)
+				JSONMessagePart.Type.PlayerId -> part.player?.let { id -> playerSlots[id]?.name } ?: "Unknown Player"
+
+				JSONMessagePart.Type.ItemId -> {
+					val itemId = part.text.toIntOrNull()
+						?: return@joinToString "Item ${part.text} (Malformed item ID)"
+
+					val playerId = part.player
+						?: return@joinToString "Item ${part.text} (Unknown Player ID)"
+
+					val playerSlot = playerSlots[playerId]
+						?: return@joinToString "Item ${part.text} (Unknown Player)"
+
+					val gameDataForPlayer = gameDataMap[playerSlot.name]
+						?: return@joinToString "Item ${part.text} (Game data not found)"
+
+					gameDataForPlayer.itemNamesById[itemId] ?: "Item ${part.text} (Unknown name)"
+				}
+
+				JSONMessagePart.Type.LocationId -> {
+					val itemId = part.text.toIntOrNull()
+						?: return@joinToString "Item ${part.text} (Malformed item ID)"
+
+					val playerId = part.player
+						?: return@joinToString "Item ${part.text} (Unknown Player ID)"
+
+					val playerSlot = playerSlots[playerId]
+						?: return@joinToString "Item ${part.text} (Unknown Player)"
+
+					val gameDataForPlayer = gameDataMap[playerSlot.name]
+						?: return@joinToString "Item ${part.text} (Game data not found)"
+
+					gameDataForPlayer.itemNamesById[itemId] ?: "Item ${part.text} (Unknown name)"
+				}
+
+				JSONMessagePart.Type.HintStatus -> {
+					"${part.text} (${part.hintStatus.name})"
+				}
+
 				else -> part.text
 			}
 		}
 
-		companion object {
-			private fun formatColorPart(part: JSONMessagePart) =
-				when (part.color) {
-					null -> part.text
-					JSONMessagePart.Color.Bold -> "[b]${part.text}[/b]"
-					JSONMessagePart.Color.Underline -> "[u]${part.text}[/u]"
-					else -> formatActualColorPart(part, part.color)
-				}
-
-			private fun formatActualColorPart(part: JSONMessagePart, color: JSONMessagePart.Color) =
-				when (val bg = color.fromBackgroundColor) {
-					null -> "[color=${color}]${part.text}[/color]"
-					else -> "[bgcolor=$bg]${part.text}[/bgcolor]"
-				}
+		private fun formatColorPart(part: JSONMessagePart) = when (part.color) {
+			null -> part.text
+			JSONMessagePart.Color.Bold -> "[b]${part.text}[/b]"
+			JSONMessagePart.Color.Underline -> "[u]${part.text}[/u]"
+			else -> formatActualColorPart(part, part.color)
 		}
+
+		private fun formatActualColorPart(part: JSONMessagePart, color: JSONMessagePart.Color) =
+			when (val bg = color.fromBackgroundColor) {
+				null -> "[color=${color}]${part.text}[/color]"
+				else -> "[bgcolor=$bg]${part.text}[/bgcolor]"
+			}
 	}
 }

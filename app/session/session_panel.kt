@@ -6,8 +6,6 @@ import app.helpers.ensureNode
 import godot.annotation.Script
 import godot.api.Control
 import godot.api.Label
-import godot.api.RichTextLabel
-import godot.core.VerticalAlignment
 import godot.core.signal1
 import godot.extension.connectLambda
 
@@ -20,6 +18,7 @@ class SessionPanel : Control() {
 	val locationSent by signal1<Session.Location>()
 
 	private val chatMessageInput by lazy { ensureNode<ChatMessageInput>("%ChatMessageInput") }
+	private val chatScrollContainer by lazy { ensureNode<BottomScrollContainer>("%ChatScrollContainer") }
 
 	private val items by lazy {
 		NodeListRenderer(
@@ -57,17 +56,8 @@ class SessionPanel : Control() {
 		NodeListRenderer(
 			ensureNode("%Messages"),
 			keyOf = Session.Message::id,
-			createNode = {
-				RichTextLabel().apply {
-					bbcodeEnabled = true
-					fitContent = true
-					scrollActive = false
-					verticalAlignment = VerticalAlignment.CENTER
-				}
-			},
-			updateNode = { message, node ->
-				node.text = message.text
-			},
+			createNode = { ChatMessage.create() },
+			updateNode = { message, node -> node.render(message) },
 		)
 	}
 
@@ -86,6 +76,8 @@ class SessionPanel : Control() {
 				.sortedBy { it.checked }
 		)
 
-		messages.render(session.messages)
+		chatScrollContainer.followScroll {
+			messages.render(session.messages)
+		}
 	}
 }
