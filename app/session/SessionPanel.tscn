@@ -31,12 +31,12 @@ layout_mode = 2
 size_flags_horizontal = 4
 text = "Disconnected from server."
 
-[node name="ReconnectButton" type="Button" parent="OfflineState/VBoxContainer" unique_id=1892956400]
+[node name="ConnectButton" type="Button" parent="OfflineState/VBoxContainer" unique_id=1892956400]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
-text = "Reconnect"
+text = "Connect"
 
 [node name="ConnectingState" type="PanelContainer" parent="." unique_id=2069465481]
 unique_name_in_owner = true
@@ -54,7 +54,6 @@ text = "Connecting..."
 
 [node name="OnlineState" type="PanelContainer" parent="." unique_id=800684616]
 unique_name_in_owner = true
-visible = false
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxEmpty_kp8fe")
 

@@ -19,7 +19,7 @@ class SessionPanel : Control() {
 
 	val messageSubmitted by signal1<String>()
 	val locationSent by signal1<Session.Location>()
-	val reconnect by signal0()
+	val connectButtonPressed by signal0()
 
 	private val router = Router()
 
@@ -37,7 +37,7 @@ class SessionPanel : Control() {
 
 	private val chatMessageInput by lazy { ensureNode<ChatMessageInput>("%ChatMessageInput") }
 	private val chatScrollContainer by lazy { ensureNode<BottomScrollContainer>("%ChatScrollContainer") }
-	private val reconnectButton by lazy { ensureNode<Button>("%ReconnectButton") }
+	private val connectButton by lazy { ensureNode<Button>("%ConnectButton") }
 
 	private val items by lazy {
 		NodeListRenderer(
@@ -85,8 +85,8 @@ class SessionPanel : Control() {
 			messageSubmitted.emit(text)
 		}
 
-		reconnectButton.pressed.connectLambda {
-			reconnect.emit()
+		connectButton.pressed.connectLambda {
+			connectButtonPressed.emit()
 		}
 
 		router.show(offlineState)

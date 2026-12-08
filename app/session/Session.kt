@@ -61,8 +61,6 @@ class Session(val input: SessionInput) : Node() {
 
 	override fun _ready() {
 		addChild(client)
-		client.connect()
-		connectionStatus = ConnectionStatus.Connecting
 	}
 
 
@@ -70,10 +68,11 @@ class Session(val input: SessionInput) : Node() {
 		client.send(OutgoingCommand.Say(text))
 	}
 
-	fun reconnect() {
+	fun connect() {
 		if (connectionStatus == ConnectionStatus.Offline) {
 			client.connect()
 			connectionStatus = ConnectionStatus.Connecting
+			changed.emit()
 		}
 	}
 

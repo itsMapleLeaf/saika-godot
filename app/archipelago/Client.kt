@@ -15,6 +15,7 @@ import io.ktor.websocket.*
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.channels.ClosedReceiveChannelException
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.SerializationException
@@ -87,6 +88,9 @@ class Client(
 					} catch (ex: WebsocketDeserializeException) {
 						GD.printErr("Failed to deserialize commands: $ex")
 						continue
+					} catch (_: ClosedReceiveChannelException) {
+						GD.printErr("Connection lost")
+						break
 					} catch (_: CancellationException) {
 						GD.print("Cancelled")
 						break
@@ -105,7 +109,7 @@ class Client(
 
 		connectionJob!!.invokeOnCompletion { ex ->
 			if (ex != null && ex !is CancellationException) {
-				GD.printErr("error on connect: $ex")
+				GD.printErr("Connection job closed: $ex")
 			}
 			socket = null
 			connectionJob = null

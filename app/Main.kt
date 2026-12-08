@@ -163,12 +163,11 @@ class Main : Node() {
 				)
 			}
 
-			panel.reconnect.connectLambda {
-				session.reconnect()
+			panel.connectButtonPressed.connectLambda {
+				session.connect()
 			}
 
 			routePanelsContainer.addChild(panel)
-
 		}
 
 		val route = router.tabbedRoute(tab, panel)
