@@ -34,6 +34,7 @@ text = "Tab Name"
 [node name="ActivateButton" type="Button" parent="HBoxContainer/PanelContainer" unique_id=183789160]
 unique_name_in_owner = true
 layout_mode = 2
+action_mode = 0
 flat = true
 alignment = 0
 
