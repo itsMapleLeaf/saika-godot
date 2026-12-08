@@ -96,6 +96,7 @@ class Main : Node() {
 
 		sessionInstances.add(instance)
 		router.show(instance.route)
+		instance.connect()
 	}
 
 	private fun removeSession(instance: SessionInstance) {
@@ -171,6 +172,10 @@ class Main : Node() {
 		}
 
 		val route = router.tabbedRoute(tab, panel)
+
+		fun connect() {
+			session.client.connect()
+		}
 
 		fun dispose() {
 			tab.node.queueFree()
