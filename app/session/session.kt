@@ -23,7 +23,29 @@ data class SessionInput(
 class Session(val input: SessionInput) : Node() {
 	val changed by signal0()
 
-	val client = Client(input.serverUrl, onReceivedCommand = ::handleCommand)
+	var connectionStatus: ConnectionStatus = ConnectionStatus.Offline
+
+	enum class ConnectionStatus {
+		Offline,
+		Connecting,
+		Online,
+	}
+
+	val client = Client(
+		input.serverUrl,
+		onConnected = {
+			connectionStatus = ConnectionStatus.Online
+			changed.emit()
+		},
+		onDisconnected = {
+			connectionStatus = ConnectionStatus.Offline
+			items.clear()
+			locations.clear()
+			playerSlots.clear()
+			changed.emit()
+		},
+		onReceivedCommand = ::handleCommand,
+	)
 
 	val gameDataMap = mutableMapOf<String, GameData>()
 	val gameData get() = gameDataMap[input.gameName] ?: GameData.empty
@@ -40,11 +62,19 @@ class Session(val input: SessionInput) : Node() {
 	override fun _ready() {
 		addChild(client)
 		client.connect()
+		connectionStatus = ConnectionStatus.Connecting
 	}
 
 
 	fun sendMessage(text: String) {
 		client.send(OutgoingCommand.Say(text))
+	}
+
+	fun reconnect() {
+		if (connectionStatus == ConnectionStatus.Offline) {
+			client.connect()
+			connectionStatus = ConnectionStatus.Connecting
+		}
 	}
 
 

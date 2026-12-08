@@ -25,6 +25,8 @@ import kotlinx.serialization.json.JsonNamingStrategy
 @Script
 class Client(
 	private val serverUrl: String,
+	private val onConnected: () -> Unit,
+	private val onDisconnected: () -> Unit,
 	private val onReceivedCommand: (IncomingCommand) -> Unit,
 ) : Node() {
 	private var socket: DefaultClientWebSocketSession? = null
@@ -64,7 +66,7 @@ class Client(
 		connectionJob = launch {
 			val socket = try {
 				client.webSocketSession(serverUrl)
-			} catch (ex: CancellationException) {
+			} catch (_: CancellationException) {
 				GD.print("Cancelled")
 				return@launch
 			} catch (ex: Exception) {
@@ -74,6 +76,7 @@ class Client(
 
 			try {
 				this@Client.socket = socket
+				onConnected()
 
 				while (true) {
 					val commands = try {
@@ -106,6 +109,7 @@ class Client(
 			}
 			socket = null
 			connectionJob = null
+			onDisconnected()
 		}
 	}
 

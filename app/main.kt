@@ -146,6 +146,10 @@ class Main : Node() {
 				)
 			}
 
+			panel.reconnect.connectLambda {
+				session.reconnect()
+			}
+
 			sessionPanelsContainer.addChild(panel)
 
 		}

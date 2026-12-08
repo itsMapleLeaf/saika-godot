@@ -1,11 +1,11 @@
 package app.session
 
-import app.helpers.NodeListRenderer
-import app.helpers.PackedSceneCompanion
-import app.helpers.ensureNode
+import app.helpers.*
 import godot.annotation.Script
+import godot.api.Button
 import godot.api.Control
 import godot.api.Label
+import godot.core.signal0
 import godot.core.signal1
 import godot.extension.connectLambda
 
@@ -16,9 +16,25 @@ class SessionPanel : Control() {
 
 	val messageSubmitted by signal1<String>()
 	val locationSent by signal1<Session.Location>()
+	val reconnect by signal0()
+
+	private val router = Router()
+
+	private val offlineState = route { isCurrent ->
+		ensureNode<Control>("%OfflineState").visible = isCurrent
+	}
+
+	private val connectingState = route { isCurrent ->
+		ensureNode<Control>("%ConnectingState").visible = isCurrent
+	}
+
+	private val onlineState = route { isCurrent ->
+		ensureNode<Control>("%OnlineState").visible = isCurrent
+	}
 
 	private val chatMessageInput by lazy { ensureNode<ChatMessageInput>("%ChatMessageInput") }
 	private val chatScrollContainer by lazy { ensureNode<BottomScrollContainer>("%ChatScrollContainer") }
+	private val reconnectButton by lazy { ensureNode<Button>("%ReconnectButton") }
 
 	private val items by lazy {
 		NodeListRenderer(
@@ -65,19 +81,39 @@ class SessionPanel : Control() {
 		chatMessageInput.submit.connectLambda { text ->
 			messageSubmitted.emit(text)
 		}
+
+		reconnectButton.pressed.connectLambda {
+			reconnect.emit()
+		}
+
+		router.show(offlineState)
 	}
 
 	fun render(session: Session) {
-		items.render(session.items.values.sortedBy { it.displayName.lowercase() })
+		when (session.connectionStatus) {
+			Session.ConnectionStatus.Offline -> {
+				router.show(offlineState)
+			}
 
-		locations.render(
-			session.locations.values
-				.sortedBy { it.displayName.lowercase() }
-				.sortedBy { it.checked }
-		)
+			Session.ConnectionStatus.Connecting -> {
+				router.show(connectingState)
+			}
 
-		chatScrollContainer.followScroll {
-			messages.render(session.messages)
+			Session.ConnectionStatus.Online -> {
+				router.show(onlineState)
+
+				items.render(session.items.values.sortedBy { it.displayName.lowercase() })
+
+				locations.render(
+					session.locations.values
+						.sortedBy { it.displayName.lowercase() }
+						.sortedBy { it.checked }
+				)
+
+				chatScrollContainer.followScroll {
+					messages.render(session.messages)
+				}
+			}
 		}
 	}
 }
