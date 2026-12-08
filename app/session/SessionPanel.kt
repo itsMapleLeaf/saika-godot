@@ -1,6 +1,9 @@
 package app.session
 
-import app.helpers.*
+import app.helpers.NodeListRenderer
+import app.helpers.PackedSceneCompanion
+import app.helpers.Router
+import app.helpers.ensureNode
 import godot.annotation.Script
 import godot.api.Button
 import godot.api.Control
@@ -20,15 +23,15 @@ class SessionPanel : Control() {
 
 	private val router = Router()
 
-	private val offlineState = route { isCurrent ->
+	private val offlineState = router.route { isCurrent ->
 		ensureNode<Control>("%OfflineState").visible = isCurrent
 	}
 
-	private val connectingState = route { isCurrent ->
+	private val connectingState = router.route { isCurrent ->
 		ensureNode<Control>("%ConnectingState").visible = isCurrent
 	}
 
-	private val onlineState = route { isCurrent ->
+	private val onlineState = router.route { isCurrent ->
 		ensureNode<Control>("%OnlineState").visible = isCurrent
 	}
 

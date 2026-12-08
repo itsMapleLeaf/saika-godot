@@ -11,6 +11,7 @@ import godot.annotation.Script
 import godot.api.CanvasItem
 import godot.api.Control
 import godot.api.Node
+import godot.core.Error
 import godot.extension.connectLambda
 import godot.global.GD
 import kotlinx.serialization.json.Json
@@ -29,10 +30,10 @@ private val sessionStore = FileStore(
 @Script
 class Main : Node() {
 	private val router = Router()
-	private val sessionPanelsContainer by lazy { ensureNode<Control>("%RouteContent") }
+	private val routePanelsContainer by lazy { ensureNode<Control>("%RoutePanels") }
 
 	private val sessionInstances = mutableListOf<SessionInstance>()
-	private val sessionTabsContainer by lazy { ensureNode<Control>("%SessionButtons") }
+	private val sessionTabsContainer by lazy { ensureNode<Control>("%SessionTabs") }
 
 	private val newSessionForm by lazy { ensureNode<NewSessionForm>("%NewSessionForm") }
 
@@ -45,13 +46,15 @@ class Main : Node() {
 
 
 	override fun _ready() {
+		loadSessions()
+
 		newSessionForm.submit.connectLambda {
 			handleSessionSubmit(it)
 		}
 
-		sessionStore.load().forEach(::createSession)
 		router.show(newSessionRoute)
 	}
+
 
 	private fun Router.tabbedRoute(tab: Tab, panel: CanvasItem): Router.Route {
 		val route = route { isCurrent ->
@@ -117,9 +120,23 @@ class Main : Node() {
 		instance.dispose()
 	}
 
+
+	private fun loadSessions() {
+		try {
+			for (input in sessionStore.load()) {
+				createSession(input)
+			}
+		} catch (ex: Exception) {
+			if (!ex.isFileAccessExceptionOf(Error.FILE_NOT_FOUND)) {
+				GD.printErr("Failed to load sessions: ", ex)
+			}
+		}
+	}
+
 	private fun saveSessions() {
 		sessionStore.save(sessionInstances.map { it.input })
 	}
+
 
 	private inner class SessionInstance(val input: SessionInput) {
 		private val session = Session(input).also { session ->
@@ -150,7 +167,7 @@ class Main : Node() {
 				session.reconnect()
 			}
 
-			sessionPanelsContainer.addChild(panel)
+			routePanelsContainer.addChild(panel)
 
 		}
 

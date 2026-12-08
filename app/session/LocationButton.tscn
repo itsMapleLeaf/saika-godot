@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://ccvukg7iuhyra"]
 
-[ext_resource type="Script" uid="uid://d1er7mqhkxuey" path="res://app/session/location_button.kt" id="1_moye2"]
+[ext_resource type="Script" uid="uid://d1er7mqhkxuey" path="res://app/session/LocationButton.kt" id="1_moye2"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_h5w0j"]
 

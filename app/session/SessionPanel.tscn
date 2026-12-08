@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://dxtj8fr33ld78"]
 
-[ext_resource type="Script" uid="uid://rmy47qc4qbid" path="res://app/session/session_panel.kt" id="1_niwpe"]
-[ext_resource type="PackedScene" uid="uid://bbb4cpo8qygt2" path="res://app/session/chat_message_input.tscn" id="2_2y1tf"]
+[ext_resource type="Script" uid="uid://rmy47qc4qbid" path="res://app/session/SessionPanel.kt" id="1_niwpe"]
+[ext_resource type="PackedScene" uid="uid://bbb4cpo8qygt2" path="res://app/session/ChatMessageInput.tscn" id="2_2y1tf"]
 [ext_resource type="Script" uid="uid://dcve2d8eey25s" path="res://app/session/BottomScrollContainer.kt" id="2_kp8fe"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_h5w0j"]

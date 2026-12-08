@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://bbb4cpo8qygt2"]
 
-[ext_resource type="Script" uid="uid://bx341xa5h8cjw" path="res://app/session/chat_message_input.kt" id="1_cy065"]
+[ext_resource type="Script" uid="uid://bx341xa5h8cjw" path="res://app/session/ChatMessageInput.kt" id="1_cy065"]
 
 [node name="ChatMessageInput" type="HBoxContainer" unique_id=1106223112]
 anchors_preset = 12

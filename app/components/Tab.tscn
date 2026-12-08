@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://bep7uu8jr50og"]
 
-[ext_resource type="Script" uid="uid://jkgd6ijatf5v" path="res://app/components/tab.gd" id="1_kk5ab"]
+[ext_resource type="Script" uid="uid://jkgd6ijatf5v" path="res://app/components/Tab.gd" id="1_kk5ab"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_dsokl"]
 
