@@ -1,5 +1,6 @@
 package app.session
 
+import app.components.Table
 import app.helpers.NodeListRenderer
 import app.helpers.PackedSceneCompanion
 import app.helpers.Router
@@ -38,6 +39,7 @@ class SessionPanel : Control() {
 	private val chatMessageInput by lazy { ensureNode<ChatMessageInput>("%ChatMessageInput") }
 	private val chatScrollContainer by lazy { ensureNode<BottomScrollContainer>("%ChatScrollContainer") }
 	private val connectButton by lazy { ensureNode<Button>("%ConnectButton") }
+	private val hintsTable by lazy { ensureNode<Table>("%Hints") }
 
 	private val items by lazy {
 		NodeListRenderer(
@@ -88,25 +90,11 @@ class SessionPanel : Control() {
 		connectButton.pressed.connectLambda {
 			connectButtonPressed.emit()
 		}
-
-		router.show(offlineState)
 	}
 
 	fun connectSessionSignals(session: Session) {
-		session.connectionStatusChanged.connectLambda { status ->
-			when (status) {
-				SessionConnectionStatus.Offline -> {
-					router.show(offlineState)
-				}
-
-				SessionConnectionStatus.Connecting -> {
-					router.show(connectingState)
-				}
-
-				SessionConnectionStatus.Online -> {
-					router.show(onlineState)
-				}
-			}
+		session.connectionStatusChanged.connectLambda {
+			render(session)
 		}
 
 		session.stateChanged.connectLambda {
@@ -115,18 +103,31 @@ class SessionPanel : Control() {
 	}
 
 	fun render(session: Session) {
-		items.render(session.items.values.sortedBy {
-			it.displayName.lowercase()
-		})
+		when (session.connectionStatus) {
+			SessionConnectionStatus.Offline -> {
+				router.show(offlineState)
+			}
 
-		locations.render(
-			session.locations.values
-				.sortedBy { it.displayName.lowercase() }
-				.sortedBy { it.checked }
-		)
+			SessionConnectionStatus.Connecting -> {
+				router.show(connectingState)
+			}
 
-		chatScrollContainer.followScroll {
-			messages.render(session.messages)
+			SessionConnectionStatus.Online -> {
+				router.show(onlineState)
+				items.render(session.items.values.sortedBy {
+					it.displayName.lowercase()
+				})
+
+				locations.render(
+					session.locations.values
+						.sortedBy { it.displayName.lowercase() }
+						.sortedBy { it.checked }
+				)
+
+				chatScrollContainer.followScroll {
+					messages.render(session.messages)
+				}
+			}
 		}
 	}
 }
