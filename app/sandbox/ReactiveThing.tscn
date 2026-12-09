@@ -1,0 +1,14 @@
+[gd_scene format=3 uid="uid://bgrh6vf724or1"]
+
+[ext_resource type="Script" uid="uid://bofgikkdv5y4r" path="res://app/sandbox/ReactiveThing.kt" id="1_5xktq"]
+
+[node name="ReactiveThing" type="Control" unique_id=84418784]
+layout_mode = 3
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_5xktq")

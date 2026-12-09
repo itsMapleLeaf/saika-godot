@@ -38,6 +38,7 @@ folder_colors={
 "res://app/components/": "green",
 "res://app/data/": "yellow",
 "res://app/helpers/": "blue",
+"res://app/sandbox/": "yellow",
 "res://app/session/": "orange",
 "res://assets/": "orange",
 "res://docs/": "blue",
