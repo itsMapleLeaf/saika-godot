@@ -1,0 +1,99 @@
+[gd_scene format=3 uid="uid://cjjq0b0f21ow1"]
+
+[ext_resource type="Script" uid="uid://dx1cao2bkxupx" path="res://app/components/Table.kt" id="1_a4cga"]
+
+[node name="Table" type="VBoxContainer" unique_id=1426792658]
+offset_right = 916.0
+offset_bottom = 134.0
+script = ExtResource("1_a4cga")
+
+[node name="Header" type="HBoxContainer" parent="." unique_id=199613180]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Label" type="Label" parent="Header" unique_id=993595857]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Receiving Player"
+autowrap_mode = 3
+
+[node name="Label2" type="Label" parent="Header" unique_id=1849453624]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Item"
+autowrap_mode = 3
+
+[node name="Label3" type="Label" parent="Header" unique_id=1901599855]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Finding Player"
+autowrap_mode = 3
+
+[node name="Label4" type="Label" parent="Header" unique_id=1262342791]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Location"
+autowrap_mode = 3
+
+[node name="Label5" type="Label" parent="Header" unique_id=167051297]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Entrance"
+autowrap_mode = 3
+
+[node name="Label6" type="Label" parent="Header" unique_id=1733741276]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Status"
+autowrap_mode = 3
+
+[node name="ScrollContainer" type="ScrollContainer" parent="." unique_id=920848370]
+layout_mode = 2
+size_flags_vertical = 3
+follow_focus = true
+scroll_hint_mode = 3
+
+[node name="Rows" type="VBoxContainer" parent="ScrollContainer" unique_id=1386463236]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="Row" type="HBoxContainer" parent="ScrollContainer/Rows" unique_id=305452272]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="ScrollContainer/Rows/Row" unique_id=305407616]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "MapleFalsus"
+autowrap_mode = 3
+
+[node name="Label2" type="Label" parent="ScrollContainer/Rows/Row" unique_id=1943009680]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Cold Sea"
+autowrap_mode = 3
+
+[node name="Label3" type="Label" parent="ScrollContainer/Rows/Row" unique_id=1653027148]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "MapleSpire"
+autowrap_mode = 3
+
+[node name="Label4" type="Label" parent="ScrollContainer/Rows/Row" unique_id=1828200533]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Ironclad Reached Floor 25"
+autowrap_mode = 3
+
+[node name="Label5" type="Label" parent="ScrollContainer/Rows/Row" unique_id=625241311]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Vanilla"
+autowrap_mode = 3
+
+[node name="Label6" type="Label" parent="ScrollContainer/Rows/Row" unique_id=1225329631]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Priority"
+autowrap_mode = 3
