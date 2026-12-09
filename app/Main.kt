@@ -170,6 +170,8 @@ class Main : Node() {
 			}
 
 			routePanelsContainer.addChild(panel)
+
+			panel.render(session)
 		}
 
 		val route = router.tabbedRoute(tab, panel)
