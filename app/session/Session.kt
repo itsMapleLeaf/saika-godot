@@ -10,6 +10,9 @@ import godot.core.signal0
 import godot.core.signal1
 import godot.global.GD
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonNamingStrategy
+import kotlinx.serialization.json.decodeFromJsonElement
 import kotlin.random.Random
 import kotlin.random.nextUInt
 
@@ -30,6 +33,9 @@ enum class SessionConnectionStatus {
 class Session(val input: SessionInput) : Node() {
 	val stateChanged by signal0()
 
+	var localTeamId = -1
+	var localSlotId = -1
+
 	val gameDataMap = mutableMapOf<String, GameData>()
 	val gameData get() = gameDataMap[input.gameName] ?: GameData.empty
 
@@ -37,9 +43,6 @@ class Session(val input: SessionInput) : Node() {
 	val locations = mutableMapOf<Int, Location>()
 	val messages = mutableListOf<Message>()
 	val playerSlots = mutableMapOf<Int, PlayerSlot>()
-
-	private var localSlotId: Int? = null
-	val localPlayerSlot get() = localSlotId?.let { id -> playerSlots[id] }
 
 	val connectionStatusChanged by signal1<SessionConnectionStatus>()
 	var connectionStatus = SessionConnectionStatus.Offline
@@ -111,6 +114,7 @@ class Session(val input: SessionInput) : Node() {
 			}
 
 			is IncomingCommand.Connected -> {
+				localTeamId = command.team
 				localSlotId = command.slot
 
 				for (playerData in command.players) {
@@ -129,6 +133,21 @@ class Session(val input: SessionInput) : Node() {
 				}
 
 				stateChanged.emit()
+
+				val readHintsKey = "_read_hints_${command.team}_${command.slot}"
+
+				client.send(
+					OutgoingCommand.Get(
+						keys = listOf(
+							readHintsKey,
+							"_read_item_name_groups_${input.gameName}",
+							"_read_location_name_groups_${input.gameName}",
+						)
+					),
+					OutgoingCommand.SetNotify(
+						keys = listOf(readHintsKey),
+					)
+				)
 			}
 
 			is IncomingCommand.DataPackage -> {
@@ -153,10 +172,6 @@ class Session(val input: SessionInput) : Node() {
 				stateChanged.emit()
 			}
 
-			is IncomingCommand.InvalidPacket -> {
-				GD.printErr("Invalid packet: ${command.text}")
-			}
-
 			is IncomingCommand.PrintJSON -> {
 				messages.add(Message(command))
 				stateChanged.emit()
@@ -168,6 +183,40 @@ class Session(val input: SessionInput) : Node() {
 					setLocationChecked(locationId, true)
 				}
 				stateChanged.emit()
+			}
+
+			is IncomingCommand.Retrieved -> {
+				val hintsKey = "_read_hints_${localTeamId}_${localSlotId}"
+
+				val hintArrayElement = command.keys[hintsKey]
+					?: return GD.pushWarning("hints not found at key $hintsKey; all keys: ${command.keys.keys}")
+
+				@Serializable
+				data class Hint(
+					val receivingPlayer: Int,
+					val item: Int,
+					val itemFlags: Int,
+
+					val findingPlayer: Int,
+					val location: Int,
+					val entrance: String,
+
+					val status: Int,
+					val found: Boolean,
+				)
+
+				val hints = Json {
+					ignoreUnknownKeys = true
+					namingStrategy = JsonNamingStrategy.SnakeCase
+				}.decodeFromJsonElement<List<Hint>>(hintArrayElement)
+
+				for (hint in hints) {
+					GD.print(hint)
+				}
+			}
+
+			is IncomingCommand.InvalidPacket -> {
+				GD.printErr("Invalid packet: ${command.text}")
 			}
 
 			else -> {}

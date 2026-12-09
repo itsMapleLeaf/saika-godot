@@ -182,7 +182,7 @@ sealed class IncomingCommand {
 	@Serializable
 	@SerialName("Retrieved")
 	data class Retrieved(
-		val keys: Map<String, JsonElement>? = null,
+		val keys: Map<String, JsonElement> = mapOf(),
 	) : IncomingCommand()
 
 	@Serializable

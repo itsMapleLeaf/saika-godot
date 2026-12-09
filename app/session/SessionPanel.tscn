@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://rmy47qc4qbid" path="res://app/session/SessionPanel.kt" id="1_niwpe"]
 [ext_resource type="PackedScene" uid="uid://bbb4cpo8qygt2" path="res://app/session/ChatMessageInput.tscn" id="2_2y1tf"]
 [ext_resource type="Script" uid="uid://dcve2d8eey25s" path="res://app/session/BottomScrollContainer.kt" id="2_kp8fe"]
+[ext_resource type="PackedScene" uid="uid://cjjq0b0f21ow1" path="res://app/components/Table.tscn" id="2_uf3gk"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_h5w0j"]
 
@@ -114,30 +115,21 @@ size_flags_horizontal = 3
 size_flags_vertical = 3
 
 [node name="HintsPanel" type="PanelContainer" parent="OnlineState/VSplitContainer" unique_id=310125657]
-layout_mode = 2
-size_flags_horizontal = 3
-size_flags_vertical = 3
-
-[node name="VBoxContainer" type="VBoxContainer" parent="OnlineState/VSplitContainer/HintsPanel" unique_id=531824688]
-layout_mode = 2
-
-[node name="Label" type="Label" parent="OnlineState/VSplitContainer/HintsPanel/VBoxContainer" unique_id=2061870455]
-layout_mode = 2
-text = "Hints"
-
-[node name="ChatScrollContainer" type="ScrollContainer" parent="OnlineState/VSplitContainer/HintsPanel/VBoxContainer" unique_id=741480334]
-layout_mode = 2
-size_flags_vertical = 3
-follow_focus = true
-scroll_hint_mode = 3
-script = ExtResource("2_kp8fe")
-
-[node name="Hints" type="VBoxContainer" parent="OnlineState/VSplitContainer/HintsPanel/VBoxContainer/ChatScrollContainer" unique_id=2082086662]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
-size_flags_vertical = 10
-alignment = 2
+size_flags_vertical = 3
+
+[node name="Layout" type="VBoxContainer" parent="OnlineState/VSplitContainer/HintsPanel" unique_id=531824688]
+layout_mode = 2
+
+[node name="Title" type="Label" parent="OnlineState/VSplitContainer/HintsPanel/Layout" unique_id=2061870455]
+layout_mode = 2
+text = "Hints"
+
+[node name="Hints" parent="OnlineState/VSplitContainer/HintsPanel/Layout" unique_id=1426792658 instance=ExtResource("2_uf3gk")]
+unique_name_in_owner = true
+layout_mode = 2
 
 [node name="ChatPanel" type="PanelContainer" parent="OnlineState/VSplitContainer" unique_id=2032489825]
 layout_mode = 2
