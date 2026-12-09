@@ -82,11 +82,11 @@ class Main : Node() {
 			slotName = submission.slotName,
 		)
 
-		createSession(input)
+		createSession(input).connect()
 		saveSessions()
 	}
 
-	private fun createSession(input: SessionInput) {
+	private fun createSession(input: SessionInput): SessionInstance {
 		val instance = SessionInstance(input)
 
 		instance.tab.close.connectLambda {
@@ -96,7 +96,8 @@ class Main : Node() {
 
 		sessionInstances.add(instance)
 		router.show(instance.route)
-		instance.connect()
+
+		return instance
 	}
 
 	private fun removeSession(instance: SessionInstance) {
