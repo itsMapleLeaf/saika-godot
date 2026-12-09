@@ -195,6 +195,7 @@ class Session(val input: SessionInput) : Node() {
 		var checked = false
 	}
 
+
 	data class PlayerSlot(
 		val slotId: Int,
 		val name: String,
@@ -247,12 +248,21 @@ class Session(val input: SessionInput) : Node() {
 
 		fun getBody(): String = source.data.joinToString("") { part ->
 			when (part.type) {
-				JSONMessagePart.Type.Color -> formatColorPart(part)
-				JSONMessagePart.Type.PlayerId -> part.player?.let { id -> playerSlots[id]?.name } ?: "Unknown Player"
+				JSONMessagePart.Type.Color -> {
+					formatColorPart(part)
+				}
+
+				JSONMessagePart.Type.PlayerId -> {
+					val playerId = part.text.toIntOrNull()
+						?: "Player ${part.text} (Malformed player ID)"
+
+					playerSlots[playerId]?.name
+						?: "Player ${part.text} (Unknown Player ID)"
+				}
 
 				JSONMessagePart.Type.ItemId -> {
 					val itemId = part.text.toIntOrNull()
-						?: return@joinToString "Item ${part.text} (Malformed item ID)"
+						?: return@joinToString "Item ${part.text} (Malformed ID)"
 
 					val playerId = part.player
 						?: return@joinToString "Item ${part.text} (Unknown Player ID)"
@@ -260,26 +270,28 @@ class Session(val input: SessionInput) : Node() {
 					val playerSlot = playerSlots[playerId]
 						?: return@joinToString "Item ${part.text} (Unknown Player)"
 
-					val gameDataForPlayer = gameDataMap[playerSlot.name]
+					val gameDataForPlayer = gameDataMap[playerSlot.game]
 						?: return@joinToString "Item ${part.text} (Game data not found)"
 
-					gameDataForPlayer.itemNamesById[itemId] ?: "Item ${part.text} (Unknown name)"
+					gameDataForPlayer.itemNamesById[itemId]
+						?: "Item ${part.text} (Unknown name)"
 				}
 
 				JSONMessagePart.Type.LocationId -> {
-					val itemId = part.text.toIntOrNull()
-						?: return@joinToString "Item ${part.text} (Malformed item ID)"
+					val locationId = part.text.toIntOrNull()
+						?: return@joinToString "Location ${part.text} (Malformed ID)"
 
 					val playerId = part.player
-						?: return@joinToString "Item ${part.text} (Unknown Player ID)"
+						?: return@joinToString "Location ${part.text} (Unknown Player ID)"
 
 					val playerSlot = playerSlots[playerId]
-						?: return@joinToString "Item ${part.text} (Unknown Player)"
+						?: return@joinToString "Location ${part.text} (Unknown Player)"
 
-					val gameDataForPlayer = gameDataMap[playerSlot.name]
-						?: return@joinToString "Item ${part.text} (Game data not found)"
+					val gameDataForPlayer = gameDataMap[playerSlot.game]
+						?: return@joinToString "Location ${part.text} (Game data not found)"
 
-					gameDataForPlayer.itemNamesById[itemId] ?: "Item ${part.text} (Unknown name)"
+					gameDataForPlayer.locationNamesById[locationId]
+						?: "Location ${part.text} (Unknown name)"
 				}
 
 				JSONMessagePart.Type.HintStatus -> {

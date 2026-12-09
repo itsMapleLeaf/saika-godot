@@ -115,7 +115,9 @@ class SessionPanel : Control() {
 	}
 
 	fun render(session: Session) {
-		items.render(session.items.values.sortedBy { it.displayName.lowercase() })
+		items.render(session.items.values.sortedBy {
+			it.displayName.lowercase()
+		})
 
 		locations.render(
 			session.locations.values
