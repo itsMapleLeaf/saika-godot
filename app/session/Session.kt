@@ -7,6 +7,7 @@ import godot.api.Node
 import godot.api.Resource
 import godot.common.extensions.convertToTitleCase
 import godot.core.signal0
+import godot.core.signal1
 import godot.global.GD
 import kotlinx.serialization.Serializable
 import kotlin.random.Random
@@ -19,33 +20,15 @@ data class SessionInput(
 	val slotName: String,
 )
 
+enum class SessionConnectionStatus {
+	Offline,
+	Connecting,
+	Online,
+}
+
 @Script
 class Session(val input: SessionInput) : Node() {
-	val changed by signal0()
-
-	var connectionStatus: ConnectionStatus = ConnectionStatus.Offline
-
-	enum class ConnectionStatus {
-		Offline,
-		Connecting,
-		Online,
-	}
-
-	val client = Client(
-		input.serverUrl,
-		onConnected = {
-			connectionStatus = ConnectionStatus.Online
-			changed.emit()
-		},
-		onDisconnected = {
-			connectionStatus = ConnectionStatus.Offline
-			items.clear()
-			locations.clear()
-			playerSlots.clear()
-			changed.emit()
-		},
-		onReceivedCommand = ::handleCommand,
-	)
+	val stateChanged by signal0()
 
 	val gameDataMap = mutableMapOf<String, GameData>()
 	val gameData get() = gameDataMap[input.gameName] ?: GameData.empty
@@ -58,6 +41,28 @@ class Session(val input: SessionInput) : Node() {
 	private var localSlotId: Int? = null
 	val localPlayerSlot get() = localSlotId?.let { id -> playerSlots[id] }
 
+	val connectionStatusChanged by signal1<SessionConnectionStatus>()
+	var connectionStatus = SessionConnectionStatus.Offline
+		set(value) {
+			field = value
+			connectionStatusChanged.emit(value)
+		}
+
+	val client = Client(
+		input.serverUrl,
+		onConnected = {
+			connectionStatus = SessionConnectionStatus.Online
+		},
+		onDisconnected = {
+			connectionStatus = SessionConnectionStatus.Offline
+			items.clear()
+			locations.clear()
+			playerSlots.clear()
+			stateChanged.emit()
+		},
+		onReceivedCommand = ::handleCommand,
+	)
+
 
 	override fun _ready() {
 		addChild(client)
@@ -69,10 +74,9 @@ class Session(val input: SessionInput) : Node() {
 	}
 
 	fun connect() {
-		if (connectionStatus == ConnectionStatus.Offline) {
+		if (connectionStatus == SessionConnectionStatus.Offline) {
 			client.connect()
-			connectionStatus = ConnectionStatus.Connecting
-			changed.emit()
+			connectionStatus = SessionConnectionStatus.Connecting
 		}
 	}
 
@@ -124,7 +128,7 @@ class Session(val input: SessionInput) : Node() {
 					setLocationChecked(locationId, true)
 				}
 
-				changed.emit()
+				stateChanged.emit()
 			}
 
 			is IncomingCommand.DataPackage -> {
@@ -139,14 +143,14 @@ class Session(val input: SessionInput) : Node() {
 					)
 				}
 
-				changed.emit()
+				stateChanged.emit()
 			}
 
 			is IncomingCommand.ReceivedItems -> {
 				for (item in command.items) {
 					incrementItemCount(item.itemId)
 				}
-				changed.emit()
+				stateChanged.emit()
 			}
 
 			is IncomingCommand.InvalidPacket -> {
@@ -155,7 +159,7 @@ class Session(val input: SessionInput) : Node() {
 
 			is IncomingCommand.PrintJSON -> {
 				messages.add(Message(command))
-				changed.emit()
+				stateChanged.emit()
 			}
 
 			is IncomingCommand.RoomUpdate -> {
@@ -163,7 +167,7 @@ class Session(val input: SessionInput) : Node() {
 				for (locationId in command.checkedLocations) {
 					setLocationChecked(locationId, true)
 				}
-				changed.emit()
+				stateChanged.emit()
 			}
 
 			else -> {}

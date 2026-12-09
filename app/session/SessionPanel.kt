@@ -92,31 +92,39 @@ class SessionPanel : Control() {
 		router.show(offlineState)
 	}
 
-	fun render(session: Session) {
-		when (session.connectionStatus) {
-			Session.ConnectionStatus.Offline -> {
-				router.show(offlineState)
-			}
+	fun connectSessionSignals(session: Session) {
+		session.connectionStatusChanged.connectLambda { status ->
+			when (status) {
+				SessionConnectionStatus.Offline -> {
+					router.show(offlineState)
+				}
 
-			Session.ConnectionStatus.Connecting -> {
-				router.show(connectingState)
-			}
+				SessionConnectionStatus.Connecting -> {
+					router.show(connectingState)
+				}
 
-			Session.ConnectionStatus.Online -> {
-				router.show(onlineState)
-
-				items.render(session.items.values.sortedBy { it.displayName.lowercase() })
-
-				locations.render(
-					session.locations.values
-						.sortedBy { it.displayName.lowercase() }
-						.sortedBy { it.checked }
-				)
-
-				chatScrollContainer.followScroll {
-					messages.render(session.messages)
+				SessionConnectionStatus.Online -> {
+					router.show(onlineState)
 				}
 			}
+		}
+
+		session.stateChanged.connectLambda {
+			render(session)
+		}
+	}
+
+	fun render(session: Session) {
+		items.render(session.items.values.sortedBy { it.displayName.lowercase() })
+
+		locations.render(
+			session.locations.values
+				.sortedBy { it.displayName.lowercase() }
+				.sortedBy { it.checked }
+		)
+
+		chatScrollContainer.followScroll {
+			messages.render(session.messages)
 		}
 	}
 }
