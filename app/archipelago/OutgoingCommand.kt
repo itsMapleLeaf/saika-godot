@@ -6,7 +6,6 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
-import kotlin.uuid.Uuid
 
 @Serializable
 sealed class OutgoingCommand {
@@ -16,8 +15,8 @@ sealed class OutgoingCommand {
 		val name: String,
 		val game: String,
 		val password: String? = null,
-		val version: Version = Version(0, 5, 0),
-		val uuid: String = Uuid.random().toString(),
+		val version: Version = Version(0, 6, 0),
+		val uuid: String = Client.playerUuid,
 		val itemsHandling: ItemsHandling = ItemsHandling.None,
 		val tags: List<ClientTag> = listOf(),
 		val slotData: Boolean = false,
