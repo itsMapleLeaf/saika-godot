@@ -38,7 +38,7 @@ class Main : Node() {
 	private val newSessionForm by lazy { ensureNode<NewSessionForm>("%NewSessionForm") }
 
 	private val newSessionRoute by lazy {
-		router.tabbedRoute(
+		tabbedRoute(
 			Tab(ensureNode<Control>("%NewSessionTab")),
 			ensureNode<Control>("%NewSessionPanel"),
 		)
@@ -56,14 +56,14 @@ class Main : Node() {
 	}
 
 
-	private fun Router.tabbedRoute(tab: Tab, panel: CanvasItem): Router.Route {
-		val route = route { isCurrent ->
+	private fun tabbedRoute(tab: Tab, panel: CanvasItem): Router.Route {
+		val route = router.route { isCurrent ->
 			tab.active = isCurrent
 			panel.visible = isCurrent
 		}
 
 		tab.activate.connectLambda {
-			show(route)
+			router.show(route)
 		}
 
 		return route
@@ -174,7 +174,7 @@ class Main : Node() {
 			panel.render(session)
 		}
 
-		val route = router.tabbedRoute(tab, panel)
+		val route = tabbedRoute(tab, panel)
 
 		fun connect() {
 			session.client.connect()
