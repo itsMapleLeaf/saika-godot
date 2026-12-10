@@ -16,7 +16,7 @@ sealed class OutgoingCommand {
 		val game: String,
 		val password: String? = null,
 		val version: Version = Version(0, 6, 0),
-		val uuid: String = Client.playerUuid,
+		val uuid: String = getArchipelagoCachedPlayerId(),
 		val itemsHandling: ItemsHandling = ItemsHandling.None,
 		val tags: List<ClientTag> = listOf(),
 		val slotData: Boolean = false,
