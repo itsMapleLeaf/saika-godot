@@ -28,13 +28,14 @@ class NewSessionForm : Control() {
     }
 
     private fun submit() {
-        val submission = Submission(
-            host = hostField.inputText,
-            port = portField.inputText,
-            password = passwordField.inputText,
-            gameName = gameField.inputText,
-            slotName = slotField.inputText,
-        )
+        val submission =
+            Submission(
+                host = hostField.inputText,
+                port = portField.inputText,
+                password = passwordField.inputText,
+                gameName = gameField.inputText,
+                slotName = slotField.inputText,
+            )
         submit.emit(submission)
     }
 

@@ -25,114 +25,117 @@ import kotlinx.serialization.json.JsonNamingStrategy
 
 @Script
 class Client(
-	private val serverUrl: String,
-	private val onConnected: () -> Unit,
-	private val onDisconnected: () -> Unit,
-	private val onReceivedCommand: (IncomingCommand) -> Unit,
+    private val serverUrl: String,
+    private val onConnected: () -> Unit,
+    private val onDisconnected: () -> Unit,
+    private val onReceivedCommand: (IncomingCommand) -> Unit,
 ) : Node() {
-	private var socket: DefaultClientWebSocketSession? = null
-	private var connectionJob: Job? = null
+    private var socket: DefaultClientWebSocketSession? = null
+    private var connectionJob: Job? = null
 
-	private val socketJson = Json {
-		namingStrategy = JsonNamingStrategy.SnakeCase
-		ignoreUnknownKeys = true
-		classDiscriminator = "cmd"
-		encodeDefaults = true
+    private val socketJson = Json {
+        namingStrategy = JsonNamingStrategy.SnakeCase
+        ignoreUnknownKeys = true
+        classDiscriminator = "cmd"
+        encodeDefaults = true
 
-		@OptIn(ExperimentalSerializationApi::class)
-		classDiscriminatorMode = ClassDiscriminatorMode.POLYMORPHIC
-	}
+        @OptIn(ExperimentalSerializationApi::class)
+        classDiscriminatorMode = ClassDiscriminatorMode.POLYMORPHIC
+    }
 
-	private val client = HttpClient(CIO) {
-		install(WebSockets.Plugin) {
-			pingIntervalMillis = 10_000
-			contentConverter = KotlinxWebsocketSerializationConverter(socketJson)
+    private val client =
+        HttpClient(CIO) {
+            install(WebSockets.Plugin) {
+                pingIntervalMillis = 10_000
+                contentConverter = KotlinxWebsocketSerializationConverter(socketJson)
 
-			extensions {
-				install(WebSocketDeflateExtension.Companion)
-			}
-		}
+                extensions {
+                    install(WebSocketDeflateExtension.Companion)
+                }
+            }
 
-		install(HttpTimeout) {
-			connectTimeoutMillis = 1_000
-			requestTimeoutMillis = 1_000
-		}
-	}
+            install(HttpTimeout) {
+                connectTimeoutMillis = 1_000
+                requestTimeoutMillis = 1_000
+            }
+        }
 
-	fun connect() {
-		if (connectionJob != null) {
-			error("Already connected")
-		}
+    fun connect() {
+        if (connectionJob != null) {
+            error("Already connected")
+        }
 
-		connectionJob = launch {
-			val socket = try {
-				client.webSocketSession(serverUrl)
-			} catch (_: CancellationException) {
-				GD.print("Cancelled")
-				return@launch
-			} catch (ex: Exception) {
-				GD.printErr("Failed to connect: $ex")
-				return@launch
-			}
+        connectionJob = launch {
+            val socket =
+                try {
+                    client.webSocketSession(serverUrl)
+                } catch (_: CancellationException) {
+                    GD.print("Cancelled")
+                    return@launch
+                } catch (ex: Exception) {
+                    GD.printErr("Failed to connect: $ex")
+                    return@launch
+                }
 
-			try {
-				this@Client.socket = socket
-				onConnected()
+            try {
+                this@Client.socket = socket
+                onConnected()
 
-				while (true) {
-					val commands = try {
-						socket.receiveDeserialized<List<IncomingCommand>>()
-					} catch (ex: SerializationException) {
-						GD.printErr("Failed to deserialize commands: $ex")
-						continue
-					} catch (ex: WebsocketDeserializeException) {
-						GD.printErr("Failed to deserialize commands: $ex")
-						continue
-					} catch (_: ClosedReceiveChannelException) {
-						GD.printErr("Connection lost")
-						break
-					} catch (_: CancellationException) {
-						GD.print("Cancelled")
-						break
-					}
+                while (true) {
+                    val commands =
+                        try {
+                            socket.receiveDeserialized<List<IncomingCommand>>()
+                        } catch (ex: SerializationException) {
+                            GD.printErr("Failed to deserialize commands: $ex")
+                            continue
+                        } catch (ex: WebsocketDeserializeException) {
+                            GD.printErr("Failed to deserialize commands: $ex")
+                            continue
+                        } catch (_: ClosedReceiveChannelException) {
+                            GD.printErr("Connection lost")
+                            break
+                        } catch (_: CancellationException) {
+                            GD.print("Cancelled")
+                            break
+                        }
 
-					for (command in commands) {
-						onReceivedCommand(command)
-					}
-				}
-			} finally {
-				withContext(NonCancellable) {
-					socket.close()
-				}
-			}
-		}
+                    for (command in commands) {
+                        onReceivedCommand(command)
+                    }
+                }
+            } finally {
+                withContext(NonCancellable) {
+                    socket.close()
+                }
+            }
+        }
 
-		connectionJob!!.invokeOnCompletion { ex ->
-			if (ex != null && ex !is CancellationException) {
-				GD.printErr("Connection job closed: $ex")
-			}
-			socket = null
-			connectionJob = null
-			onDisconnected()
-		}
-	}
+        connectionJob!!.invokeOnCompletion { ex ->
+            if (ex != null && ex !is CancellationException) {
+                GD.printErr("Connection job closed: $ex")
+            }
+            socket = null
+            connectionJob = null
+            onDisconnected()
+        }
+    }
 
-	fun disconnect() {
-		connectionJob?.cancel()
-	}
+    fun disconnect() {
+        connectionJob?.cancel()
+    }
 
-	fun send(vararg commands: OutgoingCommand) {
-		send(commands.toList())
-	}
+    fun send(vararg commands: OutgoingCommand) {
+        send(commands.toList())
+    }
 
-	fun send(commands: List<OutgoingCommand>) {
-		launch(GodotDispatchers.MainThreadDeferred) {
-			val socket = this@Client.socket
-			if (socket == null) {
-				GD.printErr("Not connected")
-				return@launch
-			}
-			socket.sendSerialized(commands)
-		}
-	}
+    fun send(commands: List<OutgoingCommand>) {
+        launch(GodotDispatchers.MainThreadDeferred) {
+            val socket = this@Client.socket
+            if (socket == null) {
+                GD.printErr("Not connected")
+                return@launch
+            }
+            socket.sendSerialized(commands)
+        }
+    }
 }

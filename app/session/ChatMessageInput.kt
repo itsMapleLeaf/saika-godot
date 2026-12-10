@@ -11,8 +11,7 @@ import godot.extension.connectLambda
 
 @Script
 class ChatMessageInput : Control() {
-    @Emit("text")
-    val submit by signal1<String>()
+    @Emit("text") val submit by signal1<String>()
 
     private val input by lazy { ensureNode<LineEdit>("%Input") }
     private val sendButton by lazy { ensureNode<Button>("%SendButton") }

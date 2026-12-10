@@ -9,14 +9,14 @@ import godot.api.RichTextLabel
 
 @Script
 class ChatMessage : RichTextLabel() {
-	private val senderLabel by lazyNode<Label>("%Sender")
-	private val bodyLabel by lazyNode<RichTextLabel>("%Body")
+    private val senderLabel by lazyNode<Label>("%Sender")
+    private val bodyLabel by lazyNode<RichTextLabel>("%Body")
 
-	fun render(message: Session.Message) {
-		senderLabel.text = message.sender ?: "System"
-		bodyLabel.text = message.getBody()
-		bodyLabel.bbcodeEnabled = message.source.type != IncomingCommand.PrintJSONType.Chat
-	}
+    fun render(message: Session.Message) {
+        senderLabel.text = message.sender ?: "System"
+        bodyLabel.text = message.getBody()
+        bodyLabel.bbcodeEnabled = message.source.type != IncomingCommand.PrintJSONType.Chat
+    }
 
-	companion object : PackedSceneCompanion<ChatMessage>("uid://bcqsgugp5wyxn")
+    companion object : PackedSceneCompanion<ChatMessage>("uid://bcqsgugp5wyxn")
 }

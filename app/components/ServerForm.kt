@@ -31,12 +31,13 @@ class ServerForm : Control() {
 
     override fun _ready() {
         submitButton.pressed.connectLambda {
-            val submission = Submission(
-                alias = aliasField.inputText,
-                host = hostField.inputText,
-                port = portField.inputText.toInt(),
-                password = passwordField.inputText,
-            )
+            val submission =
+                Submission(
+                    alias = aliasField.inputText,
+                    host = hostField.inputText,
+                    port = portField.inputText.toInt(),
+                    password = passwordField.inputText,
+                )
 
             submit.emit(submission)
         }

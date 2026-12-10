@@ -2,7 +2,6 @@ package app.helpers
 
 import godot.api.Node
 
-
 class NodeListRenderer<I, N : Node>(
     val container: Node,
     val keyOf: (I) -> ItemKey,
@@ -21,14 +20,16 @@ class NodeListRenderer<I, N : Node>(
 
             uncheckedKeys.remove(key)
 
-            val node = when (val current = itemNodes[key]) {
-                null -> createNode(item).also { node ->
-                    itemNodes[key] = node
-                    container.addChild(node)
-                }
+            val node =
+                when (val current = itemNodes[key]) {
+                    null ->
+                        createNode(item).also { node ->
+                            itemNodes[key] = node
+                            container.addChild(node)
+                        }
 
-                else -> current
-            }
+                    else -> current
+                }
 
             updateNode(item, node)
 

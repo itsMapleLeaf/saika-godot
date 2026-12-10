@@ -17,8 +17,7 @@ enum class ItemsHandling(
     FromOtherWorlds(true, false, false),
     FromOwnWorld(true, true, false),
     StartingInventory(true, false, true),
-    All(true, true, true),
-    ;
+    All(true, true, true);
 
     val bits: Int
         get() {
@@ -29,7 +28,6 @@ enum class ItemsHandling(
             return result
         }
 
-
     companion object {
         fun fromBits(bits: Int): ItemsHandling {
             return entries.find { it.bits == bits }
@@ -37,12 +35,12 @@ enum class ItemsHandling(
         }
     }
 
-
     object Serializer : KSerializer<ItemsHandling> {
-        override val descriptor = PrimitiveSerialDescriptor(
-            "archipelago.ItemsHandling",
-            PrimitiveKind.INT,
-        )
+        override val descriptor =
+            PrimitiveSerialDescriptor(
+                "archipelago.ItemsHandling",
+                PrimitiveKind.INT,
+            )
 
         override fun serialize(encoder: Encoder, value: ItemsHandling) {
             encoder.encodeInt(value.bits)

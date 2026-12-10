@@ -2,7 +2,6 @@ package app.archipelago
 
 import kotlinx.serialization.Serializable
 
-
 @Serializable
 data class Version(
     val major: Int,
