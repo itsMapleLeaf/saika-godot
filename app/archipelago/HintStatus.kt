@@ -1,27 +1,35 @@
 package app.archipelago
 
+import godot.common.extensions.convertToTitleCase
 import kotlinx.serialization.Serializable
 
 @Serializable
 @JvmInline
-value class HintStatus private constructor(val value: Int) {
-	val name
-		get() = when (value) {
-			10 -> ::NoPriority.name
-			20 -> ::Avoid.name
-			30 -> ::Priority.name
-			40 -> ::Found.name
-			else -> ::Unspecified.name
-		}
+value class HintStatus(val value: Int) {
+	init {
+		requireConstant()
+	}
+
+	val displayName
+		get() = constant.name.convertToTitleCase()
+
+	val constant
+		get() = requireConstant()
+
+	private fun requireConstant() =
+		requireNotNull(constantsByValue[value])
+		{ "Invalid value $value for ${HintStatus::class.simpleName}" }
 
 	companion object {
-		val Unspecified = HintStatus(0)
-		val NoPriority = HintStatus(10)
-		val Avoid = HintStatus(20)
-		val Priority = HintStatus(30)
-		val Found = HintStatus(40)
+		private val constantsByValue =
+			Constant.entries.associateBy { it.value }
+	}
+
+	enum class Constant(val value: Int) {
+		Unspecified(0),
+		NoPriority(10),
+		Avoid(20),
+		Priority(30),
+		Found(40),
 	}
 }
-
-val HintStatus?.name
-	get() = this?.name ?: HintStatus.Unspecified.name

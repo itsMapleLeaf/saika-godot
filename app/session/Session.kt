@@ -344,7 +344,8 @@ class Session(val input: SessionInput) : Node() {
 				}
 
 				JSONMessagePart.Type.HintStatus -> {
-					"${part.text} (${part.hintStatus.name})"
+					part.hintStatus?.displayName
+					part.text // TODO: assign a color for hint status
 				}
 
 				else -> part.text
