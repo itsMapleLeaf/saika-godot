@@ -39,9 +39,9 @@ sealed class IncomingCommand {
         val players: List<NetworkPlayer>,
         val missingLocations: List<Int>,
         val checkedLocations: List<Int>,
-        val slotData: Map<String, JsonElement> = mapOf(),
         val slotInfo: Map<String, NetworkSlot>,
         val hintPoints: Int,
+        val slotData: Map<String, JsonElement>? = null,
     ) : IncomingCommand()
 
     @Serializable

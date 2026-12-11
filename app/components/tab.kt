@@ -9,10 +9,10 @@ class Tab(val node: Control) {
         fun create(): Tab = Tab(loadSceneAs<Control>("uid://bep7uu8jr50og").instantiate())
     }
 
-    val activate
+    val activated
         get() = node.Signal0("activate")
 
-    val close
+    val closed
         get() = node.Signal0("close")
 
     var title

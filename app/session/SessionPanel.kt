@@ -1,5 +1,8 @@
 package app.session
 
+import app.archipelago.Client
+import app.archipelago.ConnectionStatus
+import app.archipelago.IncomingCommand
 import app.components.Table
 import app.helpers.NodeListRenderer
 import app.helpers.PackedSceneCompanion
@@ -18,7 +21,7 @@ class SessionPanel : Control() {
     companion object : PackedSceneCompanion<SessionPanel>("uid://dxtj8fr33ld78")
 
     val messageSubmitted by signal1<String>()
-    val locationSent by signal1<Session.Location>()
+    val locationSent by signal1<Int>()
     val connectButtonPressed by signal0()
 
     private val router = Router()
@@ -42,13 +45,19 @@ class SessionPanel : Control() {
     private val connectButton by lazy { ensureNode<Button>("%ConnectButton") }
     private val hintsTable by lazy { ensureNode<Table>("%Hints") }
 
+    private data class ItemData(
+        val id: Int,
+        val name: String,
+        val count: Int,
+    )
+
     private val items by lazy {
         NodeListRenderer(
             ensureNode("%Items"),
-            keyOf = Session.Item::id,
+            keyOf = ItemData::id,
             createNode = { Label() },
             updateNode = { item, node ->
-                node.text = item.displayName
+                node.text = item.name
                 if (item.count > 1) {
                     node.text += " (x${item.count})"
                 }
@@ -56,30 +65,47 @@ class SessionPanel : Control() {
         )
     }
 
+    private data class LocationData(
+        val id: Int,
+        val name: String,
+        val checked: Boolean,
+    )
+
     private val locations by lazy {
         NodeListRenderer(
             ensureNode("%Locations"),
-            keyOf = Session.Location::id,
+            keyOf = LocationData::id,
             createNode = { location ->
-                val button = LocationButton.create()
-                button.sent.connectLambda {
-                    locationSent.emit(location)
+                LocationButton.create().apply {
+                    sent.connectLambda {
+                        locationSent.emit(location.id)
+                    }
                 }
-                button
             },
             updateNode = { location, node ->
-                node.label = location.displayName
+                node.label = location.name
                 node.disabled = location.checked
             },
         )
     }
 
+    private data class MessageData(
+        val id: Int,
+        val sender: String,
+        val body: String,
+        val richText: Boolean,
+    )
+
     private val messages by lazy {
         NodeListRenderer(
             ensureNode("%Messages"),
-            keyOf = Session.Message::id,
+            keyOf = MessageData::id,
             createNode = { ChatMessage.create() },
-            updateNode = { message, node -> node.render(message) },
+            updateNode = { message, node ->
+                node.senderText = message.sender
+                node.bodyText = message.body
+                node.bbcodeEnabled = message.richText
+            },
         )
     }
 
@@ -93,42 +119,77 @@ class SessionPanel : Control() {
         }
     }
 
-    fun connectSessionSignals(session: Session) {
-        session.connectionStatusChanged.connectLambda {
-            render(session)
+    fun render(client: Client) {
+        fun Set<Int>.mapToLocationData(checked: Boolean) = map { id ->
+            LocationData(
+                id = id,
+                name = client.getLocationName(id) ?: "Location $id",
+                checked = checked,
+            )
         }
 
-        session.stateChanged.connectLambda {
-            render(session)
-        }
-    }
-
-    fun render(session: Session) {
-        when (session.connectionStatus) {
-            SessionConnectionStatus.Offline -> {
+        when (client.connectionStatus) {
+            ConnectionStatus.Disconnected -> {
                 router.show(offlineState)
             }
 
-            SessionConnectionStatus.Connecting -> {
+            ConnectionStatus.Connecting -> {
                 router.show(connectingState)
             }
 
-            SessionConnectionStatus.Online -> {
+            ConnectionStatus.Connected -> {
                 router.show(onlineState)
-                items.render(
-                    session.items.values.sortedBy {
-                        it.displayName.lowercase()
-                    },
-                )
+
+                val itemCounts = mutableMapOf<IncomingCommand.NetworkItem, Int>()
+                for (item in client.receivedItems) {
+                    itemCounts.compute(item) { _, count -> (count ?: 0) + 1 }
+                }
+
+                val itemDataList = itemCounts.map { (item, count) ->
+                    ItemData(
+                        id = item.itemId,
+                        name = client.getItemName(item.itemId) ?: "Item ${item.itemId}",
+                        count = count,
+                    )
+                }
+
+                items.render(itemDataList.sortedBy { it.name.lowercase() })
+
+                val missingLocationDataList =
+                    client.missingLocations.mapToLocationData(checked = false)
+
+                val checkedLocationDataList =
+                    client.checkedLocations.mapToLocationData(checked = true)
 
                 locations.render(
-                    session.locations.values
-                        .sortedBy { it.displayName.lowercase() }
+                    (missingLocationDataList + checkedLocationDataList)
+                        .sortedBy { it.name.lowercase() }
                         .sortedBy { it.checked },
                 )
 
+                val messageDataList =
+                    client.messages.mapIndexed { index, item ->
+                        val sender =
+                            if (item.slot != null) {
+                                listOfNotNull(
+                                        client.getSlotPlayerName(item.slot),
+                                        client.getSlotGameName(item.slot),
+                                    )
+                                    .joinToString(" · ")
+                            } else {
+                                "System"
+                            }
+
+                        MessageData(
+                            id = index,
+                            sender = sender,
+                            body = item.data.joinToString("") { it.text },
+                            richText = item.type != IncomingCommand.PrintJSONType.Chat,
+                        )
+                    }
+
                 chatScrollContainer.followScroll {
-                    messages.render(session.messages)
+                    messages.render(messageDataList)
                 }
             }
         }

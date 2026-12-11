@@ -15,8 +15,10 @@ fun Number.toStringName() = toString().asStringName()
 
 fun Number.toNodePath() = toString().asNodePath()
 
+operator fun Node.get(index: Int) = getChild(index)
+
 inline fun <reified T : Node> Node.ensureNode(nodePath: String): T {
-    require(isNodeReady()) { "Attempt to get node before ready" }
+    //    require(isNodeReady()) { "Attempt to get node before ready" }
 
     val node = getNode(nodePath) ?: error("Failed to find node at path \"$nodePath\"")
     return node as? T
@@ -28,24 +30,35 @@ inline fun <reified T : Node> Node.ensureNode(nodePath: String): T {
 inline fun <reified T : Node> Node.lazyNode(nodePath: String) = lazy { ensureNode<T>(nodePath) }
 
 inline fun <V, reified N : Node> Node.nodeProperty(
-    nodePath: String,
     targetProperty: KMutableProperty1<N, V>,
+    crossinline getNode: () -> N,
     crossinline getFallback: () -> V,
 ) =
     object : ReadWriteProperty<Node, V> {
         val targetNode
-            get() = getNodeAs<N>(nodePath)
+            get() = getNode()
 
         override fun getValue(thisRef: Node, property: KProperty<*>): V {
-            return targetNode?.let { targetProperty.get(it) } ?: getFallback()
+            return targetNode.let { targetProperty.get(it) } ?: getFallback()
         }
 
         override fun setValue(thisRef: Node, property: KProperty<*>, value: V) {
-            targetNode?.let {
+            targetNode.let {
                 targetProperty.set(it, value)
             }
         }
     }
+
+inline fun <V, reified N : Node> Node.nodeProperty(
+    targetProperty: KMutableProperty1<N, V>,
+    nodePath: String,
+    crossinline getFallback: () -> V,
+) =
+    nodeProperty(
+        targetProperty,
+        { requireNotNull(getNodeAs(nodePath)) },
+        getFallback,
+    )
 
 fun <T : Node> loadSceneAs(path: String) = TypedPackedScene<T>(path)
 
@@ -75,4 +88,29 @@ fun <T : Node> Node.lazyInstancePlaceholder(path: String) = lazy { getInstancePl
 class TypedInstancePlaceholder<T>(val placeholder: InstancePlaceholder) {
     @Suppress("UNCHECKED_CAST")
     fun createInstance(): T = (placeholder.createInstance() ?: error("No instance created")) as T
+}
+
+fun Node.isEmpty() = getChildCount() == 0
+
+class NodeGroup<T : Node> {
+    val container = Node()
+
+    fun add(child: T): T {
+        container.addChild(child)
+        return child
+    }
+
+    fun remove(child: T) {
+        container.removeChild(child)
+    }
+
+    fun isEmpty(): Boolean = container.isEmpty()
+
+    @Suppress("UNCHECKED_CAST") operator fun get(index: Int) = container.getChild(index) as T
+}
+
+fun <T : Node> Node.nodeGroupOf(): NodeGroup<T> {
+    val group = NodeGroup<T>()
+    addChild(group.container)
+    return group
 }
