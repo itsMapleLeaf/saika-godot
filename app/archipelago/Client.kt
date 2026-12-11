@@ -119,17 +119,29 @@ class Client(
     }
 
     fun getLocationName(locationId: Int, gameName: String = this.gameName) =
-        dataPackages[gameName]?.locationNamesById?.get(locationId)
+        dataPackages[gameName]?.locationNamesById?.get(locationId) ?: "Location $locationId"
 
-    fun getItemName(itemId: Int, gameName: String = this.gameName) =
-        dataPackages[gameName]?.itemNamesById?.get(itemId)
-
-    fun getSlotPlayerName(slot: Int): String? {
-        return slotInfo[slot]?.name
+    fun getLocationName(locationId: Int, playerSlot: Int): String {
+        val defaultName = "Location $locationId"
+        val playerSlotInfo = slotInfo[playerSlot] ?: return defaultName
+        return dataPackages[playerSlotInfo.game]?.locationNamesById[locationId] ?: defaultName
     }
 
-    fun getSlotGameName(slot: Int): String? {
-        return slotInfo[slot]?.game
+    fun getItemName(itemId: Int, gameName: String = this.gameName) =
+        dataPackages[gameName]?.itemNamesById?.get(itemId) ?: "Item $itemId"
+
+    fun getItemName(itemId: Int, playerSlot: Int): String {
+        val defaultName = "Item $itemId"
+        val playerSlotInfo = slotInfo[playerSlot] ?: return defaultName
+        return dataPackages[playerSlotInfo.game]?.itemNamesById[itemId] ?: defaultName
+    }
+
+    fun getSlotPlayerName(slot: Int): String {
+        return slotInfo[slot]?.name ?: "Player $slot"
+    }
+
+    fun getSlotGameName(slot: Int): String {
+        return slotInfo[slot]?.game ?: "Game for Player $slot"
     }
 
     suspend fun say(messageText: String) {
@@ -139,6 +151,53 @@ class Client(
     suspend fun checkLocation(vararg locationIds: Int) {
         send(OutgoingCommand.LocationChecks(locationIds.toList()))
     }
+
+    fun formatMessage(message: IncomingCommand.PrintJSON): String =
+        message.data.joinToString("") { part ->
+            when (part.type) {
+                JSONMessagePart.Type.Color -> {
+                    formatColorPartAsBBCode(part)
+                }
+
+                JSONMessagePart.Type.PlayerId -> {
+                    part.text.toIntOrNull()?.let {
+                        getSlotPlayerName(it)
+                    } ?: "Player ${part.text}"
+                }
+
+                JSONMessagePart.Type.ItemId -> {
+                    part.text.toIntOrNull()?.let {
+                        getItemName(it, part.player ?: return@let null)
+                    } ?: "Item ${part.text}"
+                }
+
+                JSONMessagePart.Type.LocationId -> {
+                    part.text.toIntOrNull()?.let {
+                        getLocationName(it, part.player ?: return@let null)
+                    } ?: "Location ${part.text}"
+                }
+
+                JSONMessagePart.Type.HintStatus -> {
+                    part.text // TODO: assign a color for hint status
+                }
+
+                else -> part.text
+            }
+        }
+
+    fun formatColorPartAsBBCode(part: JSONMessagePart) =
+        when (part.color) {
+            null -> part.text
+            JSONMessagePart.Color.Bold -> "[b]${part.text}[/b]"
+            JSONMessagePart.Color.Underline -> "[u]${part.text}[/u]"
+            else -> formatActualColorPartAsBBCode(part, part.color)
+        }
+
+    fun formatActualColorPartAsBBCode(part: JSONMessagePart, color: JSONMessagePart.Color) =
+        when (val bg = color.fromBackgroundColor) {
+            null -> "[color=${color}]${part.text}[/color]"
+            else -> "[bgcolor=$bg]${part.text}[/bgcolor]"
+        }
 
     private suspend fun receiveCommands(socket: DefaultClientWebSocketSession) {
         while (true) {
@@ -259,6 +318,7 @@ class Client(
 
             is IncomingCommand.Retrieved -> {
                 val hintsKey = "_read_hints_${team}_${slot}"
+                GD.print(hintsKey)
 
                 val hintArrayElement =
                     command.keys[hintsKey]
@@ -293,7 +353,7 @@ data class Hint(
     val findingPlayer: Int,
     val location: Int,
     val entrance: String,
-    val status: Int,
+    val status: HintStatus,
     val found: Boolean,
 )
 
@@ -318,79 +378,5 @@ val IncomingCommand.PrintJSON.sender
             else -> null
         }
 
-fun IncomingCommand.PrintJSON.getBody(): String =
-    data.joinToString("") { part ->
-        when (part.type) {
-            JSONMessagePart.Type.Color -> {
-                formatColorPart(part)
-            }
 
-            JSONMessagePart.Type.PlayerId -> {
-                val playerId =
-                    part.text.toIntOrNull() ?: "Player ${part.text} (Malformed player ID)"
-
-                playerSlots[playerId]?.name ?: "Player ${part.text} (Unknown Player ID)"
-            }
-
-            JSONMessagePart.Type.ItemId -> {
-                val itemId =
-                    part.text.toIntOrNull()
-                        ?: return@joinToString "Item ${part.text} (Malformed ID)"
-
-                val playerId =
-                    part.player ?: return@joinToString "Item ${part.text} (Unknown Player ID)"
-
-                val playerSlot =
-                    playerSlots[playerId]
-                        ?: return@joinToString "Item ${part.text} (Unknown Player)"
-
-                val gameDataForPlayer =
-                    gameDataMap[playerSlot.game]
-                        ?: return@joinToString "Item ${part.text} (Game data not found)"
-
-                gameDataForPlayer.itemNamesById[itemId] ?: "Item ${part.text} (Unknown name)"
-            }
-
-            JSONMessagePart.Type.LocationId -> {
-                val locationId =
-                    part.text.toIntOrNull()
-                        ?: return@joinToString "Location ${part.text} (Malformed ID)"
-
-                val playerId =
-                    part.player ?: return@joinToString "Location ${part.text} (Unknown Player ID)"
-
-                val playerSlot =
-                    playerSlots[playerId]
-                        ?: return@joinToString "Location ${part.text} (Unknown Player)"
-
-                val gameDataForPlayer =
-                    gameDataMap[playerSlot.game]
-                        ?: return@joinToString "Location ${part.text} (Game data not found)"
-
-                gameDataForPlayer.locationNamesById[locationId]
-                    ?: "Location ${part.text} (Unknown name)"
-            }
-
-            JSONMessagePart.Type.HintStatus -> {
-                part.hintStatus?.displayName
-                part.text // TODO: assign a color for hint status
-            }
-
-            else -> part.text
-        }
-    }
-
-private fun formatColorPart(part: JSONMessagePart) =
-    when (part.color) {
-        null -> part.text
-        JSONMessagePart.Color.Bold -> "[b]${part.text}[/b]"
-        JSONMessagePart.Color.Underline -> "[u]${part.text}[/u]"
-        else -> formatActualColorPart(part, part.color)
-    }
-
-private fun formatActualColorPart(part: JSONMessagePart, color: JSONMessagePart.Color) =
-    when (val bg = color.fromBackgroundColor) {
-        null -> "[color=${color}]${part.text}[/color]"
-        else -> "[bgcolor=$bg]${part.text}[/bgcolor]"
-    }
 */

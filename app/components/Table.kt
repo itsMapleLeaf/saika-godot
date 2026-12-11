@@ -6,6 +6,9 @@ import godot.annotation.Script
 import godot.api.Control
 import godot.api.HBoxContainer
 import godot.api.Label
+import godot.api.Node
+import godot.common.extensions.convertToTitleCase
+import kotlin.reflect.full.declaredMemberProperties
 
 @Script
 class Table : Control() {
@@ -30,7 +33,7 @@ class Table : Control() {
                 HBoxContainer().apply { sizeFlagsHorizontal = SizeFlags.EXPAND_FILL }
             },
             updateNode = { row, rowNode ->
-                for (childNode in rowNode.getChildren()) childNode.queueFree()
+                rowNode.clear()
 
                 for (cellNode in row.cells) {
                     rowNode.addChild(cellNode)
@@ -40,8 +43,42 @@ class Table : Control() {
         )
     }
 
+    override fun _ready() {
+        headerLabelList.container.clear()
+        rowList.container.clear()
+    }
+
     fun render(columns: List<Column>, rows: List<Row>) {
         headerLabelList.render(columns)
         rowList.render(rows)
     }
+
+    inline fun <reified T : Any> render(items: Iterable<T>) {
+        val props = T::class.declaredMemberProperties
+
+        val columns = props.map {
+            Column(
+                key = it.name,
+                label = it.name.convertToTitleCase(),
+            )
+        }
+
+        val rows = items.mapIndexed { index, item ->
+            Row(
+                key = index.toString(),
+                cells =
+                    props.map { prop ->
+                        Label().apply {
+                            text = prop.get(item).toString()
+                        }
+                    },
+            )
+        }
+
+        render(columns, rows)
+    }
+}
+
+private fun Node.clear() {
+    for (child in getChildren()) child.queueFree()
 }

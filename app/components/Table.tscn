@@ -5,6 +5,7 @@
 [node name="Table" type="VBoxContainer" unique_id=1426792658]
 offset_right = 916.0
 offset_bottom = 134.0
+size_flags_vertical = 3
 script = ExtResource("1_a4cga")
 
 [node name="Header" type="HBoxContainer" parent="." unique_id=199613180]
@@ -51,7 +52,6 @@ autowrap_mode = 3
 layout_mode = 2
 size_flags_vertical = 3
 follow_focus = true
-scroll_hint_mode = 3
 
 [node name="Rows" type="VBoxContainer" parent="ScrollContainer" unique_id=1386463236]
 unique_name_in_owner = true
