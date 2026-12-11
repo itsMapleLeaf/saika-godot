@@ -5,6 +5,9 @@ import godot.api.Node
 import godot.api.PackedScene
 import godot.core.asNodePath
 import godot.core.asStringName
+import godot.coroutines.GodotDispatchers
+import godot.coroutines.await
+import godot.coroutines.launch
 import godot.extension.getNodeAs
 import godot.global.GD
 import kotlin.properties.ReadWriteProperty
@@ -113,4 +116,11 @@ fun <T : Node> Node.nodeGroupOf(): NodeGroup<T> {
     val group = NodeGroup<T>()
     addChild(group.container)
     return group
+}
+
+fun Node.deferLambda(block: suspend () -> Unit) {
+    launch(GodotDispatchers.MainThreadDeferred) {
+        getTree()!!.processFrame.await()
+        block()
+    }
 }

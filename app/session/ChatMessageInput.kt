@@ -1,5 +1,6 @@
 package app.session
 
+import app.helpers.deferLambda
 import app.helpers.ensureNode
 import godot.annotation.Emit
 import godot.annotation.Script
@@ -17,7 +18,11 @@ class ChatMessageInput : Control() {
     private val sendButton by lazy { ensureNode<Button>("%SendButton") }
 
     override fun _ready() {
-        input.textSubmitted.connectLambda { submit() }
+        input.textSubmitted.connectLambda {
+            submit()
+            deferLambda { input.grabFocus() }
+        }
+
         sendButton.pressed.connectLambda { submit() }
     }
 
