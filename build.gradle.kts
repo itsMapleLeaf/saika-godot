@@ -38,11 +38,26 @@ idea.module.settings {
 	packagePrefix["app"] = "app"
 }
 
-tasks.register<Exec>("runGodot") {
-	group = "application"
+tasks.register<Exec>("run") {
+	group = "app"
 	description = "Builds the app and launches its main scene in Godot."
 	dependsOn(tasks.named("build"))
 	workingDir(layout.projectDirectory.asFile)
 	executable = providers.gradleProperty("godotExecutable").getOrElse("godot")
 	args("--path", workingDir.absolutePath)
+}
+
+tasks.register<Exec>("runDebug") {
+	group = "app"
+	description = "Build and launch the app with debugging."
+	dependsOn(tasks.named("build"))
+	workingDir(layout.projectDirectory.asFile)
+	executable = providers.gradleProperty("godotExecutable").getOrElse("godot")
+	args(
+		"--jvm-wait-for-debugger",
+		"--jvm-use-debug",
+		"--jvm-debug-port=5005",
+		"--path",
+		workingDir.absolutePath,
+	)
 }
