@@ -16,40 +16,43 @@ fun getArchipelagoCachedPlayerId() = cachedId
 
 @OptIn(ExperimentalSerializationApi::class)
 private fun resolvePlayerUuid(): String {
-    val filePath = Path(getArchipelagoCacheFolder(), "common.json")
-    val file = File(filePath.toString())
+	val filePath = Path(getArchipelagoCacheFolder(), "common.json")
+	val file = File(filePath.toString())
 
-    @Serializable data class CommonData(val uuid: String)
+	@Serializable
+	data class CommonData(
+		val uuid: String,
+	)
 
-    return if (file.exists()) {
-        val data = Json.decodeFromStream<CommonData>(file.inputStream())
-        data.uuid
-    } else {
-        val newUuid = Uuid.random().toString()
-        try {
-            Json.encodeToStream(CommonData(newUuid), file.outputStream())
-        } catch (e: Exception) {
-            GD.pushWarning("(non-fatal) Failed to save new UUID: $e")
-        }
-        newUuid
-    }
+	return if (file.exists()) {
+		val data = Json.decodeFromStream<CommonData>(file.inputStream())
+		data.uuid
+	} else {
+		val newUuid = Uuid.random().toString()
+		try {
+			Json.encodeToStream(CommonData(newUuid), file.outputStream())
+		} catch (e: Exception) {
+			GD.pushWarning("(non-fatal) Failed to save new UUID: $e")
+		}
+		newUuid
+	}
 }
 
 private fun getArchipelagoCacheFolder(): String {
-    val systemName = System.getProperty("os.name").lowercase()
-    val env = System.getenv()
+	val systemName = System.getProperty("os.name").lowercase()
+	val env = System.getenv()
 
-    return when {
-        systemName.contains("windows") -> {
-            "${env["LOCALAPPDATA"]}/Archipelago/Cache"
-        }
+	return when {
+		systemName.contains("windows") -> {
+			"${env["LOCALAPPDATA"]}/Archipelago/Cache"
+		}
 
-        systemName.contains("mac") -> {
-            "${env["HOME"]}/Library/Caches/Archipelago"
-        }
+		systemName.contains("mac") -> {
+			"${env["HOME"]}/Library/Caches/Archipelago"
+		}
 
-        else -> {
-            "${env["HOME"]}/.cache/Archipelago"
-        }
-    }
+		else -> {
+			"${env["HOME"]}/.cache/Archipelago"
+		}
+	}
 }

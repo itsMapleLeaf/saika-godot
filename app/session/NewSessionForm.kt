@@ -12,36 +12,36 @@ import godot.extension.connectLambda
 
 @Script
 class NewSessionForm : Control() {
-    val submit by signal1<Submission>()
+	val submit by signal1<Submission>()
 
-    private val addressField by lazy { FormField(ensureNode("%AddressField")) }
-    private val passwordField by lazy { FormField(ensureNode("%PasswordField")) }
-    private val slotField by lazy { FormField(ensureNode("%SlotField")) }
-    private val gameField by lazy { FormField(ensureNode("%GameField")) }
-    private val submitButton by lazy { ensureNode<Button>("%SubmitButton") }
+	private val addressField by lazy { FormField(ensureNode("%AddressField")) }
+	private val passwordField by lazy { FormField(ensureNode("%PasswordField")) }
+	private val slotField by lazy { FormField(ensureNode("%SlotField")) }
+	private val gameField by lazy { FormField(ensureNode("%GameField")) }
+	private val submitButton by lazy { ensureNode<Button>("%SubmitButton") }
 
-    override fun _ready() {
-        submitButton.pressed.connectLambda { submit() }
-        slotField.submitted.connectLambda { submit() }
-        gameField.submitted.connectLambda { submit() }
-    }
+	override fun _ready() {
+		submitButton.pressed.connectLambda { submit() }
+		slotField.submitted.connectLambda { submit() }
+		gameField.submitted.connectLambda { submit() }
+	}
 
-    private fun submit() {
-        val submission =
-            Submission(
-                address = addressField.inputText,
-                password = passwordField.inputText,
-                gameName = gameField.inputText,
-                slotName = slotField.inputText,
-            )
-        submit.emit(submission)
-    }
+	private fun submit() {
+		val submission =
+			Submission(
+				address = addressField.inputText,
+				password = passwordField.inputText,
+				gameName = gameField.inputText,
+				slotName = slotField.inputText,
+			)
+		submit.emit(submission)
+	}
 
-    @Script("NewSessionForm.Submission")
-    class Submission(
-        @Export val address: String,
-        @Export val password: String,
-        @Export val gameName: String,
-        @Export val slotName: String,
-    ) : Resource()
+	@Script("NewSessionForm.Submission")
+	class Submission(
+		@Export val address: String,
+		@Export val password: String,
+		@Export val gameName: String,
+		@Export val slotName: String,
+	) : Resource()
 }

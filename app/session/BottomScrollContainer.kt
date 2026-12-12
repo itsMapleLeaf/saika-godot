@@ -9,32 +9,32 @@ import kotlin.math.roundToInt
 
 @Script
 class BottomScrollContainer : ScrollContainer() {
-    companion object {
-        private const val AT_BOTTOM_THRESHOLD = 10
-    }
+	companion object {
+		private const val AT_BOTTOM_THRESHOLD = 10
+	}
 
-    override fun _ready() {
-        visibilityChanged.connectLambda { onVisibilityChanged() }
-    }
+	override fun _ready() {
+		visibilityChanged.connectLambda { onVisibilityChanged() }
+	}
 
-    fun followScroll(updateUi: () -> Unit) {
-        val atBottomBeforeUpdate = scrollVertical > getScrollVerticalMax() - AT_BOTTOM_THRESHOLD
+	fun followScroll(updateUi: () -> Unit) {
+		val atBottomBeforeUpdate = scrollVertical > getScrollVerticalMax() - AT_BOTTOM_THRESHOLD
 
-        updateUi()
+		updateUi()
 
-        launch {
-            getTree()!!.processFrame.await()
-            if (atBottomBeforeUpdate) scrollToBottom()
-        }
-    }
+		launch {
+			getTree()!!.processFrame.await()
+			if (atBottomBeforeUpdate) scrollToBottom()
+		}
+	}
 
-    private fun onVisibilityChanged() {
-        if (visible) scrollToBottom()
-    }
+	private fun onVisibilityChanged() {
+		if (visible) scrollToBottom()
+	}
 
-    private fun scrollToBottom() {
-        scrollVertical = getScrollVerticalMax().roundToInt()
-    }
+	private fun scrollToBottom() {
+		scrollVertical = getScrollVerticalMax().roundToInt()
+	}
 
-    private fun getScrollVerticalMax() = getVScrollBar()!!.maxValue - size.y
+	private fun getScrollVerticalMax() = getVScrollBar()!!.maxValue - size.y
 }
