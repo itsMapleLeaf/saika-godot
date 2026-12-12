@@ -26,8 +26,8 @@ class Client(
 	val slotName: String,
 	val gameName: String,
 ) {
-	var onConnectionStatusChanged: Client.(status: ConnectionStatus) -> Unit = {}
-	var onCommand: Client.(command: IncomingCommand) -> Unit = {}
+	var onConnectionStatusChanged: (status: ConnectionStatus) -> Unit = {}
+	var onCommand: (command: IncomingCommand) -> Unit = {}
 
 	var games = emptyList<String>()
 	var dataPackageChecksums = emptyMap<String, String>()

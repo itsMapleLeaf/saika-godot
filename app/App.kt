@@ -189,8 +189,8 @@ class App : Node() {
 
 		init {
 			// ghetto signals
-			client.onConnectionStatusChanged = { panel.render(this) }
-			client.onCommand = { panel.render(this) }
+			client.onConnectionStatusChanged = { panel.render(client) }
+			client.onCommand = { panel.render(client) }
 		}
 
 		fun connect() {
