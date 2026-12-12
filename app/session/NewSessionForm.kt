@@ -14,8 +14,7 @@ import godot.extension.connectLambda
 class NewSessionForm : Control() {
     val submit by signal1<Submission>()
 
-    private val hostField by lazy { FormField(ensureNode("%HostField")) }
-    private val portField by lazy { FormField(ensureNode("%PortField")) }
+    private val addressField by lazy { FormField(ensureNode("%AddressField")) }
     private val passwordField by lazy { FormField(ensureNode("%PasswordField")) }
     private val slotField by lazy { FormField(ensureNode("%SlotField")) }
     private val gameField by lazy { FormField(ensureNode("%GameField")) }
@@ -30,8 +29,7 @@ class NewSessionForm : Control() {
     private fun submit() {
         val submission =
             Submission(
-                host = hostField.inputText,
-                port = portField.inputText,
+                address = addressField.inputText,
                 password = passwordField.inputText,
                 gameName = gameField.inputText,
                 slotName = slotField.inputText,
@@ -41,8 +39,7 @@ class NewSessionForm : Control() {
 
     @Script("NewSessionForm.Submission")
     class Submission(
-        @Export val host: String,
-        @Export val port: String,
+        @Export val address: String,
         @Export val password: String,
         @Export val gameName: String,
         @Export val slotName: String,

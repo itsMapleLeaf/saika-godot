@@ -98,6 +98,10 @@ fun Node.isEmpty() = getChildCount() == 0
 class NodeGroup<T : Node> {
     val container = Node()
 
+    @Suppress("UNCHECKED_CAST")
+    val children
+        get() = container.getChildren().toList() as List<T>
+
     fun add(child: T): T {
         container.addChild(child)
         return child

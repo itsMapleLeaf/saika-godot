@@ -18,131 +18,152 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.serializer
 
 private val fileStore =
-    FileStore(
-        path = "user://sessions.json",
-        serializer = serializer<List<SessionInput>>(),
-        json =
-            Json {
-                prettyPrint = true
-                prettyPrintIndent = "\t"
-            },
-    )
+	FileStore(
+		path = "user://sessions.json",
+		serializer = serializer<List<SessionInput>>(),
+		json =
+			Json {
+				prettyPrint = true
+				prettyPrintIndent = "\t"
+			},
+	)
 
 @Script
 class App : Node() {
-    private val router = Router()
+	private val router = Router()
 
-    private val sessions = nodeGroupOf<Session>()
-    private val sessionRoutes = mutableMapOf<Session, Router.Route>()
+	private val sessions = nodeGroupOf<Session>()
+	private val sessionRoutes = mutableMapOf<Session, Router.Route>()
 
-    private val routePanelsContainer by lazy { ensureNode<Control>("%RoutePanels") }
-    private val sessionTabsContainer by lazy { ensureNode<Control>("%SessionTabs") }
-    private val newSessionForm by lazy { ensureNode<NewSessionForm>("%NewSessionForm") }
+	private val routePanelsContainer by lazy { ensureNode<Control>("%RoutePanels") }
+	private val sessionTabsContainer by lazy { ensureNode<Control>("%SessionTabs") }
+	private val newSessionForm by lazy { ensureNode<NewSessionForm>("%NewSessionForm") }
 
-    private val newSessionRoute by lazy {
-        router.tabbedRoute(
-            Tab(ensureNode<Control>("%NewSessionTab")),
-            ensureNode<Control>("%NewSessionPanel"),
-        )
-    }
+	private val newSessionRoute by lazy {
+		router.tabbedRoute(
+			Tab(ensureNode<Control>("%NewSessionTab")),
+			ensureNode<Control>("%NewSessionPanel"),
+		)
+	}
 
-    override fun _ready() {
-        restoreSessions()
+	override fun _ready() {
+		restoreSessions()
 
-        newSessionForm.submit.connectLambda {
-            handleSessionSubmit(it)
-        }
+		newSessionForm.submit.connectLambda {
+			handleSessionSubmit(it)
+		}
 
-        router.show(newSessionRoute)
-    }
+		router.show(newSessionRoute)
+	}
 
-    private fun handleSessionSubmit(submission: NewSessionForm.Submission) {
-        val protocol =
-            when (submission.host) {
-                "localhost",
-                "127.0.0.1",
-                "::1" -> "ws"
-                else -> "wss"
-            }
+	private fun handleSessionSubmit(submission: NewSessionForm.Submission) {
+		val input =
+			SessionInput(
+				serverUrl = resolveServerUrl(submission.address),
+				gameName = submission.gameName,
+				slotName = submission.slotName,
+			)
 
-        val input =
-            SessionInput(
-                serverUrl = "$protocol://${submission.host}:${submission.port}",
-                gameName = submission.gameName,
-                slotName = submission.slotName,
-            )
+		createSession(input).connect()
+		saveSessions()
+	}
 
-        createSession(input).connect()
-        saveSessions()
-    }
+	private fun resolveServerUrl(address: String): String {
+		val simpleFormat =
+			Regex("""(?:(?<protocol>wss)?://)?(?<host>[A-Za-z.]+)(?::(?<port>\d+))?""")
 
-    private fun createSession(input: SessionInput): Session {
-        val session = Session(input)
-        sessions.add(session)
+		val groups = simpleFormat.matchEntire(address)?.groups ?: return address
 
-        routePanelsContainer.addChild(session.panel)
-        sessionTabsContainer.addChild(session.tab.node)
+		val host = requireNotNull(groups["host"]?.value)
+		val port = groups["port"]?.value ?: "38281"
 
-        session.tab.closed.connectLambda {
-            removeSession(session)
-            saveSessions()
-        }
+		val protocol =
+			groups["protocol"]
+				?: (
+					when (host) {
+						"localhost",
+						"127.0.0.1",
+						"::1",
+						-> "ws"
 
-        val route = router.tabbedRoute(session.tab, session.panel)
-        sessionRoutes[session] = route
+						else -> "wss"
+					}
+				)
 
-        return session
-    }
+		return "$protocol://$host:$port"
+	}
 
-    private fun removeSession(session: Session) {
-        val index = session.getIndex()
-        if (index == -1) {
-            GD.pushWarning("Attempt to remove instance that was not found in instances array")
-            return
-        }
+	private fun createSession(input: SessionInput): Session {
+		val session = Session(input)
+		sessions.add(session)
 
-        val route = requireNotNull(sessionRoutes[session])
+		routePanelsContainer.addChild(session.panel)
+		sessionTabsContainer.addChild(session.tab.node)
 
-        session.queueFree()
+		session.tab.closed.connectLambda {
+			removeSession(session)
+			saveSessions()
+		}
 
-        if (router.isCurrent(route)) {
-            router.show(
-                if (sessions.isEmpty()) {
-                    newSessionRoute
-                } else {
-                    requireNotNull(sessionRoutes[sessions[index]])
-                },
-            )
-        }
-    }
+		val route = router.tabbedRoute(session.tab, session.panel)
+		sessionRoutes[session] = route
 
-    private fun saveSessions() {
-        fileStore.save(
-            getChildren().map { node -> (node as Session).input },
-        )
-    }
+		return session
+	}
 
-    private fun restoreSessions() {
-        val inputs = fileStore.load()
-        for (input in inputs) {
-            createSession(input)
-        }
-    }
+	private fun removeSession(session: Session) {
+		val index = session.getIndex()
+		if (index == -1) {
+			GD.pushWarning("Attempt to remove instance that was not found in instances array")
+			return
+		}
 
-    private fun Session.show() {
-        router.show(requireNotNull(sessionRoutes[this]))
-    }
+		val route = requireNotNull(sessionRoutes[session])
+
+		session.queueFree()
+
+		if (router.isCurrent(route)) {
+			router.show(
+				if (sessions.isEmpty()) {
+					newSessionRoute
+				} else {
+					requireNotNull(sessionRoutes[sessions[index]])
+				},
+			)
+		}
+	}
+
+	private fun saveSessions() {
+		fileStore.save(
+			sessions.children.map { node -> (node as Session).input },
+		)
+	}
+
+	private fun restoreSessions() {
+		val inputs = fileStore.load()
+		for (input in inputs) {
+			createSession(input)
+		}
+	}
+
+	private fun Session.show() {
+		router.show(requireNotNull(sessionRoutes[this]))
+	}
 }
 
-fun Router.tabbedRoute(tab: Tab, panel: CanvasItem): Router.Route {
-    val route = route { isCurrent ->
-        tab.active = isCurrent
-        panel.visible = isCurrent
-    }
+fun Router.tabbedRoute(
+	tab: Tab,
+	panel: CanvasItem,
+): Router.Route {
+	val route =
+		route { isCurrent ->
+			tab.active = isCurrent
+			panel.visible = isCurrent
+		}
 
-    tab.activated.connectLambda {
-        show(route)
-    }
+	tab.activated.connectLambda {
+		show(route)
+	}
 
-    return route
+	return route
 }
