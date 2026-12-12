@@ -1,0 +1,140 @@
+package app.session
+
+import app.archipelago.Client
+import app.components.Tab
+import app.helpers.FileStore
+import app.helpers.Router
+import app.ui.tabbedRoute
+import godot.api.Control
+import godot.coroutines.godotCoroutine
+import godot.extension.connectLambda
+import godot.global.GD
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.serializer
+
+@Serializable
+data class SessionInput(
+	val serverUrl: String,
+	val gameName: String,
+	val slotName: String,
+)
+
+data class Session(
+	val input: SessionInput,
+	val tab: Tab,
+	val panel: SessionPanel,
+	val route: Router.Route,
+	val client: Client,
+) {
+	suspend fun connect() {
+		client.connect()
+	}
+}
+
+private val sessionFileStore =
+	FileStore(
+		path = "user://sessions.json",
+		serializer = serializer<List<SessionInput>>(),
+		json =
+			Json {
+				prettyPrint = true
+				prettyPrintIndent = "\t"
+			},
+	)
+
+class SessionManager(
+	private val router: Router,
+	private val sessionPanelsContainer: Control,
+	private val sessionTabsContainer: Control,
+	private val fallbackRoute: Router.Route,
+) {
+	private val sessions = mutableListOf<Session>()
+
+	val routes
+		get() = sessions.map { it.route }
+
+	fun createSession(input: SessionInput): Session {
+		val client =
+			Client(
+				serverUrl = input.serverUrl,
+				gameName = input.gameName,
+				slotName = input.slotName,
+			)
+
+		val tab = Tab.create()
+		tab.title = input.slotName
+		sessionTabsContainer.addChild(tab.node)
+
+		val panel = SessionPanel.create()
+		sessionPanelsContainer.addChild(panel)
+
+		val route = router.tabbedRoute(tab, panel)
+
+		val session = Session(input, tab, panel, route, client)
+		sessions.add(session)
+
+		tab.closed.connectLambda {
+			removeSession(session)
+			saveSessions()
+		}
+
+		panel.connectButtonPressed.connectLambda {
+			godotCoroutine().launch { client.connect() }
+		}
+
+		panel.messageSubmitted.connectLambda {
+			godotCoroutine().launch { client.say(it) }
+		}
+
+		panel.locationSent.connectLambda { locationId ->
+			godotCoroutine().launch { client.checkLocation(locationId) }
+		}
+
+		panel.render(client)
+
+		// ghetto signals
+		client.onConnectionStatusChanged = { panel.render(client) }
+		client.onCommand = { panel.render(client) }
+
+		return session
+	}
+
+	fun removeSession(session: Session) {
+		val index = sessions.indexOf(session)
+		if (index == -1) {
+			GD.pushWarning("Attempt to remove instance that was not found in instances array")
+			return
+		}
+
+		session.tab.node.queueFree()
+		session.panel.queueFree()
+		sessions.remove(session)
+
+		godotCoroutine().launch {
+			withContext(NonCancellable) { session.client.disconnect() }
+		}
+
+		if (router.isCurrent(session.route)) {
+			router.show(
+				sessions.getOrNull(index)?.route ?: fallbackRoute,
+			)
+		}
+	}
+
+	fun saveSessions() {
+		sessionFileStore.save(
+			sessions.map { it.input },
+		)
+	}
+
+	fun restoreSessions() {
+		val inputs = sessionFileStore.load()
+		for (input in inputs) {
+			createSession(input)
+		}
+	}
+}
