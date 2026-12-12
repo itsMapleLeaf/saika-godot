@@ -24,21 +24,24 @@ class SessionPanel : Control() {
 	val locationSent by signal1<Int>()
 	val connectButtonPressed by signal0()
 
-	private val router = Router()
-
 	private val offlineState =
-		router.route { isCurrent ->
+		Router.Route { isCurrent ->
 			ensureNode<Control>("%OfflineState").visible = isCurrent
 		}
 
 	private val connectingState =
-		router.route { isCurrent ->
+		Router.Route { isCurrent ->
 			ensureNode<Control>("%ConnectingState").visible = isCurrent
 		}
 
 	private val onlineState =
-		router.route { isCurrent ->
+		Router.Route { isCurrent ->
 			ensureNode<Control>("%OnlineState").visible = isCurrent
+		}
+
+	private val router =
+		Router {
+			listOf(offlineState, connectingState, onlineState)
 		}
 
 	private val chatMessageInput by lazy { ensureNode<ChatMessageInput>("%ChatMessageInput") }

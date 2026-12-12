@@ -22,20 +22,26 @@ import kotlinx.serialization.serializer
 
 @Script
 class App : Node() {
-	private val router = Router()
-
 	private val sessions = mutableListOf<Session>()
+
+	private val sessionRoutes
+		get() = sessions.map { it.route }
 
 	private val routePanelsContainer by lazy { ensureNode<Control>("%RoutePanels") }
 	private val sessionTabsContainer by lazy { ensureNode<Control>("%SessionTabs") }
 	private val newSessionForm by lazy { ensureNode<NewSessionForm>("%NewSessionForm") }
 
 	private val newSessionRoute by lazy {
-		router.tabbedRoute(
+		tabbedRoute(
 			Tab(ensureNode<Control>("%NewSessionTab")),
 			ensureNode<Control>("%NewSessionPanel"),
 		)
 	}
+
+	private val router =
+		Router {
+			listOf(newSessionRoute) + sessionRoutes
+		}
 
 	private val sessionFileStore =
 		FileStore(
@@ -57,7 +63,25 @@ class App : Node() {
 
 		router.show(newSessionRoute)
 
+		// note for logic feature later:
 		// 'Universal Tracker' -- --connect localhost  --nogui --name Luna --list
+	}
+
+	private fun tabbedRoute(
+		tab: Tab,
+		panel: CanvasItem,
+	): Router.Route {
+		val route =
+			Router.Route { isCurrent ->
+				tab.active = isCurrent
+				panel.visible = isCurrent
+			}
+
+		tab.activated.connectLambda {
+			router.show(route)
+		}
+
+		return route
 	}
 
 	private fun handleSessionSubmit(submission: NewSessionForm.Submission) {
@@ -68,7 +92,11 @@ class App : Node() {
 				slotName = submission.slotName,
 			)
 
-		addSession(input).connect()
+		addSession(input).let {
+			it.connect()
+			router.show(it.route)
+		}
+
 		saveSessions()
 	}
 
@@ -119,16 +147,14 @@ class App : Node() {
 	inner class Session(
 		val input: SessionInput,
 	) {
-		val client: Client =
+		val client =
 			Client(
 				serverUrl = input.serverUrl,
 				gameName = input.gameName,
 				slotName = input.slotName,
-				onConnectionStatusChanged = { panel.render(this) },
-				onCommand = { panel.render(this) },
 			)
 
-		val tab: Tab =
+		val tab =
 			Tab.create().also { tab ->
 				tab.title = input.slotName
 
@@ -159,7 +185,13 @@ class App : Node() {
 				routePanelsContainer.addChild(panel)
 			}
 
-		val route = router.tabbedRoute(tab, panel)
+		val route = tabbedRoute(tab, panel)
+
+		init {
+			// ghetto signals
+			client.onConnectionStatusChanged = { panel.render(this) }
+			client.onCommand = { panel.render(this) }
+		}
 
 		fun connect() {
 			launch { client.connect() }
@@ -172,30 +204,18 @@ class App : Node() {
 				return
 			}
 
-			if (router.isCurrent(route)) {
-				router.show(
-					if (sessions.isEmpty()) {
-						newSessionRoute
-					} else {
-						val nextRouteIndex =
-							if (index == sessions.size - 1) {
-								index - 1
-							} else {
-								index + 1
-							}
-
-						sessions[nextRouteIndex].route
-					},
-				)
-			}
-
-			router.remove(route)
 			tab.node.queueFree()
 			panel.queueFree()
 			sessions.remove(this)
 
 			launch {
 				withContext(NonCancellable) { client.disconnect() }
+			}
+
+			if (router.isCurrent(route)) {
+				router.show(
+					sessions.getOrNull(index)?.route ?: newSessionRoute,
+				)
 			}
 		}
 	}
@@ -207,20 +227,3 @@ data class SessionInput(
 	val gameName: String,
 	val slotName: String,
 )
-
-fun Router.tabbedRoute(
-	tab: Tab,
-	panel: CanvasItem,
-): Router.Route {
-	val route =
-		route { isCurrent ->
-			tab.active = isCurrent
-			panel.visible = isCurrent
-		}
-
-	tab.activated.connectLambda {
-		show(route)
-	}
-
-	return route
-}
