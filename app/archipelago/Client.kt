@@ -25,8 +25,8 @@ class Client(
 	val serverUrl: String,
 	val slotName: String,
 	val gameName: String,
-	val onConnectionStatusChanged: (status: ConnectionStatus) -> Unit,
-	val onCommand: (command: IncomingCommand, client: Client) -> Unit,
+	val onConnectionStatusChanged: Client.(status: ConnectionStatus) -> Unit,
+	val onCommand: Client.(command: IncomingCommand) -> Unit,
 ) {
 	var games = emptyList<String>()
 	var dataPackageChecksums = emptyMap<String, String>()
@@ -236,7 +236,7 @@ class Client(
 
 				try {
 					handleCommand(command)
-					onCommand(command, this)
+					onCommand(command)
 				} catch (_: CancellationException) {
 					GD.print("Cancelled")
 					break

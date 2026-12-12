@@ -1,39 +1,30 @@
 package app
 
+import app.archipelago.Client
 import app.components.Tab
 import app.helpers.FileStore
 import app.helpers.Router
 import app.helpers.ensureNode
-import app.helpers.nodeGroupOf
 import app.session.NewSessionForm
-import app.session.Session
-import app.session.SessionInput
+import app.session.SessionPanel
 import godot.annotation.Script
 import godot.api.CanvasItem
 import godot.api.Control
 import godot.api.Node
+import godot.coroutines.launch
 import godot.extension.connectLambda
 import godot.global.GD
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.withContext
+import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.serializer
-
-private val fileStore =
-	FileStore(
-		path = "user://sessions.json",
-		serializer = serializer<List<SessionInput>>(),
-		json =
-			Json {
-				prettyPrint = true
-				prettyPrintIndent = "\t"
-			},
-	)
 
 @Script
 class App : Node() {
 	private val router = Router()
 
-	private val sessions = nodeGroupOf<Session>()
-	private val sessionRoutes = mutableMapOf<Session, Router.Route>()
+	private val sessions = mutableListOf<Session>()
 
 	private val routePanelsContainer by lazy { ensureNode<Control>("%RoutePanels") }
 	private val sessionTabsContainer by lazy { ensureNode<Control>("%SessionTabs") }
@@ -46,6 +37,17 @@ class App : Node() {
 		)
 	}
 
+	private val sessionFileStore =
+		FileStore(
+			path = "user://sessions.json",
+			serializer = serializer<List<SessionInput>>(),
+			json =
+				Json {
+					prettyPrint = true
+					prettyPrintIndent = "\t"
+				},
+		)
+
 	override fun _ready() {
 		restoreSessions()
 
@@ -54,6 +56,8 @@ class App : Node() {
 		}
 
 		router.show(newSessionRoute)
+
+		// 'Universal Tracker' -- --connect localhost  --nogui --name Luna --list
 	}
 
 	private fun handleSessionSubmit(submission: NewSessionForm.Submission) {
@@ -64,7 +68,7 @@ class App : Node() {
 				slotName = submission.slotName,
 			)
 
-		createSession(input).connect()
+		addSession(input).connect()
 		saveSessions()
 	}
 
@@ -93,71 +97,116 @@ class App : Node() {
 		return "$protocol://$host:$port"
 	}
 
-	private fun createSession(input: SessionInput): Session {
+	private fun addSession(input: SessionInput): Session {
 		val session = Session(input)
 		sessions.add(session)
-
-		routePanelsContainer.addChild(session.panel)
-		sessionTabsContainer.addChild(session.tab.node)
-
-		session.tab.closed.connectLambda {
-			removeSession(session)
-			saveSessions()
-		}
-
-		val route = router.tabbedRoute(session.tab, session.panel)
-		sessionRoutes[session] = route
-
 		return session
 	}
 
-	private fun removeSession(session: Session) {
-		val index = session.getIndex()
-		if (index == -1) {
-			GD.pushWarning("Attempt to remove instance that was not found in instances array")
-			return
-		}
-
-		val route = requireNotNull(sessionRoutes[session])
-
-		if (router.isCurrent(route)) {
-			router.show(
-				if (sessions.isEmpty()) {
-					newSessionRoute
-				} else {
-					val nextRouteIndex =
-						if (index == sessions.childCount - 1) {
-							index - 1
-						} else {
-							index + 1
-						}
-					requireNotNull(sessionRoutes[sessions[nextRouteIndex]])
-				},
-			)
-		}
-
-		router.remove(route)
-		sessionRoutes.remove(session)
-		session.destroy()
-	}
-
 	private fun saveSessions() {
-		fileStore.save(
-			sessions.children.map { node -> (node as Session).input },
+		sessionFileStore.save(
+			sessions.map { it.input },
 		)
 	}
 
 	private fun restoreSessions() {
-		val inputs = fileStore.load()
+		val inputs = sessionFileStore.load()
 		for (input in inputs) {
-			createSession(input)
+			addSession(input)
 		}
 	}
 
-	private fun Session.show() {
-		router.show(requireNotNull(sessionRoutes[this]))
+	inner class Session(
+		val input: SessionInput,
+	) {
+		val client: Client =
+			Client(
+				serverUrl = input.serverUrl,
+				gameName = input.gameName,
+				slotName = input.slotName,
+				onConnectionStatusChanged = { panel.render(this) },
+				onCommand = { panel.render(this) },
+			)
+
+		val tab: Tab =
+			Tab.create().also { tab ->
+				tab.title = input.slotName
+
+				tab.closed.connectLambda {
+					remove()
+					saveSessions()
+				}
+
+				sessionTabsContainer.addChild(tab.node)
+			}
+
+		val panel =
+			SessionPanel.create().also { panel ->
+				panel.connectButtonPressed.connectLambda {
+					launch { client.connect() }
+				}
+
+				panel.messageSubmitted.connectLambda {
+					launch { client.say(it) }
+				}
+
+				panel.locationSent.connectLambda { locationId ->
+					launch { client.checkLocation(locationId) }
+				}
+
+				panel.render(client)
+
+				routePanelsContainer.addChild(panel)
+			}
+
+		val route = router.tabbedRoute(tab, panel)
+
+		fun connect() {
+			launch { client.connect() }
+		}
+
+		fun remove() {
+			val index = sessions.indexOf(this)
+			if (index == -1) {
+				GD.pushWarning("Attempt to remove instance that was not found in instances array")
+				return
+			}
+
+			if (router.isCurrent(route)) {
+				router.show(
+					if (sessions.isEmpty()) {
+						newSessionRoute
+					} else {
+						val nextRouteIndex =
+							if (index == sessions.size - 1) {
+								index - 1
+							} else {
+								index + 1
+							}
+
+						sessions[nextRouteIndex].route
+					},
+				)
+			}
+
+			router.remove(route)
+			tab.node.queueFree()
+			panel.queueFree()
+			sessions.remove(this)
+
+			launch {
+				withContext(NonCancellable) { client.disconnect() }
+			}
+		}
 	}
 }
+
+@Serializable
+data class SessionInput(
+	val serverUrl: String,
+	val gameName: String,
+	val slotName: String,
+)
 
 fun Router.tabbedRoute(
 	tab: Tab,
