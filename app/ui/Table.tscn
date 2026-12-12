@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://cjjq0b0f21ow1"]
 
-[ext_resource type="Script" uid="uid://dx1cao2bkxupx" path="res://app/components/Table.kt" id="1_a4cga"]
+[ext_resource type="Script" uid="uid://dx1cao2bkxupx" path="res://app/ui/Table.kt" id="1_a4cga"]
 
 [node name="Table" type="VBoxContainer" unique_id=1426792658]
 offset_right = 916.0

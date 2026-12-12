@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://b78omdhvmw20n"]
 
-[ext_resource type="Script" uid="uid://pot4tx5hmxvq" path="res://app/App.kt" id="1_eewff"]
-[ext_resource type="PackedScene" uid="uid://bep7uu8jr50og" path="res://app/components/Tab.tscn" id="2_s58fy"]
+[ext_resource type="Script" uid="uid://bt4fgh777ubli" path="res://app/App.kt" id="1_eewff"]
+[ext_resource type="PackedScene" uid="uid://bep7uu8jr50og" path="res://app/ui/Tab.tscn" id="2_s58fy"]
 [ext_resource type="PackedScene" uid="uid://df3m5iqasiuv1" path="res://app/session/NewSessionForm.tscn" id="3_ysqge"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_h5w0j"]
@@ -42,19 +42,17 @@ layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 
-[node name="SessionTab" parent="HBoxContainer/VBoxContainer/ScrollContainer/SessionTabs" unique_id=1654560172 instance_placeholder="res://app/components/tab.tscn"]
-modulate = Color(1, 1, 1, 1)
+[node name="Tab" parent="HBoxContainer/VBoxContainer/ScrollContainer/SessionTabs" unique_id=634115074 instance_placeholder="res://app/ui/Tab.tscn"]
 layout_mode = 2
-title = "Session Name"
-active = true
+title = "Session 1"
 
-[node name="SessionTab2" parent="HBoxContainer/VBoxContainer/ScrollContainer/SessionTabs" unique_id=1895681612 instance_placeholder="res://app/components/tab.tscn"]
+[node name="Tab2" parent="HBoxContainer/VBoxContainer/ScrollContainer/SessionTabs" unique_id=1546891489 instance_placeholder="res://app/ui/Tab.tscn"]
 layout_mode = 2
-title = "Session Name"
+title = "Session 2"
 
-[node name="SessionTab3" parent="HBoxContainer/VBoxContainer/ScrollContainer/SessionTabs" unique_id=731300181 instance_placeholder="res://app/components/tab.tscn"]
+[node name="Tab3" parent="HBoxContainer/VBoxContainer/ScrollContainer/SessionTabs" unique_id=81649203 instance_placeholder="res://app/ui/Tab.tscn"]
 layout_mode = 2
-title = "Session Name"
+title = "Session 3"
 
 [node name="RoutePanels" type="PanelContainer" parent="HBoxContainer" unique_id=335449252]
 unique_name_in_owner = true

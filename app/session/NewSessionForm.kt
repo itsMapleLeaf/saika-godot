@@ -1,7 +1,7 @@
 package app.session
 
-import app.components.FormField
 import app.helpers.ensureNode
+import app.ui.FormField
 import godot.annotation.Export
 import godot.annotation.Script
 import godot.api.Button

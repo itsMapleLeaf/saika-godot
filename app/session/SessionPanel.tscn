@@ -3,7 +3,7 @@
 [ext_resource type="Script" uid="uid://rmy47qc4qbid" path="res://app/session/SessionPanel.kt" id="1_niwpe"]
 [ext_resource type="PackedScene" uid="uid://bbb4cpo8qygt2" path="res://app/session/ChatMessageInput.tscn" id="2_2y1tf"]
 [ext_resource type="Script" uid="uid://dcve2d8eey25s" path="res://app/session/BottomScrollContainer.kt" id="2_kp8fe"]
-[ext_resource type="PackedScene" uid="uid://cjjq0b0f21ow1" path="res://app/components/Table.tscn" id="2_uf3gk"]
+[ext_resource type="PackedScene" uid="uid://cjjq0b0f21ow1" path="res://app/ui/Table.tscn" id="2_uf3gk"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_h5w0j"]
 

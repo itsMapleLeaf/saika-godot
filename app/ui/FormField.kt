@@ -1,4 +1,4 @@
-package app.components
+package app.ui
 
 import godot.api.Control
 import godot.core.Signal1

@@ -1,6 +1,5 @@
 package app.ui
 
-import app.components.Tab
 import app.helpers.Router
 import godot.api.CanvasItem
 import godot.extension.connectLambda

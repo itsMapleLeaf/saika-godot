@@ -1,9 +1,9 @@
 package app.session
 
 import app.archipelago.Client
-import app.components.Tab
 import app.helpers.FileStore
 import app.helpers.Router
+import app.ui.Tab
 import app.ui.tabbedRoute
 import godot.api.Control
 import godot.coroutines.godotCoroutine

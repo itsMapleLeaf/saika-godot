@@ -1,4 +1,4 @@
-package app.components
+package app.ui
 
 import app.helpers.NodeListRenderer
 import app.helpers.ensureNode

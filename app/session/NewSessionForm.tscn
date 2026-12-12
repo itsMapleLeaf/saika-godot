@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://df3m5iqasiuv1"]
 
 [ext_resource type="Script" uid="uid://de4w6nx1d33kb" path="res://app/session/NewSessionForm.kt" id="1_u5hk6"]
-[ext_resource type="PackedScene" uid="uid://caed6g1oksc2y" path="res://app/components/FormField.tscn" id="2_71bb5"]
+[ext_resource type="PackedScene" uid="uid://caed6g1oksc2y" path="res://app/ui/FormField.tscn" id="2_71bb5"]
 
 [node name="NewSessionForm" type="VBoxContainer" unique_id=959960976]
 custom_minimum_size = Vector2(280, 0)

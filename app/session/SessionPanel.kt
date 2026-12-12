@@ -3,11 +3,11 @@ package app.session
 import app.archipelago.Client
 import app.archipelago.ConnectionStatus
 import app.archipelago.IncomingCommand
-import app.components.Table
 import app.helpers.NodeListRenderer
 import app.helpers.PackedSceneCompanion
 import app.helpers.Router
 import app.helpers.ensureNode
+import app.ui.Table
 import godot.annotation.Script
 import godot.api.Button
 import godot.api.Control

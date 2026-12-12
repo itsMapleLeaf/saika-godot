@@ -1,11 +1,11 @@
 package app
 
-import app.components.Tab
 import app.helpers.Router
 import app.helpers.ensureNode
 import app.session.NewSessionForm
 import app.session.SessionInput
 import app.session.SessionManager
+import app.ui.Tab
 import app.ui.tabbedRoute
 import godot.annotation.Script
 import godot.api.Control

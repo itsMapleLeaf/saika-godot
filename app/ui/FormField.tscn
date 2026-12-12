@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://caed6g1oksc2y"]
 
-[ext_resource type="Script" uid="uid://bef1lgi47cnw2" path="res://app/components/FormField.gd" id="1_408pj"]
+[ext_resource type="Script" uid="uid://bef1lgi47cnw2" path="res://app/ui/FormField.gd" id="1_408pj"]
 
 [node name="FormField" type="VBoxContainer" unique_id=953438041]
 offset_right = 349.0
