@@ -16,6 +16,13 @@ class Router {
 		return route
 	}
 
+	fun remove(route: Route) {
+		if (currentRoute == route) {
+			currentRoute = null
+		}
+		routes.remove(route)
+	}
+
 	fun show(newRoute: Route) {
 		val currentRoute = this.currentRoute
 

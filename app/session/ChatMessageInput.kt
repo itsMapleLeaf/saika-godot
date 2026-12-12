@@ -1,6 +1,6 @@
 package app.session
 
-import app.helpers.deferLambda
+import app.helpers.afterProcessFrame
 import app.helpers.ensureNode
 import godot.annotation.Emit
 import godot.annotation.Script
@@ -21,7 +21,7 @@ class ChatMessageInput : Control() {
 	override fun _ready() {
 		input.textSubmitted.connectLambda {
 			submit()
-			deferLambda { input.grabFocus() }
+			afterProcessFrame { input.grabFocus() }
 		}
 
 		sendButton.pressed.connectLambda { submit() }

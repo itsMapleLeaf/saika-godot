@@ -56,7 +56,7 @@ class Session(
 		launch { client.connect() }
 	}
 
-	override fun _onDestroy() {
+	fun destroy() {
 		tab.node.queueFree()
 		panel.queueFree()
 		queueFree()

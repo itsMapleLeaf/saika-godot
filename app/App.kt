@@ -120,17 +120,25 @@ class App : Node() {
 
 		val route = requireNotNull(sessionRoutes[session])
 
-		session.queueFree()
-
 		if (router.isCurrent(route)) {
 			router.show(
 				if (sessions.isEmpty()) {
 					newSessionRoute
 				} else {
-					requireNotNull(sessionRoutes[sessions[index]])
+					val nextRouteIndex =
+						if (index == sessions.childCount - 1) {
+							index - 1
+						} else {
+							index + 1
+						}
+					requireNotNull(sessionRoutes[sessions[nextRouteIndex]])
 				},
 			)
 		}
+
+		router.remove(route)
+		sessionRoutes.remove(session)
+		session.destroy()
 	}
 
 	private fun saveSessions() {

@@ -5,7 +5,6 @@ import godot.api.Node
 import godot.api.PackedScene
 import godot.core.asNodePath
 import godot.core.asStringName
-import godot.coroutines.GodotDispatchers
 import godot.coroutines.await
 import godot.coroutines.launch
 import godot.extension.getNodeAs
@@ -114,6 +113,9 @@ class NodeGroup<T : Node> {
 	val children
 		get() = container.getChildren().toList() as List<T>
 
+	val childCount
+		get() = container.getChildCount()
+
 	fun add(child: T): T {
 		container.addChild(child)
 		return child
@@ -135,8 +137,8 @@ fun <T : Node> Node.nodeGroupOf(): NodeGroup<T> {
 	return group
 }
 
-fun Node.deferLambda(block: suspend () -> Unit) {
-	launch(GodotDispatchers.MainThreadDeferred) {
+fun Node.afterProcessFrame(block: suspend () -> Unit) {
+	launch {
 		getTree()!!.processFrame.await()
 		block()
 	}
