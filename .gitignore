@@ -13,3 +13,6 @@
 
 # editor folders
 /.idea
+
+# local files
+/.local/
