@@ -1,10 +1,10 @@
 package app.archipelago
 
 import app.helpers.invert
+import app.helpers.suspendDeferScope
 import godot.annotation.Script
 import godot.coroutines.GodotDispatchers
 import godot.coroutines.godotCoroutine
-import godot.coroutines.offload
 import godot.coroutines.threadSafe
 import godot.global.GD
 import io.ktor.client.*
@@ -14,10 +14,11 @@ import io.ktor.client.plugins.websocket.*
 import io.ktor.serialization.*
 import io.ktor.serialization.kotlinx.*
 import io.ktor.websocket.*
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.Deferred
-import kotlinx.coroutines.async
+import kotlinx.coroutines.*
 import kotlinx.coroutines.channels.ClosedReceiveChannelException
+import kotlinx.coroutines.future.await
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerializationException
@@ -25,6 +26,7 @@ import kotlinx.serialization.json.ClassDiscriminatorMode
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonNamingStrategy
 import kotlinx.serialization.json.decodeFromJsonElement
+import java.nio.file.Files
 
 @Script
 class Client(
@@ -63,7 +65,8 @@ class Client(
 			onReachableLocationsUpdated()
 		}
 
-	var logicTask: Deferred<*>? = null
+	private var logicTask: Job? = null
+	private val trackerProcessMutex = Mutex()
 
 	var connectionStatus: ConnectionStatus = ConnectionStatus.Disconnected
 		set(value) {
@@ -81,7 +84,8 @@ class Client(
 			encodeDefaults = true
 
 			@OptIn(ExperimentalSerializationApi::class)
-			classDiscriminatorMode = ClassDiscriminatorMode.POLYMORPHIC
+			classDiscriminatorMode =
+				ClassDiscriminatorMode.POLYMORPHIC
 		}
 
 	suspend fun connect() {
@@ -126,13 +130,19 @@ class Client(
 		}
 	}
 
-	suspend fun disconnect() {
-		socket?.close()
+	fun disconnect() {
+		runBlocking {
+			withContext(NonCancellable) {
+				socket?.close()
+			}
+		}
 	}
 
-	suspend fun send(vararg commands: OutgoingCommand) {
+	fun send(vararg commands: OutgoingCommand) {
 		val socket = requireNotNull(this.socket) { "Not connected" }
-		socket.sendSerialized(commands.toList())
+		runBlocking {
+			socket.sendSerialized(commands.toList())
+		}
 	}
 
 	fun getLocationNameOrNull(
@@ -274,7 +284,7 @@ class Client(
 		}
 	}
 
-	private suspend fun handleCommand(command: IncomingCommand) {
+	private fun handleCommand(command: IncomingCommand) {
 		when (command) {
 			is IncomingCommand.RoomInfo -> {
 				games = command.games
@@ -361,10 +371,9 @@ class Client(
 				GD.print(hintsKey)
 
 				val hintArrayElement =
-					command.keys[hintsKey]
-						?: return GD.pushWarning(
-							"hints not found at key $hintsKey; all keys: ${command.keys.keys}",
-						)
+					command.keys[hintsKey] ?: return GD.pushWarning(
+						"hints not found at key $hintsKey; all keys: ${command.keys.keys}",
+					)
 
 				val receivedHints = socketJson.decodeFromJsonElement<List<Hint>>(hintArrayElement)
 				hints.addAll(receivedHints)
@@ -379,6 +388,24 @@ class Client(
 	}
 
 	private fun refreshReachableLocations() {
+		logicTask?.cancel()
+
+		logicTask =
+			godotCoroutine(GodotDispatchers.ThreadPool).launch {
+				trackerProcessMutex.withLock {
+					ensureActive()
+					runUniversalTracker()
+				}
+			}
+
+		logicTask?.invokeOnCompletion { ex ->
+			if (ex != null && ex !is CancellationException) {
+				GD.printErr("Reachable locations task completed with exception: $ex")
+			}
+		}
+	}
+
+	private suspend fun runUniversalTracker() {
 		val command =
 			listOf(
 				"C:/ProgramData/Archipelago/ArchipelagoLauncherDebug.exe",
@@ -392,42 +419,56 @@ class Client(
 				"--list",
 			)
 
-		logicTask?.cancel()
-
-		logicTask = godotCoroutine().async(GodotDispatchers.ThreadPool) {
-			val process =
-				try {
-					ProcessBuilder(command).start()
-				} catch (ex: Exception) {
-					GD.printErr("Failed to start process: $ex")
-					return@async
-				}
-
-			try {
-				val output =
-					offload {
-						process.inputStream.reader().readText()
+		val output =
+			suspendDeferScope {
+				val outputFile =
+					withContext(Dispatchers.IO) {
+						Files.createTempFile("universal-tracker-", ".log").toFile()
 					}
 
-				threadSafe {
-					val allLocationNames =
-						dataPackages[gameName]?.locationNamesById?.values?.toSet()
-							?: emptySet()
-
-					reachableLocationNames =
-						output
-							.split("\n")
-							.map { it.trim() }
-							.toSet()
-							.intersect(allLocationNames)
+				defer {
+					withContext(Dispatchers.IO) {
+						Files.deleteIfExists(outputFile.toPath())
+					}
 				}
-			} finally {
-				process.destroy()
-			}
-		}
 
-		logicTask!!.invokeOnCompletion {
-			logicTask = null
+				val process =
+					withContext(Dispatchers.IO) {
+						ProcessBuilder(command)
+							.redirectOutput(outputFile)
+							.redirectError(ProcessBuilder.Redirect.INHERIT)
+							.start()
+					}
+
+				defer {
+					if (process.isAlive) {
+						process.destroyForcibly()
+						withContext(NonCancellable) {
+							process.onExit().await()
+						}
+					}
+				}
+
+				process.onExit().await()
+				outputFile.readText(Charsets.UTF_8)
+			}
+
+		val trackerContext = currentCoroutineContext()
+		threadSafe {
+			// check whether the tracker job was canceled,
+			// then re-throw the `CancellationException`
+			trackerContext.ensureActive()
+
+			val allLocationNames =
+				dataPackages[gameName]?.locationNamesById?.values?.toSet()
+					?: emptySet()
+
+			reachableLocationNames =
+				output
+					.split("\n")
+					.map { it.trim() }
+					.toSet()
+					.intersect(allLocationNames)
 		}
 	}
 }
