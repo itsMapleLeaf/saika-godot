@@ -187,11 +187,11 @@ class Client(
 
 	fun getSlotGameName(slot: Int): String = slotInfo[slot]?.game ?: "Game for Player $slot"
 
-	suspend fun say(messageText: String) {
+	fun say(messageText: String) {
 		send(OutgoingCommand.Say(messageText))
 	}
 
-	suspend fun checkLocation(vararg locationIds: Int) {
+	fun checkLocation(vararg locationIds: Int) {
 		send(OutgoingCommand.LocationChecks(locationIds.toList()))
 	}
 
