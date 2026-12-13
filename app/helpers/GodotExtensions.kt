@@ -7,6 +7,7 @@ import godot.core.asNodePath
 import godot.core.asStringName
 import godot.coroutines.await
 import godot.coroutines.launch
+import godot.extension.connectLambda
 import godot.extension.getNodeAs
 import godot.global.GD
 import kotlin.properties.ReadWriteProperty
@@ -141,5 +142,13 @@ fun Node.afterProcessFrame(block: suspend () -> Unit) {
 	launch {
 		getTree()!!.processFrame.await()
 		block()
+	}
+}
+
+fun Node.whenReady(block: () -> Unit) {
+	if (isNodeReady()) {
+		block()
+	} else {
+		ready.connectLambda { block() }
 	}
 }
