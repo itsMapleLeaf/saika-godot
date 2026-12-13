@@ -6,6 +6,7 @@ import app.helpers.Router
 import app.ui.Tab
 import app.ui.tabbedRoute
 import godot.api.Control
+import godot.core.ConnectFlags
 import godot.coroutines.godotCoroutine
 import godot.extension.connectLambda
 import godot.global.GD
@@ -30,8 +31,10 @@ data class Session(
 	val route: Router.Route,
 	val client: Client,
 ) {
-	suspend fun connect() {
-		client.connect()
+	fun connect() {
+		godotCoroutine().launch {
+			client.connect()
+		}
 	}
 }
 
@@ -57,7 +60,10 @@ class SessionManager(
 	val routes
 		get() = sessions.map { it.route }
 
-	fun createSession(input: SessionInput): Session {
+	fun createSession(
+		input: SessionInput,
+		shouldConnectOnFirstActivation: Boolean = false,
+	): Session {
 		val client =
 			Client(
 				serverUrl = input.serverUrl,
@@ -77,21 +83,27 @@ class SessionManager(
 		val session = Session(input, tab, panel, route, client)
 		sessions.add(session)
 
+		if (shouldConnectOnFirstActivation) {
+			tab.activated.connectLambda(ConnectFlags.ONE_SHOT) {
+				session.connect()
+			}
+		}
+
 		tab.closed.connectLambda {
 			removeSession(session)
 			saveSessions()
 		}
 
 		panel.connectButtonPressed.connectLambda {
-			godotCoroutine().launch { client.connect() }
+			session.connect()
 		}
 
 		panel.messageSubmitted.connectLambda {
-			godotCoroutine().launch { client.say(it) }
+			client.say(it)
 		}
 
 		panel.locationSent.connectLambda { locationId ->
-			godotCoroutine().launch { client.checkLocation(locationId) }
+			client.checkLocation(locationId)
 		}
 
 		panel.render(client)
@@ -135,7 +147,7 @@ class SessionManager(
 	fun restoreSessions() {
 		val inputs = sessionFileStore.load()
 		for (input in inputs) {
-			createSession(input)
+			createSession(input, shouldConnectOnFirstActivation = true)
 		}
 	}
 }
