@@ -12,9 +12,37 @@ import godot.annotation.Script
 import godot.api.Button
 import godot.api.Control
 import godot.api.Label
+import godot.core.Color
 import godot.core.signal0
 import godot.core.signal1
 import godot.extension.connectLambda
+
+private val reachableHighlightColor = Color("#8ce09f")
+
+private data class ItemData(
+	val id: Int,
+	val name: String,
+	val count: Int,
+)
+
+private data class LocationData(
+	val id: Int,
+	val name: String,
+	val status: LocationStatus,
+)
+
+private enum class LocationStatus {
+	MissingAndReachable,
+	MissingAndUnreachable,
+	Checked,
+}
+
+private data class MessageData(
+	val id: Int,
+	val sender: String,
+	val body: String,
+	val richText: Boolean,
+)
 
 @Script
 class SessionPanel : Control() {
@@ -52,12 +80,6 @@ class SessionPanel : Control() {
 
 	private val hintsTable by lazy { ensureNode<Table>("%Hints") }
 
-	private data class ItemData(
-		val id: Int,
-		val name: String,
-		val count: Int,
-	)
-
 	private val items by lazy {
 		NodeListRenderer(
 			ensureNode("%Items"),
@@ -72,12 +94,6 @@ class SessionPanel : Control() {
 		)
 	}
 
-	private data class LocationData(
-		val id: Int,
-		val name: String,
-		val checked: Boolean,
-	)
-
 	private val locations by lazy {
 		NodeListRenderer(
 			ensureNode("%Locations"),
@@ -91,17 +107,19 @@ class SessionPanel : Control() {
 			},
 			updateNode = { location, node ->
 				node.label = location.name
-				node.disabled = location.checked
+
+				node.disabled =
+					location.status == LocationStatus.Checked
+
+				node.buttonColor =
+					if (location.status == LocationStatus.MissingAndReachable) {
+						reachableHighlightColor
+					} else {
+						Color.white
+					}
 			},
 		)
 	}
-
-	private data class MessageData(
-		val id: Int,
-		val sender: String,
-		val body: String,
-		val richText: Boolean,
-	)
 
 	private val messages by lazy {
 		NodeListRenderer(
@@ -166,23 +184,31 @@ class SessionPanel : Control() {
 	}
 
 	private fun renderLocations(client: Client) {
-		fun Set<Int>.mapToLocationData(checked: Boolean) =
+		fun Set<Int>.mapToLocationData(getStatus: (locationId: Int) -> LocationStatus) =
 			map { id ->
 				LocationData(
 					id = id,
 					name = client.getLocationName(id),
-					checked = checked,
+					status = getStatus(id),
 				)
 			}
 
-		val missingLocationDataList = client.missingLocations.mapToLocationData(checked = false)
+		val missingLocationDataList =
+			client.missingLocations.mapToLocationData { locationId ->
+				if (client.isLocationReachable(locationId)) {
+					LocationStatus.MissingAndReachable
+				} else {
+					LocationStatus.MissingAndUnreachable
+				}
+			}
 
-		val checkedLocationDataList = client.checkedLocations.mapToLocationData(checked = true)
+		val checkedLocationDataList =
+			client.checkedLocations.mapToLocationData { LocationStatus.Checked }
 
 		locations.render(
 			(missingLocationDataList + checkedLocationDataList)
 				.sortedBy { it.name.lowercase() }
-				.sortedBy { it.checked },
+				.sortedBy { it.status.ordinal },
 		)
 	}
 

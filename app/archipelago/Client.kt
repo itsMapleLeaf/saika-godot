@@ -2,6 +2,10 @@ package app.archipelago
 
 import app.helpers.invert
 import godot.annotation.Script
+import godot.coroutines.GodotDispatchers
+import godot.coroutines.godotCoroutine
+import godot.coroutines.offload
+import godot.coroutines.threadSafe
 import godot.global.GD
 import io.ktor.client.*
 import io.ktor.client.engine.cio.*
@@ -11,6 +15,8 @@ import io.ktor.serialization.*
 import io.ktor.serialization.kotlinx.*
 import io.ktor.websocket.*
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Deferred
+import kotlinx.coroutines.async
 import kotlinx.coroutines.channels.ClosedReceiveChannelException
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Serializable
@@ -28,6 +34,7 @@ class Client(
 ) {
 	var onConnectionStatusChanged: (status: ConnectionStatus) -> Unit = {}
 	var onCommand: (command: IncomingCommand) -> Unit = {}
+	var onReachableLocationsUpdated: () -> Unit = {}
 
 	var games = emptyList<String>()
 	var dataPackageChecksums = emptyMap<String, String>()
@@ -49,6 +56,14 @@ class Client(
 	val hints = mutableListOf<Hint>()
 
 	val dataPackages = mutableMapOf<String, GameDataPackage>()
+
+	var reachableLocationNames = emptySet<String>()
+		set(value) {
+			field = value
+			onReachableLocationsUpdated()
+		}
+
+	var logicTask: Deferred<*>? = null
 
 	var connectionStatus: ConnectionStatus = ConnectionStatus.Disconnected
 		set(value) {
@@ -120,10 +135,15 @@ class Client(
 		socket.sendSerialized(commands.toList())
 	}
 
+	fun getLocationNameOrNull(
+		locationId: Int,
+		gameName: String = this.gameName,
+	) = dataPackages[gameName]?.locationNamesById?.get(locationId)
+
 	fun getLocationName(
 		locationId: Int,
 		gameName: String = this.gameName,
-	) = dataPackages[gameName]?.locationNamesById?.get(locationId) ?: "Location $locationId"
+	) = getLocationNameOrNull(locationId, gameName) ?: "Location $locationId"
 
 	fun getLocationName(
 		locationId: Int,
@@ -132,6 +152,11 @@ class Client(
 		val defaultName = "Location $locationId"
 		val playerSlotInfo = slotInfo[playerSlot] ?: return defaultName
 		return dataPackages[playerSlotInfo.game]?.locationNamesById[locationId] ?: defaultName
+	}
+
+	fun isLocationReachable(locationId: Int): Boolean {
+		val locationName = getLocationName(locationId)
+		return locationName in reachableLocationNames
 	}
 
 	fun getItemName(
@@ -280,6 +305,8 @@ class Client(
 				players = command.players
 				slotInfo = command.slotInfo.mapKeys { (id, _) -> id.toInt() }
 
+				refreshReachableLocations()
+
 				val readHintsKey = "_read_hints_${command.team}_${command.slot}"
 
 				val keys =
@@ -326,6 +353,7 @@ class Client(
 				val checkedLocationSet = command.checkedLocations.toSet()
 				missingLocations.removeAll(checkedLocationSet)
 				checkedLocations.addAll(checkedLocationSet)
+				refreshReachableLocations()
 			}
 
 			is IncomingCommand.Retrieved -> {
@@ -347,6 +375,59 @@ class Client(
 			}
 
 			else -> {}
+		}
+	}
+
+	private fun refreshReachableLocations() {
+		val command =
+			listOf(
+				"C:/ProgramData/Archipelago/ArchipelagoLauncherDebug.exe",
+				"Universal Tracker",
+				"--",
+				"--connect",
+				serverUrl,
+				"--nogui",
+				"--name",
+				slotName,
+				"--list",
+			)
+
+		logicTask?.cancel()
+
+		logicTask = godotCoroutine().async(GodotDispatchers.ThreadPool) {
+			val process =
+				try {
+					ProcessBuilder(command).start()
+				} catch (ex: Exception) {
+					GD.printErr("Failed to start process: $ex")
+					return@async
+				}
+
+			try {
+				val output =
+					offload {
+						process.inputStream.reader().readText()
+					}
+
+				threadSafe {
+					val allLocationNames =
+						dataPackages[gameName]?.locationNamesById?.values?.toSet()
+							?: emptySet()
+
+					reachableLocationNames =
+						output
+							.split("\n")
+							.map { it.trim() }
+							.toSet()
+							.intersect(allLocationNames)
+				}
+			} finally {
+				process.destroy()
+			}
+		}
+
+		logicTask!!.invokeOnCompletion {
+			logicTask = null
 		}
 	}
 }
@@ -373,22 +454,3 @@ data class GameDataPackage(
 	val itemNamesById: MutableMap<Int, String> = mutableMapOf(),
 	val locationNamesById: MutableMap<Int, String> = mutableMapOf(),
 )
-
-/*
-
-val IncomingCommand.PrintJSON.sender
-    get(): String? =
-        when (type) {
-            IncomingCommand.PrintJSONType.Chat -> {
-                val playerSlotId = slot ?: return "Unknown Player"
-
-                val playerSlot = playerSlots[playerSlotId] ?: return "Player $playerSlotId"
-
-                listOfNotNull(playerSlot.name, playerSlot.gameDisplayName).joinToString(" · ")
-            }
-
-            else -> null
-        }
-
-
-*/

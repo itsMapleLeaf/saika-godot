@@ -9,6 +9,7 @@ import godot.annotation.Script
 import godot.annotation.Tool
 import godot.api.Button
 import godot.api.Control
+import godot.core.Color
 import godot.core.signal0
 import godot.extension.connectLambda
 import kotlin.math.min
@@ -27,6 +28,9 @@ class LocationButton : Control() {
 
 	@Export
 	var disabled = false
+
+	@Export
+	var buttonColor = Color.white
 
 	private var state: State = Idle
 
@@ -64,6 +68,7 @@ class LocationButton : Control() {
 		when (val state = state) {
 			Idle -> {
 				button.text = label
+				button.modulate = buttonColor
 				progressFill.scaleMutate { x = 0.0 }
 			}
 
@@ -76,6 +81,7 @@ class LocationButton : Control() {
 				}
 
 				button.text = "$label (Sending...)"
+				button.modulate = Color.white
 				progressFill.scaleMutate {
 					x = state.currentTime / SEND_TIME_SECONDS
 				}
@@ -83,6 +89,7 @@ class LocationButton : Control() {
 
 			State.Sent -> {
 				button.text = label
+				button.modulate = Color.white
 				progressFill.scaleMutate { x = 1.0 }
 			}
 		}

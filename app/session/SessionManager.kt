@@ -99,6 +99,7 @@ class SessionManager(
 		// ghetto signals
 		client.onConnectionStatusChanged = { panel.render(client) }
 		client.onCommand = { panel.render(client) }
+		client.onReachableLocationsUpdated = { panel.render(client) }
 
 		return session
 	}
