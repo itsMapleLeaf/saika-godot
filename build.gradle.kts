@@ -24,6 +24,12 @@ repositories {
 	mavenCentral()
 }
 
+kotlin {
+	compilerOptions {
+		freeCompilerArgs.add("-Xcompanion-blocks-and-extensions")
+	}
+}
+
 godot {
 	languages.set(setOf(GodotLanguage.KOTLIN, GodotLanguage.JAVA, GodotLanguage.SCALA))
 	toolchain.kotlinVersion.set(libs.versions.kotlin)
