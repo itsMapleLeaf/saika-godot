@@ -4,15 +4,21 @@ import app.helpers.Router
 import godot.api.CanvasItem
 import godot.extension.connectLambda
 
+data class TabbedRoute(
+	val tab: Tab,
+	val panel: CanvasItem,
+) : Router.Route {
+	override fun render(isCurrent: Boolean) {
+		tab.active = isCurrent
+		panel.visible = isCurrent
+	}
+}
+
 fun Router.tabbedRoute(
 	tab: Tab,
 	panel: CanvasItem,
-): Router.Route {
-	val route =
-		Router.Route { isCurrent ->
-			tab.active = isCurrent
-			panel.visible = isCurrent
-		}
+): TabbedRoute {
+	val route = TabbedRoute(tab, panel)
 
 	tab.activated.connectLambda {
 		show(route)

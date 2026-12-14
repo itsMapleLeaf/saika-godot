@@ -20,3 +20,12 @@ text_overrun_behavior = 3
 unique_name_in_owner = true
 layout_mode = 2
 placeholder_text = "Sample Text"
+keep_editing_on_text_submit = true
+drag_and_drop_selection_enabled = false
+select_all_on_focus = true
+
+[node name="Error" type="Label" parent="." unique_id=1580108826]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+text_overrun_behavior = 3

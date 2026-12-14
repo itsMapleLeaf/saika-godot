@@ -15,11 +15,11 @@ signal submitted(submitted_text: String)
 @export var input_text := "":
 	set(value):
 		input_text = value
-		if not _internal_input_text_update:
+		if not _is_internal_text_update:
 			_update()
 
 # Set to true when the text is being updated internally to prevent recursive updates
-var _internal_input_text_update = false
+var _is_internal_text_update = false
 
 @export var input_placeholder := "":
 	set(value):
@@ -31,8 +31,19 @@ var _internal_input_text_update = false
 		input_alignment = value
 		_update()
 
+@export var input_is_secret := false:
+	set(value):
+		input_is_secret = value
+		_update()
+
+@export var error_text := "":
+	set(value):
+		error_text = value
+		_update()
+
 
 @onready var _label: Label = %Label
+@onready var _error_label: Label = %Error
 @onready var _input: LineEdit = %Input
 
 
@@ -40,9 +51,9 @@ func _ready() -> void:
 	input_text = _input.text
 
 	_input.text_changed.connect(func(new_text: String):
-		_internal_input_text_update = true
+		_is_internal_text_update = true
 		input_text = new_text
-		_internal_input_text_update = false
+		_is_internal_text_update = false
 		input_text_changed.emit(new_text)
 	)
 
@@ -55,7 +66,18 @@ func _ready() -> void:
 
 func _update() -> void:
 	if not is_node_ready(): return
+
 	_label.text = label_text
+
 	_input.placeholder_text = input_placeholder
-	_input.text = input_text
+
 	_input.alignment = input_alignment
+	_input.secret = input_is_secret
+
+	# setting the input resets the cursor position and such,
+	# so we don't wanna call the setter unless it's actually changed
+	if _input.text != input_text:
+		_input.text = input_text
+
+	_error_label.text = error_text
+	_error_label.visible = not error_text.is_empty()

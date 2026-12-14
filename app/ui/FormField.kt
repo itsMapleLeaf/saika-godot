@@ -1,13 +1,18 @@
 package app.ui
 
+import app.helpers.ensureNode
 import godot.api.Control
+import godot.api.Label
+import godot.api.LineEdit
+import godot.api.Node
+import godot.core.HorizontalAlignment
 import godot.core.Signal1
+import godot.extension.connectLambda
 
-@JvmInline
-value class FormField(
+class FormField(
 	val control: Control,
 ) {
-	val inputTextChanged
+	val changed
 		get() = control.Signal1<String>("input_text_changed")
 
 	val submitted
@@ -24,4 +29,32 @@ value class FormField(
 	var inputPlaceholder
 		get() = control.get("input_placeholder") as String
 		set(value) = control.set("input_placeholder", value)
+
+	var inputAlignment
+		get() = control.get("input_alignment") as HorizontalAlignment
+		set(value) = control.set("input_alignment", value)
+
+	var inputIsSecret
+		get() = control.get("input_is_secret") as Boolean
+		set(value) = control.set("input_is_secret", value)
+
+	// alias
+	var value by ::inputText
+
+	var errorText
+		get() = control.get("error_text") as String
+		set(value) = control.set("error_text", value)
+
+	val inputNode
+		get() = control.get("input") as LineEdit
+
+	val labelNode
+		get() = control.get("label") as Label
+
+	fun useValue(fn: (String) -> Unit) {
+		fn(value)
+		changed.connectLambda { value -> fn(value) }
+	}
 }
+
+fun Node.getFormField(nodePath: String) = FormField(ensureNode<Control>(nodePath))

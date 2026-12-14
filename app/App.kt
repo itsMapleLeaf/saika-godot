@@ -1,94 +1,119 @@
 package app
 
-import app.helpers.Router
-import app.helpers.ensureNode
-import app.session.NewSessionForm
-import app.session.SessionInput
-import app.session.SessionManager
+import app.helpers.*
+import app.servers.ServerData
+import app.servers.ServerForm
 import app.ui.Tab
+import app.ui.TabbedRoute
 import app.ui.tabbedRoute
 import godot.annotation.Script
-import godot.api.Control
-import godot.api.Node
-import godot.coroutines.launch
+import godot.api.*
 import godot.extension.connectLambda
+import godot.global.GD
+import kotlinx.serialization.json.Json
+
+private data class Server(
+	val data: ServerData,
+	val route: TabbedRoute,
+)
+
+private const val SERVERS_FILE_PATH = "user://servers.json"
 
 @Script
 class App : Node() {
-	private val sessionManager by lazy {
-		SessionManager(
-			router = router,
-			fallbackRoute = newSessionRoute,
-			sessionPanelsContainer = ensureNode<Control>("%RoutePanels"),
-			sessionTabsContainer = ensureNode<Control>("%SessionTabs"),
-		)
-	}
-
-	private val newSessionForm by lazy { ensureNode<NewSessionForm>("%NewSessionForm") }
-
-	private val newSessionRoute by lazy {
-		router.tabbedRoute(
-			Tab(ensureNode<Control>("%NewSessionTab")),
-			ensureNode<Control>("%NewSessionPanel"),
-		)
-	}
-
 	private val router: Router =
 		Router {
-			listOf(newSessionRoute) + sessionManager.routes
+			listOf(newServerRoute) + servers.map { it.route }
 		}
+
+	private val serverForm by lazy { ensureNode<ServerForm>("%ServerForm") }
+
+	private val newServerRoute by lazy {
+		router.tabbedRoute(
+			tab = Tab(ensureNode<Control>("%NewServerTab")),
+			panel = ensureNode<Control>("%NewServerPanel"),
+		)
+	}
+
+	private val servers = mutableListOf<Server>()
+	private val serverTabGroup by lazy { nodeGroupOf<Control>("%ServerTabs") }
+	private val routePanelGroup by lazy { nodeGroupOf<CanvasItem>("%RoutePanels") }
 
 	override fun _ready() {
-		sessionManager.restoreSessions()
-
-		newSessionForm.submit.connectLambda {
-			handleSessionSubmit(it)
+		serverForm.onSubmit = {
+			addServer(it)
 		}
 
-		router.show(newSessionRoute)
+		loadServers().let { servers ->
+			for (serverData in servers) {
+				addServer(serverData)
+			}
+		}
 
-		// note for logic feature later:
-		// 'Universal Tracker' -- --connect localhost  --nogui --name Luna --list
+		router.show(newServerRoute)
 	}
 
-	private fun handleSessionSubmit(submission: NewSessionForm.Submission) {
-		val input =
-			SessionInput(
-				serverUrl = resolveServerUrl(submission.address),
-				gameName = submission.gameName,
-				slotName = submission.slotName,
+	private fun addServer(data: ServerData) {
+		val server =
+			Server(
+				data = data,
+				route =
+					router.tabbedRoute(
+						tab =
+							Tab.create().apply {
+								title = data.alias
+							},
+						panel =
+							Label().apply {
+								text = """Panel for Server "${data.alias}""""
+							},
+					),
 			)
 
-		sessionManager.createSession(input).let {
-			launch { it.connect() }
-			router.show(it.route)
+		serverTabGroup.add(server.route.tab.node)
+		routePanelGroup.add(server.route.panel)
+
+		server.route.tab.closed.connectLambda {
+			removeServer(server)
+			saveServers()
 		}
 
-		sessionManager.saveSessions()
+		servers.add(server)
+
+		router.show(server.route)
+
+		saveServers()
 	}
 
-	private fun resolveServerUrl(address: String): String {
-		val simpleFormat =
-			Regex("""(?:(?<protocol>wss)?://)?(?<host>[A-Za-z.]+)(?::(?<port>\d+))?""")
+	private fun removeServer(server: Server) {
+		val index = servers.indexOf(server)
 
-		val groups = simpleFormat.matchEntire(address)?.groups ?: return address
+		server.route.tab.node
+			.queueFree()
+		server.route.panel.queueFree()
+		servers.remove(server)
 
-		val host = requireNotNull(groups["host"]?.value)
-		val port = groups["port"]?.value ?: "38281"
-
-		val protocol =
-			groups["protocol"]
-				?: (
-					when (host) {
-						"localhost",
-						"127.0.0.1",
-						"::1",
-						-> "ws"
-
-						else -> "wss"
-					}
-				)
-
-		return "$protocol://$host:$port"
+		router.show(
+			servers.getOrNull(index)?.route ?: newServerRoute,
+		)
 	}
+
+	private fun saveServers() {
+		saveTextToFile(
+			SERVERS_FILE_PATH,
+			Json.encodeToString(servers.map { it.data }),
+		)
+	}
+
+	private fun loadServers(): List<ServerData> =
+		if (FileAccess.fileExists(SERVERS_FILE_PATH)) {
+			try {
+				Json.decodeFromString<List<ServerData>>(loadTextFromFile(SERVERS_FILE_PATH))
+			} catch (ex: Exception) {
+				GD.printErr("Failed to load servers: $ex")
+				listOf()
+			}
+		} else {
+			listOf()
+		}
 }

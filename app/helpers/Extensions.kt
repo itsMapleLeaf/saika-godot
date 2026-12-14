@@ -1,6 +1,12 @@
 package app.helpers
 
 import godot.global.GD
+import kotlinx.serialization.KSerializer
+import kotlinx.serialization.descriptors.PrimitiveKind
+import kotlinx.serialization.descriptors.PrimitiveSerialDescriptor
+import kotlinx.serialization.encoding.Decoder
+import kotlinx.serialization.encoding.Encoder
+import java.net.URI
 import kotlin.math.roundToInt
 import kotlin.random.Random
 
@@ -30,3 +36,17 @@ fun joinLines(vararg lines: String) = lines.joinToString("\n")
 
 fun ClosedFloatingPointRange<Double>.formatPercentRange() =
 	"${start.asPercent()}-${endInclusive.asPercent()}%"
+
+class URISerializer : KSerializer<URI> {
+	override val descriptor =
+		PrimitiveSerialDescriptor("java.net.URI", PrimitiveKind.STRING)
+
+	override fun serialize(
+		encoder: Encoder,
+		value: URI,
+	) {
+		encoder.encodeString(value.toString())
+	}
+
+	override fun deserialize(decoder: Decoder): URI = URI(decoder.decodeString())
+}

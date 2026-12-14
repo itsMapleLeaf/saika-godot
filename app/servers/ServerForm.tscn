@@ -1,0 +1,43 @@
+[gd_scene format=3 uid="uid://cxp5k3bf7vbbc"]
+
+[ext_resource type="Script" uid="uid://cmolxwyin8o11" path="res://app/servers/ServerForm.kt" id="1_3cxkd"]
+[ext_resource type="PackedScene" uid="uid://caed6g1oksc2y" path="res://app/ui/FormField.tscn" id="2_5bd7o"]
+
+[node name="ServerForm" type="VBoxContainer" unique_id=1893579326]
+anchors_preset = 10
+anchor_right = 1.0
+offset_right = -1153.0
+offset_bottom = 179.0
+grow_horizontal = 2
+theme_override_constants/separation = 16
+script = ExtResource("1_3cxkd")
+
+[node name="AddressField" parent="." unique_id=953438041 instance=ExtResource("2_5bd7o")]
+unique_name_in_owner = true
+layout_mode = 2
+label_text = "Server Address"
+input_placeholder = "archipelago.gg:42069"
+
+[node name="PasswordField" parent="." unique_id=527025048 instance=ExtResource("2_5bd7o")]
+unique_name_in_owner = true
+layout_mode = 2
+label_text = "Password (Optional)"
+input_placeholder = "••••••••"
+input_is_secret = true
+
+[node name="AliasField" parent="." unique_id=904026494 instance=ExtResource("2_5bd7o")]
+unique_name_in_owner = true
+layout_mode = 2
+label_text = "Alias (Optional)"
+input_placeholder = "The Multiworld of All Time"
+
+[node name="Error" type="Label" parent="." unique_id=1748423011]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+text = "Error message text"
+
+[node name="SubmitButton" type="Button" parent="." unique_id=1674625778]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Connect"

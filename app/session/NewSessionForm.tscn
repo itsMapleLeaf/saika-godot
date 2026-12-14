@@ -10,10 +10,7 @@ size_flags_vertical = 4
 theme_override_constants/separation = 16
 script = ExtResource("1_u5hk6")
 
-[node name="HBoxContainer2" type="HBoxContainer" parent="." unique_id=1285599130]
-layout_mode = 2
-
-[node name="AddressField" parent="HBoxContainer2" unique_id=686969472 instance=ExtResource("2_71bb5")]
+[node name="AddressField" parent="." unique_id=686969472 instance=ExtResource("2_71bb5")]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3

@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://bt4fgh777ubli" path="res://app/App.kt" id="1_eewff"]
 [ext_resource type="PackedScene" uid="uid://bep7uu8jr50og" path="res://app/ui/Tab.tscn" id="2_s58fy"]
-[ext_resource type="PackedScene" uid="uid://df3m5iqasiuv1" path="res://app/session/NewSessionForm.tscn" id="3_ysqge"]
+[ext_resource type="PackedScene" uid="uid://cxp5k3bf7vbbc" path="res://app/servers/ServerForm.tscn" id="4_87p8w"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_h5w0j"]
 
@@ -18,61 +18,65 @@ theme_override_constants/margin_right = 4
 theme_override_constants/margin_bottom = 4
 script = ExtResource("1_eewff")
 
-[node name="HBoxContainer" type="HBoxContainer" parent="." unique_id=860295836]
+[node name="HSplitContainer" type="HSplitContainer" parent="." unique_id=969565228]
 layout_mode = 2
 
-[node name="VBoxContainer" type="VBoxContainer" parent="HBoxContainer" unique_id=1843698368]
+[node name="VBoxContainer" type="VBoxContainer" parent="HSplitContainer" unique_id=1843698368]
 custom_minimum_size = Vector2(240, 0)
 layout_mode = 2
 
-[node name="NewSessionTab" parent="HBoxContainer/VBoxContainer" unique_id=2106500381 instance=ExtResource("2_s58fy")]
+[node name="NewServerTab" parent="HSplitContainer/VBoxContainer" unique_id=2106500381 instance=ExtResource("2_s58fy")]
 unique_name_in_owner = true
 layout_mode = 2
-title = "New Session"
+title = "Connect to Server"
 closeable = false
 
-[node name="ScrollContainer" type="ScrollContainer" parent="HBoxContainer/VBoxContainer" unique_id=2126664045]
+[node name="HSeparator" type="HSeparator" parent="HSplitContainer/VBoxContainer" unique_id=1875725200]
+layout_mode = 2
+
+[node name="ScrollContainer" type="ScrollContainer" parent="HSplitContainer/VBoxContainer" unique_id=2126664045]
 layout_mode = 2
 size_flags_vertical = 3
 horizontal_scroll_mode = 0
 
-[node name="SessionTabs" type="VBoxContainer" parent="HBoxContainer/VBoxContainer/ScrollContainer" unique_id=1533749503]
+[node name="ServerTabs" type="VBoxContainer" parent="HSplitContainer/VBoxContainer/ScrollContainer" unique_id=1533749503]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 
-[node name="Tab" parent="HBoxContainer/VBoxContainer/ScrollContainer/SessionTabs" unique_id=634115074 instance_placeholder="res://app/ui/Tab.tscn"]
+[node name="Tab" parent="HSplitContainer/VBoxContainer/ScrollContainer/ServerTabs" unique_id=634115074 instance_placeholder="res://app/ui/Tab.tscn"]
 layout_mode = 2
 title = "Session 1"
 
-[node name="Tab2" parent="HBoxContainer/VBoxContainer/ScrollContainer/SessionTabs" unique_id=1546891489 instance_placeholder="res://app/ui/Tab.tscn"]
+[node name="Tab2" parent="HSplitContainer/VBoxContainer/ScrollContainer/ServerTabs" unique_id=1546891489 instance_placeholder="res://app/ui/Tab.tscn"]
 layout_mode = 2
 title = "Session 2"
 
-[node name="Tab3" parent="HBoxContainer/VBoxContainer/ScrollContainer/SessionTabs" unique_id=81649203 instance_placeholder="res://app/ui/Tab.tscn"]
+[node name="Tab3" parent="HSplitContainer/VBoxContainer/ScrollContainer/ServerTabs" unique_id=81649203 instance_placeholder="res://app/ui/Tab.tscn"]
 layout_mode = 2
 title = "Session 3"
 
-[node name="RoutePanels" type="PanelContainer" parent="HBoxContainer" unique_id=335449252]
+[node name="RoutePanels" type="PanelContainer" parent="HSplitContainer" unique_id=335449252]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_styles/panel = SubResource("StyleBoxEmpty_h5w0j")
 
-[node name="NewSessionPanel" type="PanelContainer" parent="HBoxContainer/RoutePanels" unique_id=553433107]
+[node name="NewServerPanel" type="PanelContainer" parent="HSplitContainer/RoutePanels" unique_id=1243884728]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
 
-[node name="MarginContainer" type="MarginContainer" parent="HBoxContainer/RoutePanels/NewSessionPanel" unique_id=1647002672]
+[node name="MarginContainer" type="MarginContainer" parent="HSplitContainer/RoutePanels/NewServerPanel" unique_id=216908013]
 layout_mode = 2
 theme_override_constants/margin_left = 8
 theme_override_constants/margin_top = 8
 theme_override_constants/margin_right = 8
 theme_override_constants/margin_bottom = 8
 
-[node name="NewSessionForm" parent="HBoxContainer/RoutePanels/NewSessionPanel/MarginContainer" unique_id=959960976 instance=ExtResource("3_ysqge")]
+[node name="ServerForm" parent="HSplitContainer/RoutePanels/NewServerPanel/MarginContainer" unique_id=1893579326 instance=ExtResource("4_87p8w")]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(280, 0)
 layout_mode = 2
