@@ -15,7 +15,7 @@ class NodeListRenderer<I, N : Node>(
 	fun render(snapshot: Iterable<I>) {
 		val uncheckedKeys = snapshot.map { keyOf(it) }.toMutableSet()
 
-		for ((snapshotIndex, item) in snapshot.withIndex()) {
+		for ([snapshotIndex, item] in snapshot.withIndex()) {
 			val key = keyOf(item)
 
 			uncheckedKeys.remove(key)

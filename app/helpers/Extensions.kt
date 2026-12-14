@@ -12,7 +12,7 @@ import kotlin.random.Random
 
 fun <T> List<T>.getClamped(index: Int): T = get(index.clamp(0, lastIndex))
 
-fun <K, V> Map<K, V>.invert(): Map<V, K> = map { (k, v) -> v to k }.toMap()
+fun <K, V> Map<K, V>.invert(): Map<V, K> = map { [k, v] -> v to k }.toMap()
 
 fun Int.clamp(
 	min: Int,

@@ -84,10 +84,10 @@ class SessionPanel : Control() {
 			ensureNode("%Items"),
 			keyOf = ItemData::id,
 			createNode = { Label() },
-			updateNode = { item, node ->
-				node.text = item.name
-				if (item.count > 1) {
-					node.text += " (x${item.count})"
+			updateNode = { (val name, val count), node ->
+				node.text = name
+				if (count > 1) {
+					node.text += " (x$count)"
 				}
 			},
 		)
@@ -104,14 +104,14 @@ class SessionPanel : Control() {
 					}
 				}
 			},
-			updateNode = { location, node ->
-				node.label = location.name
+			updateNode = { (val name, val status), node ->
+				node.label = name
 
 				node.disabled =
-					location.status == LocationStatus.Checked
+					status == LocationStatus.Checked
 
 				node.buttonColor =
-					if (location.status == LocationStatus.MissingAndReachable) {
+					if (status == LocationStatus.MissingAndReachable) {
 						reachableHighlightColor
 					} else {
 						Color.white
@@ -125,10 +125,10 @@ class SessionPanel : Control() {
 			ensureNode("%Messages"),
 			keyOf = MessageData::id,
 			createNode = { ChatMessage.create() },
-			updateNode = { message, node ->
-				node.senderText = message.sender
-				node.bodyText = message.body
-				node.bbcodeEnabled = message.richText
+			updateNode = { (val sender, val body, val richText), node ->
+				node.senderText = sender
+				node.bodyText = body
+				node.bbcodeEnabled = richText
 			},
 		)
 	}
@@ -171,7 +171,7 @@ class SessionPanel : Control() {
 		}
 
 		val itemDataList =
-			itemCounts.map { (item, count) ->
+			itemCounts.map { [item, count] ->
 				ItemData(
 					id = item.itemId,
 					name = client.getItemName(item.itemId),
@@ -247,6 +247,7 @@ class SessionPanel : Control() {
 				Table.Column("Status"),
 			)
 
+		@Suppress("DestructuringDeclaration")
 		val rows =
 			client.hints.mapIndexed { index, hint ->
 				val cellLabelTexts =

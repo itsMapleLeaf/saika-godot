@@ -368,7 +368,7 @@ class Client(
 			}
 
 			is IncomingCommand.DataPackage -> {
-				for ((gameName, incomingGameData) in command.games) {
+				for ([gameName, incomingGameData] in command.games) {
 					with(dataPackages.getOrPut(gameName) { GameDataPackage() }) {
 						itemNamesById.putAll(
 							incomingGameData.itemNameToId.invert(),
