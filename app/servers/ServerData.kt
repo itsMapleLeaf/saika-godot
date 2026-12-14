@@ -1,32 +1,41 @@
 package app.servers
 
-import app.helpers.URISerializer
+import io.ktor.http.*
 import kotlinx.serialization.Serializable
 import java.net.URI
 
 @Serializable
 data class ServerData(
-	@Serializable(URISerializer::class) val address: URI,
+	val address: String,
 	val password: String,
 	val aliasInput: String,
 ) {
 	val alias: String
-		get() = aliasInput.ifEmpty { address.toString() }
+		get() = aliasInput.ifEmpty { address }
 
-	val resolvedAddress: URI
+	/**
+	 * Resolved from the input [address], used to actually connect to the server.
+	 * Provides a default protocol and port based on input,
+	 * while preserving the original URL as entered (user/pass, path, etc.)
+	 */
+	val resolvedAddress: String
 		get() {
-			val scheme = address.scheme ?: getDefaultScheme()
-			val port = address.port.takeIf { address.port != -1 } ?: 38281
-			return URI("$scheme://${address.host}:$port")
+			// using URI because it parses 'incomplete' address inputs the way we want it to:
+			// - "localhost" ->       host = localhost, protocol = null, port = -1
+			// - "wss://localhost" -> host = localhost, protocol = wss,  port = -1
+			// - "localhost:12345" -> host = localhost, protocol = null, port = 12345
+			val uri = URI(address)
+
+			// ...then using Ktor's URLBuilder to edit it, to preserve _everything_ from the old URL,
+			// because making derived URI objects is annoying for some reason
+			val resolved = URLBuilder(Url(uri))
+			resolved.protocol = if (isLocalhost(uri.host)) URLProtocol.WS else URLProtocol.WSS
+			resolved.port = uri.port.takeIf { uri.port != -1 } ?: 38281
+
+			return resolved.toString()
 		}
 }
 
-private fun ServerData.getDefaultScheme(): String =
-	when (address.host) {
-		"localhost",
-		"127.0.0.1",
-		"::1",
-		-> "ws"
+private val localhostAddresses = setOf("localhost", "127.0.0.1", "::1")
 
-		else -> "wss"
-	}
+private fun isLocalhost(host: String) = host.trim() in localhostAddresses

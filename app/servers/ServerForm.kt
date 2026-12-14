@@ -51,7 +51,7 @@ class ServerForm : Control() {
 		if (!hasErrors) {
 			onSubmit(
 				ServerData(
-					address = URI(addressField.value),
+					address = addressField.value,
 					password = passwordField.value,
 					aliasInput = aliasField.value,
 				),
