@@ -12,7 +12,7 @@ data class FileAccessException(
 fun Exception.isFileAccessExceptionOf(expectedError: Error) =
 	this is FileAccessException && error == expectedError
 
-@Suppress("UnusedReceiverParameter")
+@Suppress("UnusedReceiverParameter", "RemoveRedundantQualifierName")
 companion fun <Result> FileAccess.withFile(
 	path: String,
 	modeFlags: FileAccess.ModeFlags,
