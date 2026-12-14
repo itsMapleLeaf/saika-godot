@@ -1,23 +1,39 @@
 package app
 
-import app.helpers.*
+import app.helpers.JsonFileAccessStore
+import app.helpers.Router
+import app.helpers.ensureNode
+import app.helpers.nodeGroupOf
 import app.servers.ServerConfig
 import app.servers.ServerForm
 import app.ui.Tab
 import app.ui.TabbedRoute
 import app.ui.tabbedRoute
 import godot.annotation.Script
-import godot.api.*
+import godot.api.CanvasItem
+import godot.api.Control
+import godot.api.Label
+import godot.api.Node
 import godot.extension.connectLambda
-import godot.global.GD
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.serializer
+
+private val serverFileStore =
+	JsonFileAccessStore(
+		path = "user://servers.json",
+		serializer = serializer<List<ServerConfig>>(),
+		json = (
+			Json {
+				prettyPrint = true
+				prettyPrintIndent = "\t"
+			}
+		),
+	)
 
 private data class Server(
 	val data: ServerConfig,
 	val route: TabbedRoute,
 )
-
-private const val SERVERS_FILE_PATH = "user://servers.json"
 
 @Script
 class App : Node() {
@@ -44,11 +60,7 @@ class App : Node() {
 			addServer(it)
 		}
 
-		loadServers().let { servers ->
-			for (serverData in servers) {
-				addServer(serverData)
-			}
-		}
+		restoreServers()
 
 		router.show(newServerRoute)
 	}
@@ -99,21 +111,12 @@ class App : Node() {
 	}
 
 	private fun saveServers() {
-		saveTextToFile(
-			SERVERS_FILE_PATH,
-			Json.encodeToString(servers.map { it.data }),
-		)
+		serverFileStore.save(servers.map { it.data })
 	}
 
-	private fun loadServers(): List<ServerConfig> =
-		if (FileAccess.fileExists(SERVERS_FILE_PATH)) {
-			try {
-				Json.decodeFromString<List<ServerConfig>>(loadTextFromFile(SERVERS_FILE_PATH))
-			} catch (ex: Exception) {
-				GD.printErr("Failed to load servers: $ex")
-				listOf()
-			}
-		} else {
-			listOf()
+	private fun restoreServers() {
+		for (serverData in serverFileStore.load().orEmpty()) {
+			addServer(serverData)
 		}
+	}
 }

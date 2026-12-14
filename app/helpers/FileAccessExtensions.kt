@@ -12,7 +12,8 @@ data class FileAccessException(
 fun Exception.isFileAccessExceptionOf(expectedError: Error) =
 	this is FileAccessException && error == expectedError
 
-fun <Result> withFile(
+@Suppress("UnusedReceiverParameter")
+companion fun <Result> FileAccess.withFile(
 	path: String,
 	modeFlags: FileAccess.ModeFlags,
 	block: (file: FileAccess) -> Result,
@@ -28,24 +29,18 @@ fun <Result> withFile(
 	}
 }
 
-fun saveTextToFile(
+@Suppress("UnusedReceiverParameter")
+companion fun FileAccess.saveTextToFile(
 	filePath: String,
 	content: String,
 ) {
-	withFile(filePath, FileAccess.ModeFlags.WRITE) { file ->
+	withFile(filePath, ModeFlags.WRITE) { file ->
 		file.storeString(content)
 	}
 }
 
-fun loadTextFromFile(filePath: String): String =
-	withFile(filePath, FileAccess.ModeFlags.READ) { file ->
-		val content = file.getAsText()
-
-		// 		val error = FileAccess.getOpenError()
-		// 		if (error != Error.OK) {
-		// 			throw FileAccessException(filePath, FileAccess.ModeFlags.READ,
-		// FileAccess.getOpenError())
-		// 		}
-
-		content
+@Suppress("UnusedReceiverParameter")
+companion fun FileAccess.loadTextFromFile(filePath: String): String =
+	withFile(filePath, ModeFlags.READ) { file ->
+		file.getAsText()
 	}

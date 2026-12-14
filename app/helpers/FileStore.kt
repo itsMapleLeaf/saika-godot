@@ -1,16 +1,32 @@
 package app.helpers
 
+import godot.api.FileAccess
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.json.Json
 
-class FileStore<Data>(
+interface FileStore<Data> {
+	fun load(): Data?
+
+	fun save(data: Data)
+}
+
+class JsonFileAccessStore<Data>(
 	val path: String,
 	val json: Json = Json,
 	private val serializer: KSerializer<Data>,
-) {
-	fun load(): Data = json.decodeFromString(serializer, loadTextFromFile(path))
+) : FileStore<Data> {
+	override fun load(): Data? {
+		if (!FileAccess.fileExists(path)) {
+			return null
+		}
 
-	fun save(data: Data) {
-		saveTextToFile(path, json.encodeToString(serializer, data))
+		return json.decodeFromString(
+			serializer,
+			FileAccess.loadTextFromFile(path),
+		)
+	}
+
+	override fun save(data: Data) {
+		FileAccess.saveTextToFile(path, json.encodeToString(serializer, data))
 	}
 }

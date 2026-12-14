@@ -1,7 +1,7 @@
 package app.session
 
 import app.archipelago.Client
-import app.helpers.FileStore
+import app.helpers.JsonFileAccessStore
 import app.helpers.Router
 import app.ui.Tab
 import app.ui.tabbedRoute
@@ -39,7 +39,7 @@ data class Session(
 }
 
 private val sessionFileStore =
-	FileStore(
+	JsonFileAccessStore(
 		path = "user://sessions.json",
 		serializer = serializer<List<SessionInput>>(),
 		json =
@@ -145,8 +145,7 @@ class SessionManager(
 	}
 
 	fun restoreSessions() {
-		val inputs = sessionFileStore.load()
-		for (input in inputs) {
+		for (input in sessionFileStore.load().orEmpty()) {
 			createSession(input, shouldConnectOnFirstActivation = true)
 		}
 	}
