@@ -1,8 +1,6 @@
 package app.session
 
-import app.archipelago.Client
-import app.archipelago.ConnectionStatus
-import app.archipelago.IncomingCommand
+import app.archipelago.*
 import app.helpers.NodeListRenderer
 import app.helpers.PackedSceneCompanion
 import app.helpers.Router
@@ -20,13 +18,13 @@ import godot.extension.connectLambda
 private val reachableHighlightColor = Color("#8ce09f")
 
 private data class ItemData(
-	val id: Int,
+	val id: ItemId,
 	val name: String,
 	val count: Int,
 )
 
 private data class LocationData(
-	val id: Int,
+	val id: LocationId,
 	val name: String,
 	val status: LocationStatus,
 )
@@ -48,8 +46,9 @@ private data class MessageData(
 class SessionPanel : Control() {
 	companion object : PackedSceneCompanion<SessionPanel>("uid://dxtj8fr33ld78")
 
+	var onLocationSent: (LocationId) -> Unit = {}
+
 	val messageSubmitted by signal1<String>()
-	val locationSent by signal1<Int>()
 	val connectButtonPressed by signal0()
 
 	private val offlineState =
@@ -101,7 +100,7 @@ class SessionPanel : Control() {
 			createNode = { location ->
 				LocationButton.create().apply {
 					sent.connectLambda {
-						locationSent.emit(location.id)
+						onLocationSent(location.id)
 					}
 				}
 			},
@@ -184,7 +183,7 @@ class SessionPanel : Control() {
 	}
 
 	private fun renderLocations(client: Client) {
-		fun Set<Int>.mapToLocationData(getStatus: (locationId: Int) -> LocationStatus) =
+		fun Set<LocationId>.mapToLocationData(getStatus: (locationId: LocationId) -> LocationStatus) =
 			map { id ->
 				LocationData(
 					id = id,

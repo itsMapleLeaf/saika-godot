@@ -13,7 +13,7 @@ sealed class OutgoingCommand {
 	@SerialName("Connect")
 	data class Connect(
 		val name: String,
-		val game: String,
+		val game: GameName,
 		val password: String? = null,
 		val version: Version = Version(0, 6, 0),
 		val uuid: String = getArchipelagoCachedPlayerId(),
@@ -42,10 +42,8 @@ sealed class OutgoingCommand {
 	@Serializable
 	@SerialName("LocationChecks")
 	data class LocationChecks(
-		val locations: List<Int>,
-	) : OutgoingCommand() {
-		constructor(vararg locationIds: Int) : this(locations = locationIds.toList())
-	}
+		val locations: List<LocationId>,
+	) : OutgoingCommand()
 
 	/**
 	 * Sent to the server to retrieve the items that are on a specified list of locations. The
@@ -113,7 +111,7 @@ sealed class OutgoingCommand {
 	@Serializable
 	@SerialName("GetDataPackage")
 	data class GetDataPackage(
-		val games: List<String>,
+		val games: List<GameName>,
 	) : OutgoingCommand()
 
 	@Serializable

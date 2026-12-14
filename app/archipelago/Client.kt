@@ -32,32 +32,34 @@ import java.nio.file.Files
 class Client(
 	val serverUrl: String,
 	val slotName: String,
-	val gameName: String,
+	gameNameInput: String,
 ) {
 	var onConnectionStatusChanged: (status: ConnectionStatus) -> Unit = {}
 	var onCommand: (command: IncomingCommand) -> Unit = {}
 	var onReachableLocationsUpdated: () -> Unit = {}
 
-	var games = emptyList<String>()
-	var dataPackageChecksums = emptyMap<String, String>()
+	val gameName = GameName(gameNameInput)
+
+	var games = emptyList<GameName>()
+	var dataPackageChecksums = emptyMap<GameName, String>()
 	var locationCheckPoints = -1
 	var hintCost = -1
 	var seedName: String? = null
 	var permissions = emptyMap<String, Int>()
 
-	var team = -1
-	var slot = -1
-	val missingLocations = mutableSetOf<Int>()
-	val checkedLocations = mutableSetOf<Int>()
-	var hintPoints = -1
+	var team: Team? = null
+	var slot: Slot? = null
+	val missingLocations = mutableSetOf<LocationId>()
+	val checkedLocations = mutableSetOf<LocationId>()
+	var hintPoints = 0
 	var players = emptyList<IncomingCommand.NetworkPlayer>()
-	var slotInfo = emptyMap<Int, IncomingCommand.NetworkSlot>()
+	var slotInfo = emptyMap<Slot, IncomingCommand.NetworkSlot>()
 
 	val receivedItems = mutableListOf<IncomingCommand.NetworkItem>()
 	val messages = mutableListOf<IncomingCommand.PrintJSON>()
 	val hints = mutableListOf<Hint>()
 
-	val dataPackages = mutableMapOf<String, GameDataPackage>()
+	val dataPackages = mutableMapOf<GameName, GameDataPackage>()
 
 	var reachableLocationNames = emptySet<String>()
 		set(value) {
@@ -146,53 +148,62 @@ class Client(
 	}
 
 	fun getLocationNameOrNull(
-		locationId: Int,
-		gameName: String = this.gameName,
+		locationId: LocationId,
+		gameName: GameName = this.gameName,
 	) = dataPackages[gameName]?.locationNamesById?.get(locationId)
 
 	fun getLocationName(
-		locationId: Int,
-		gameName: String = this.gameName,
-	) = getLocationNameOrNull(locationId, gameName) ?: "Location $locationId"
+		locationId: LocationId,
+		gameName: GameName = this.gameName,
+	) = getLocationNameOrNull(locationId, gameName)
+		?: "Location $locationId"
 
 	fun getLocationName(
-		locationId: Int,
-		playerSlot: Int,
+		locationId: LocationId,
+		playerSlot: Slot,
 	): String {
 		val defaultName = "Location $locationId"
 		val playerSlotInfo = slotInfo[playerSlot] ?: return defaultName
 		return dataPackages[playerSlotInfo.game]?.locationNamesById[locationId] ?: defaultName
 	}
 
-	fun isLocationReachable(locationId: Int): Boolean {
+	fun isLocationReachable(locationId: LocationId): Boolean {
 		val locationName = getLocationName(locationId)
 		return locationName in reachableLocationNames
 	}
 
 	fun getItemName(
-		itemId: Int,
-		gameName: String = this.gameName,
+		itemId: ItemId,
+		gameName: GameName = this.gameName,
 	) = dataPackages[gameName]?.itemNamesById?.get(itemId) ?: "Item $itemId"
 
 	fun getItemName(
-		itemId: Int,
-		playerSlot: Int,
+		itemId: ItemId,
+		playerSlot: Slot,
 	): String {
 		val defaultName = "Item $itemId"
 		val playerSlotInfo = slotInfo[playerSlot] ?: return defaultName
 		return dataPackages[playerSlotInfo.game]?.itemNamesById[itemId] ?: defaultName
 	}
 
-	fun getSlotPlayerName(slot: Int): String = slotInfo[slot]?.name ?: "Player $slot"
+	fun getSlotPlayerName(slot: Slot): String =
+		slotInfo[slot]?.name
+			?: "Player $slot"
 
-	fun getSlotGameName(slot: Int): String = slotInfo[slot]?.game ?: "Game for Player $slot"
+	fun getSlotGameName(slot: Slot): String =
+		slotInfo[slot]?.game?.string
+			?: "Game for Player $slot"
 
 	fun say(messageText: String) {
 		send(OutgoingCommand.Say(messageText))
 	}
 
-	fun checkLocation(vararg locationIds: Int) {
-		send(OutgoingCommand.LocationChecks(locationIds.toList()))
+	fun checkLocations(locationIds: List<LocationId>) {
+		send(OutgoingCommand.LocationChecks(locationIds))
+	}
+
+	fun checkLocation(locationId: LocationId) {
+		checkLocations(listOf(locationId))
 	}
 
 	fun formatMessage(message: IncomingCommand.PrintJSON): String =
@@ -203,21 +214,39 @@ class Client(
 				}
 
 				JSONMessagePart.Type.PlayerId -> {
-					part.text.toIntOrNull()?.let {
-						getSlotPlayerName(it)
-					} ?: "Player ${part.text}"
+					val slot =
+						part.player?.asSlot()
+							?: return@joinToString "Player ${part.text}"
+
+					getSlotPlayerName(slot)
 				}
 
 				JSONMessagePart.Type.ItemId -> {
-					part.text.toIntOrNull()?.let {
-						getItemName(it, part.player ?: return@let null)
-					} ?: "Item ${part.text}"
+					val defaultName = "Item ${part.text}"
+
+					val itemId =
+						part.text.parseItemId()
+							?: return@joinToString defaultName
+
+					val slot =
+						part.player?.asSlot()
+							?: return@joinToString defaultName
+
+					getItemName(itemId, slot)
 				}
 
 				JSONMessagePart.Type.LocationId -> {
-					part.text.toIntOrNull()?.let {
-						getLocationName(it, part.player ?: return@let null)
-					} ?: "Location ${part.text}"
+					val defaultName = "Location ${part.text}"
+
+					val locationId =
+						part.text.parseLocationId()
+							?: return@joinToString defaultName
+
+					val slot =
+						part.player?.asSlot()
+							?: return@joinToString defaultName
+
+					getLocationName(locationId, slot)
 				}
 
 				JSONMessagePart.Type.HintStatus -> {
@@ -313,7 +342,7 @@ class Client(
 				checkedLocations.addAll(command.checkedLocations)
 				hintPoints = command.hintPoints
 				players = command.players
-				slotInfo = command.slotInfo.mapKeys { (id, _) -> id.toInt() }
+				slotInfo = command.slotInfo
 
 				refreshReachableLocations()
 
@@ -368,7 +397,6 @@ class Client(
 
 			is IncomingCommand.Retrieved -> {
 				val hintsKey = "_read_hints_${team}_$slot"
-				GD.print(hintsKey)
 
 				val hintArrayElement =
 					command.keys[hintsKey] ?: return GD.pushWarning(
@@ -481,17 +509,17 @@ enum class ConnectionStatus {
 
 @Serializable
 data class Hint(
-	val receivingPlayer: Int,
-	val item: Int,
+	val receivingPlayer: Slot,
+	val item: ItemId,
 	val itemFlags: Int,
-	val findingPlayer: Int,
-	val location: Int,
+	val findingPlayer: Slot,
+	val location: LocationId,
 	val entrance: String,
 	val status: HintStatus,
 	val found: Boolean,
 )
 
 data class GameDataPackage(
-	val itemNamesById: MutableMap<Int, String> = mutableMapOf(),
-	val locationNamesById: MutableMap<Int, String> = mutableMapOf(),
+	val itemNamesById: MutableMap<ItemId, String> = mutableMapOf(),
+	val locationNamesById: MutableMap<LocationId, String> = mutableMapOf(),
 )

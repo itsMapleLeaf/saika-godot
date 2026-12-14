@@ -11,14 +11,14 @@ sealed class IncomingCommand {
 	@SerialName("RoomInfo")
 	data class RoomInfo(
 		val password: Boolean,
-		val games: List<String>,
-		val tags: List<String>,
+		val games: List<GameName>,
+		val tags: List<ClientTag>,
 		val version: Version,
 		val generatorVersion: Version,
 		val permissions: Map<String, Int>,
 		val hintCost: Int,
 		val locationCheckPoints: Int,
-		val datapackageChecksums: Map<String, String>,
+		val datapackageChecksums: Map<GameName, String>,
 		val seedName: String,
 		val time: Double,
 	) : IncomingCommand()
@@ -33,13 +33,17 @@ sealed class IncomingCommand {
 	@Serializable
 	@SerialName("Connected")
 	data class Connected(
-		val team: Int,
-		val slot: Int,
+		val team: Team,
+		val slot: Slot,
 		val players: List<NetworkPlayer>,
-		val missingLocations: List<Int>,
-		val checkedLocations: List<Int>,
-		val slotInfo: Map<String, NetworkSlot>,
+		val missingLocations: List<LocationId>,
+		val checkedLocations: List<LocationId>,
 		val hintPoints: Int,
+		val slotInfo: Map<Slot, NetworkSlot>,
+		/**
+		 * Arbitrary slot data set by APWorlds.
+		 * Keys correspond to [NetworkSlot.name]
+		 */
 		val slotData: Map<String, JsonElement>? = null,
 	) : IncomingCommand()
 
@@ -54,11 +58,11 @@ sealed class IncomingCommand {
 	data class PrintJSON(
 		val data: List<JSONMessagePart>,
 		val type: PrintJSONType = PrintJSONType.Chat,
-		val receiving: Int? = null,
+		val receiving: Slot? = null,
 		val item: NetworkItem? = null,
 		val found: Boolean? = null,
-		val team: Int? = null,
-		val slot: Int? = null,
+		val team: Team? = null,
+		val slot: Slot? = null,
 		val message: String? = null,
 		val tags: List<ClientTag>? = null,
 		val countdown: Int? = null,
@@ -135,15 +139,15 @@ sealed class IncomingCommand {
 		val permissions: Map<String, Int>? = null,
 		val hintCost: Int? = null,
 		val locationCheckPoints: Int? = null,
-		val datapackageChecksums: Map<String, String>? = null,
+		val datapackageChecksums: Map<GameName, String>? = null,
 		val seedName: String? = null,
 		val time: Double? = null,
-		val team: Int? = null,
-		val slot: Int? = null,
+		val team: Team? = null,
+		val slot: Slot? = null,
 		val players: List<NetworkPlayer>? = null,
-		val missingLocations: List<Int>? = null,
-		val checkedLocations: List<Int> = emptyList(), // partial update
-		val slotData: Map<String, JsonElement>? = null,
+		val missingLocations: List<LocationId>? = null,
+		val checkedLocations: List<LocationId> = emptyList(), // partial update
+		val slotData: Map<Slot, JsonElement>? = null,
 		val slotInfo: Map<String, NetworkSlot>? = null,
 		val hintPoints: Int? = null,
 	) : IncomingCommand()
@@ -158,20 +162,20 @@ sealed class IncomingCommand {
 
 		@Serializable
 		data class Data(
-			val games: Map<String, Game>,
+			val games: Map<GameName, Game>,
 		)
 
 		@Serializable
 		data class Game(
-			val locationNameToId: Map<String, Int> = mapOf(),
-			val itemNameToId: Map<String, Int> = mapOf(),
+			val locationNameToId: Map<String, LocationId> = mapOf(),
+			val itemNameToId: Map<String, ItemId> = mapOf(),
 		)
 	}
 
 	@Serializable
 	@SerialName("Bounced")
 	data class Bounced(
-		val teams: List<Int>? = null,
+		val teams: List<Team>? = null,
 		val games: List<String>? = null,
 		val slots: List<Int>? = null,
 		val tags: List<String>? = null,
@@ -205,7 +209,7 @@ sealed class IncomingCommand {
 	@Serializable
 	data class NetworkSlot(
 		val name: String,
-		val game: String,
+		val game: GameName,
 		val type: Type,
 		val groupMembers: List<Int>,
 	) {
@@ -224,7 +228,7 @@ sealed class IncomingCommand {
 
 	@Serializable
 	data class NetworkItem(
-		@SerialName("item") val itemId: Int,
+		@SerialName("item") val itemId: ItemId,
 		val location: Int,
 		val player: Int,
 		val flags: Int,

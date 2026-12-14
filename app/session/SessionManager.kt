@@ -67,7 +67,7 @@ class SessionManager(
 		val client =
 			Client(
 				serverUrl = input.serverUrl,
-				gameName = input.gameName,
+				gameNameInput = input.gameName,
 				slotName = input.slotName,
 			)
 
@@ -102,7 +102,7 @@ class SessionManager(
 			client.say(it)
 		}
 
-		panel.locationSent.connectLambda { locationId ->
+		panel.onLocationSent = { locationId ->
 			client.checkLocation(locationId)
 		}
 
