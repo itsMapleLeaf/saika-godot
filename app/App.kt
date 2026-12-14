@@ -1,7 +1,7 @@
 package app
 
 import app.helpers.*
-import app.servers.ServerData
+import app.servers.ServerConfig
 import app.servers.ServerForm
 import app.ui.Tab
 import app.ui.TabbedRoute
@@ -13,7 +13,7 @@ import godot.global.GD
 import kotlinx.serialization.json.Json
 
 private data class Server(
-	val data: ServerData,
+	val data: ServerConfig,
 	val route: TabbedRoute,
 )
 
@@ -53,7 +53,7 @@ class App : Node() {
 		router.show(newServerRoute)
 	}
 
-	private fun addServer(data: ServerData) {
+	private fun addServer(data: ServerConfig) {
 		val server =
 			Server(
 				data = data,
@@ -105,10 +105,10 @@ class App : Node() {
 		)
 	}
 
-	private fun loadServers(): List<ServerData> =
+	private fun loadServers(): List<ServerConfig> =
 		if (FileAccess.fileExists(SERVERS_FILE_PATH)) {
 			try {
-				Json.decodeFromString<List<ServerData>>(loadTextFromFile(SERVERS_FILE_PATH))
+				Json.decodeFromString<List<ServerConfig>>(loadTextFromFile(SERVERS_FILE_PATH))
 			} catch (ex: Exception) {
 				GD.printErr("Failed to load servers: $ex")
 				listOf()

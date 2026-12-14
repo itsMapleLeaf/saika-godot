@@ -11,7 +11,7 @@ import java.net.URI
 
 @Script
 class ServerForm : Control() {
-	var onSubmit: (ServerData) -> Unit = {}
+	var onSubmit: (ServerConfig) -> Unit = {}
 
 	private val addressField by lazy { getFormField("%AddressField") }
 	private val passwordField by lazy { getFormField("%PasswordField") }
@@ -50,8 +50,8 @@ class ServerForm : Control() {
 
 		if (!hasErrors) {
 			onSubmit(
-				ServerData(
-					address = addressField.value,
+				ServerConfig(
+					addressInput = addressField.value,
 					password = passwordField.value,
 					aliasInput = aliasField.value,
 				),
