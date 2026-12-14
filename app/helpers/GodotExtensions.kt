@@ -107,9 +107,9 @@ class TypedInstancePlaceholder<T>(
 
 fun Node.isEmpty() = getChildCount() == 0
 
-class NodeGroup<T : Node> {
-	val container = Node()
-
+class NodeGroup<T : Node>(
+	val container: Node = Node(),
+) {
 	@Suppress("UNCHECKED_CAST")
 	val children
 		get() = container.getChildren().toList() as List<T>
@@ -137,6 +137,8 @@ fun <T : Node> Node.nodeGroupOf(): NodeGroup<T> {
 	addChild(group.container)
 	return group
 }
+
+fun <N : Node> Node.nodeGroupOf(atNodePath: String) = NodeGroup<N>(ensureNode(atNodePath))
 
 fun Node.afterProcessFrame(block: suspend () -> Unit) {
 	launch {
