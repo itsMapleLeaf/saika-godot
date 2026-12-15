@@ -34,20 +34,20 @@ private val serverFileStore =
 		),
 	)
 
-private data class AppServer(
-	val config: ServerConfig,
-	val route: TabbedRoute,
-	val slots: MutableList<AppSlot> = mutableListOf(),
-)
-
-private data class AppSlot(
-	val connection: ArchipelagoServerConnection,
-	val form: SlotForm,
-	val config: SlotConfig? = null,
-)
-
 @Script
 class AppV1 : Node() {
+	private data class AppServer(
+		val config: ServerConfig,
+		val route: TabbedRoute,
+		val slots: MutableList<AppSlot> = mutableListOf(),
+	)
+
+	private data class AppSlot(
+		val connection: ArchipelagoServerConnection,
+		val form: SlotForm,
+		val config: SlotConfig? = null,
+	)
+
 	private val router: Router =
 		Router {
 			listOf(newServerRoute) + servers.map { it.route }
