@@ -7,6 +7,7 @@ plugins {
 	id("org.jetbrains.gradle.plugin.idea-ext") version "1.4.1"
 	id("com.utopia-rise.godot-jvm") version "1.0.1"
 	kotlin("plugin.serialization") version "2.4.21"
+	id("org.jlleitschuh.gradle.ktlint") version "15.0.1"
 }
 
 dependencies {
@@ -28,6 +29,13 @@ kotlin {
 	compilerOptions {
 		freeCompilerArgs.add("-Xcompanion-blocks-and-extensions")
 	}
+}
+
+ktlint {
+	version = "2.0.0"
+	outputToConsole = true
+	coloredOutput = true
+	ignoreFailures = true
 }
 
 godot {
