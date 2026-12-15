@@ -1,0 +1,433 @@
+[gd_scene format=3 uid="uid://dsb6l2head0o7"]
+
+[ext_resource type="Script" uid="uid://bt4fgh777ubli" path="res://app/App.kt" id="1_eewff"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_lnk3x"]
+content_margin_left = 16.0
+content_margin_top = 16.0
+content_margin_right = 16.0
+content_margin_bottom = 16.0
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_jyxgn"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_7vqqy"]
+
+[node name="App" type="PanelContainer" unique_id=652693618]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxEmpty_lnk3x")
+script = ExtResource("1_eewff")
+
+[node name="Main" type="HBoxContainer" parent="." unique_id=1909546041]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Sidebar" type="VBoxContainer" parent="Main" unique_id=1845624629]
+unique_name_in_owner = true
+custom_maximum_size = Vector2(240, -1)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 12
+
+[node name="VBoxContainer" type="VBoxContainer" parent="Main/Sidebar" unique_id=1740262017]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Button" type="Button" parent="Main/Sidebar/VBoxContainer" unique_id=675459613]
+layout_mode = 2
+text = "Connect to Server"
+alignment = 0
+
+[node name="Button2" type="Button" parent="Main/Sidebar/VBoxContainer" unique_id=71166203]
+layout_mode = 2
+text = "Settings"
+alignment = 0
+
+[node name="ScrollContainer" type="ScrollContainer" parent="Main/Sidebar" unique_id=155210871]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/scrollbar_h_separation = 6
+follow_focus = true
+horizontal_scroll_mode = 0
+
+[node name="VBoxContainer" type="VBoxContainer" parent="Main/Sidebar/ScrollContainer" unique_id=185725522]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/separation = 12
+
+[node name="VBoxContainer2" type="VBoxContainer" parent="Main/Sidebar/ScrollContainer/VBoxContainer" unique_id=838110187]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Label" type="Label" parent="Main/Sidebar/ScrollContainer/VBoxContainer/VBoxContainer2" unique_id=1451965924]
+layout_mode = 2
+text = "localhost"
+
+[node name="VBoxContainer" type="VBoxContainer" parent="Main/Sidebar/ScrollContainer/VBoxContainer/VBoxContainer2" unique_id=1244087535]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Button" type="Button" parent="Main/Sidebar/ScrollContainer/VBoxContainer/VBoxContainer2/VBoxContainer" unique_id=1146254844]
+layout_mode = 2
+text = "Slot Name"
+alignment = 0
+
+[node name="Button2" type="Button" parent="Main/Sidebar/ScrollContainer/VBoxContainer/VBoxContainer2/VBoxContainer" unique_id=750592615]
+layout_mode = 2
+text = "Slot Name"
+alignment = 0
+
+[node name="VBoxContainer3" type="VBoxContainer" parent="Main/Sidebar/ScrollContainer/VBoxContainer" unique_id=748605425]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Label" type="Label" parent="Main/Sidebar/ScrollContainer/VBoxContainer/VBoxContainer3" unique_id=1186930455]
+layout_mode = 2
+text = "localhost"
+
+[node name="VBoxContainer" type="VBoxContainer" parent="Main/Sidebar/ScrollContainer/VBoxContainer/VBoxContainer3" unique_id=952086673]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Button" type="Button" parent="Main/Sidebar/ScrollContainer/VBoxContainer/VBoxContainer3/VBoxContainer" unique_id=2131566543]
+layout_mode = 2
+text = "Slot Name"
+alignment = 0
+
+[node name="Button2" type="Button" parent="Main/Sidebar/ScrollContainer/VBoxContainer/VBoxContainer3/VBoxContainer" unique_id=1916666371]
+layout_mode = 2
+text = "Slot Name"
+alignment = 0
+
+[node name="Button3" type="Button" parent="Main/Sidebar/ScrollContainer/VBoxContainer/VBoxContainer3/VBoxContainer" unique_id=1619722840]
+layout_mode = 2
+text = "Slot Name"
+alignment = 0
+
+[node name="VBoxContainer4" type="VBoxContainer" parent="Main/Sidebar/ScrollContainer/VBoxContainer" unique_id=352407690]
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Label" type="Label" parent="Main/Sidebar/ScrollContainer/VBoxContainer/VBoxContainer4" unique_id=2074233056]
+layout_mode = 2
+text = "localhost"
+
+[node name="VBoxContainer" type="VBoxContainer" parent="Main/Sidebar/ScrollContainer/VBoxContainer/VBoxContainer4" unique_id=1305283324]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Button" type="Button" parent="Main/Sidebar/ScrollContainer/VBoxContainer/VBoxContainer4/VBoxContainer" unique_id=1606932995]
+layout_mode = 2
+text = "Slot Name"
+alignment = 0
+
+[node name="Button2" type="Button" parent="Main/Sidebar/ScrollContainer/VBoxContainer/VBoxContainer4/VBoxContainer" unique_id=1859110463]
+layout_mode = 2
+text = "Slot Name"
+alignment = 0
+
+[node name="Button3" type="Button" parent="Main/Sidebar/ScrollContainer/VBoxContainer/VBoxContainer4/VBoxContainer" unique_id=1743453954]
+layout_mode = 2
+text = "Slot Name"
+alignment = 0
+
+[node name="VBoxContainer5" type="VBoxContainer" parent="Main/Sidebar/ScrollContainer/VBoxContainer" unique_id=2058209679]
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Label" type="Label" parent="Main/Sidebar/ScrollContainer/VBoxContainer/VBoxContainer5" unique_id=762069150]
+layout_mode = 2
+text = "localhost"
+
+[node name="VBoxContainer" type="VBoxContainer" parent="Main/Sidebar/ScrollContainer/VBoxContainer/VBoxContainer5" unique_id=960512023]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Button" type="Button" parent="Main/Sidebar/ScrollContainer/VBoxContainer/VBoxContainer5/VBoxContainer" unique_id=526212446]
+layout_mode = 2
+text = "Slot Name"
+alignment = 0
+
+[node name="Button2" type="Button" parent="Main/Sidebar/ScrollContainer/VBoxContainer/VBoxContainer5/VBoxContainer" unique_id=1194801523]
+layout_mode = 2
+text = "Slot Name"
+alignment = 0
+
+[node name="Button3" type="Button" parent="Main/Sidebar/ScrollContainer/VBoxContainer/VBoxContainer5/VBoxContainer" unique_id=476403489]
+layout_mode = 2
+text = "Slot Name"
+alignment = 0
+
+[node name="VBoxContainer6" type="VBoxContainer" parent="Main/Sidebar/ScrollContainer/VBoxContainer" unique_id=1825931568]
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Label" type="Label" parent="Main/Sidebar/ScrollContainer/VBoxContainer/VBoxContainer6" unique_id=26439837]
+layout_mode = 2
+text = "localhost"
+
+[node name="VBoxContainer" type="VBoxContainer" parent="Main/Sidebar/ScrollContainer/VBoxContainer/VBoxContainer6" unique_id=1509270343]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Button" type="Button" parent="Main/Sidebar/ScrollContainer/VBoxContainer/VBoxContainer6/VBoxContainer" unique_id=845932976]
+layout_mode = 2
+text = "Slot Name"
+alignment = 0
+
+[node name="Button2" type="Button" parent="Main/Sidebar/ScrollContainer/VBoxContainer/VBoxContainer6/VBoxContainer" unique_id=1555767371]
+layout_mode = 2
+text = "Slot Name"
+alignment = 0
+
+[node name="Button3" type="Button" parent="Main/Sidebar/ScrollContainer/VBoxContainer/VBoxContainer6/VBoxContainer" unique_id=117946397]
+layout_mode = 2
+text = "Slot Name"
+alignment = 0
+
+[node name="VBoxContainer7" type="VBoxContainer" parent="Main/Sidebar/ScrollContainer/VBoxContainer" unique_id=148768270]
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Label" type="Label" parent="Main/Sidebar/ScrollContainer/VBoxContainer/VBoxContainer7" unique_id=1420599121]
+layout_mode = 2
+text = "localhost"
+
+[node name="VBoxContainer" type="VBoxContainer" parent="Main/Sidebar/ScrollContainer/VBoxContainer/VBoxContainer7" unique_id=1685582649]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Button" type="Button" parent="Main/Sidebar/ScrollContainer/VBoxContainer/VBoxContainer7/VBoxContainer" unique_id=1196139798]
+layout_mode = 2
+text = "Slot Name"
+alignment = 0
+
+[node name="Button2" type="Button" parent="Main/Sidebar/ScrollContainer/VBoxContainer/VBoxContainer7/VBoxContainer" unique_id=501652561]
+layout_mode = 2
+text = "Slot Name"
+alignment = 0
+
+[node name="Button3" type="Button" parent="Main/Sidebar/ScrollContainer/VBoxContainer/VBoxContainer7/VBoxContainer" unique_id=444311773]
+layout_mode = 2
+text = "Slot Name"
+alignment = 0
+
+[node name="VBoxContainer8" type="VBoxContainer" parent="Main/Sidebar/ScrollContainer/VBoxContainer" unique_id=1344227451]
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Label" type="Label" parent="Main/Sidebar/ScrollContainer/VBoxContainer/VBoxContainer8" unique_id=2084554013]
+layout_mode = 2
+text = "localhost"
+
+[node name="VBoxContainer" type="VBoxContainer" parent="Main/Sidebar/ScrollContainer/VBoxContainer/VBoxContainer8" unique_id=716447198]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Button" type="Button" parent="Main/Sidebar/ScrollContainer/VBoxContainer/VBoxContainer8/VBoxContainer" unique_id=1408642030]
+layout_mode = 2
+text = "Slot Name"
+alignment = 0
+
+[node name="Button2" type="Button" parent="Main/Sidebar/ScrollContainer/VBoxContainer/VBoxContainer8/VBoxContainer" unique_id=51970407]
+layout_mode = 2
+text = "Slot Name"
+alignment = 0
+
+[node name="Button3" type="Button" parent="Main/Sidebar/ScrollContainer/VBoxContainer/VBoxContainer8/VBoxContainer" unique_id=1789587577]
+layout_mode = 2
+text = "Slot Name"
+alignment = 0
+
+[node name="VBoxContainer9" type="VBoxContainer" parent="Main/Sidebar/ScrollContainer/VBoxContainer" unique_id=1124837534]
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Label" type="Label" parent="Main/Sidebar/ScrollContainer/VBoxContainer/VBoxContainer9" unique_id=534490310]
+layout_mode = 2
+text = "localhost"
+
+[node name="VBoxContainer" type="VBoxContainer" parent="Main/Sidebar/ScrollContainer/VBoxContainer/VBoxContainer9" unique_id=1754294619]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Button" type="Button" parent="Main/Sidebar/ScrollContainer/VBoxContainer/VBoxContainer9/VBoxContainer" unique_id=1687610599]
+layout_mode = 2
+text = "Slot Name"
+alignment = 0
+
+[node name="Button2" type="Button" parent="Main/Sidebar/ScrollContainer/VBoxContainer/VBoxContainer9/VBoxContainer" unique_id=1136781808]
+layout_mode = 2
+text = "Slot Name"
+alignment = 0
+
+[node name="Button3" type="Button" parent="Main/Sidebar/ScrollContainer/VBoxContainer/VBoxContainer9/VBoxContainer" unique_id=2000657065]
+layout_mode = 2
+text = "Slot Name"
+alignment = 0
+
+[node name="RouteContent" type="PanelContainer" parent="Main" unique_id=1856429064]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxEmpty_jyxgn")
+
+[node name="NewServer" type="VBoxContainer" parent="Main/RouteContent" unique_id=1462127441]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 24
+alignment = 1
+
+[node name="Label" type="Label" parent="Main/RouteContent/NewServer" unique_id=249363485]
+layout_mode = 2
+theme_override_font_sizes/font_size = 32
+text = "Connect to a Multiworld Server"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="HBoxContainer" type="HBoxContainer" parent="Main/RouteContent/NewServer" unique_id=468769710]
+layout_mode = 2
+alignment = 1
+
+[node name="PanelContainer" type="PanelContainer" parent="Main/RouteContent/NewServer/HBoxContainer" unique_id=1458020974]
+custom_maximum_size = Vector2(320, -1)
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="VBoxContainer" type="VBoxContainer" parent="Main/RouteContent/NewServer/HBoxContainer/PanelContainer" unique_id=1514010010]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="VBoxContainer" type="VBoxContainer" parent="Main/RouteContent/NewServer/HBoxContainer/PanelContainer/VBoxContainer" unique_id=585957284]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="Main/RouteContent/NewServer/HBoxContainer/PanelContainer/VBoxContainer/VBoxContainer" unique_id=411794799]
+layout_mode = 2
+text = "Address"
+
+[node name="LineEdit" type="LineEdit" parent="Main/RouteContent/NewServer/HBoxContainer/PanelContainer/VBoxContainer/VBoxContainer" unique_id=1233959384]
+layout_mode = 2
+placeholder_text = "archipelago.gg:42069"
+
+[node name="VBoxContainer2" type="VBoxContainer" parent="Main/RouteContent/NewServer/HBoxContainer/PanelContainer/VBoxContainer" unique_id=1195028556]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="Main/RouteContent/NewServer/HBoxContainer/PanelContainer/VBoxContainer/VBoxContainer2" unique_id=1135533963]
+layout_mode = 2
+text = "Password"
+
+[node name="LineEdit" type="LineEdit" parent="Main/RouteContent/NewServer/HBoxContainer/PanelContainer/VBoxContainer/VBoxContainer2" unique_id=1269188155]
+layout_mode = 2
+placeholder_text = "••••••••"
+secret = true
+
+[node name="VBoxContainer3" type="VBoxContainer" parent="Main/RouteContent/NewServer/HBoxContainer/PanelContainer/VBoxContainer" unique_id=409998001]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="Main/RouteContent/NewServer/HBoxContainer/PanelContainer/VBoxContainer/VBoxContainer3" unique_id=851922479]
+layout_mode = 2
+text = "Alias"
+
+[node name="LineEdit" type="LineEdit" parent="Main/RouteContent/NewServer/HBoxContainer/PanelContainer/VBoxContainer/VBoxContainer3" unique_id=1601251014]
+layout_mode = 2
+placeholder_text = "One of the Multiworlds Ever"
+
+[node name="ConnectButton" type="Button" parent="Main/RouteContent/NewServer/HBoxContainer/PanelContainer/VBoxContainer" unique_id=1714325671]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Connect"
+
+[node name="SlotPanel" type="PanelContainer" parent="Main/RouteContent" unique_id=1764603807]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxEmpty_7vqqy")
+
+[node name="HBoxContainer2" type="VBoxContainer" parent="Main/RouteContent/SlotPanel" unique_id=921873146]
+layout_mode = 2
+
+[node name="VSplitContainer" type="VSplitContainer" parent="Main/RouteContent/SlotPanel/HBoxContainer2" unique_id=435773676]
+layout_mode = 2
+size_flags_vertical = 3
+split_offsets = PackedInt32Array(0, 0)
+
+[node name="HSplitContainer" type="HSplitContainer" parent="Main/RouteContent/SlotPanel/HBoxContainer2/VSplitContainer" unique_id=1534448496]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="VBoxContainer" type="VBoxContainer" parent="Main/RouteContent/SlotPanel/HBoxContainer2/VSplitContainer/HSplitContainer" unique_id=1347997612]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="Label" type="Label" parent="Main/RouteContent/SlotPanel/HBoxContainer2/VSplitContainer/HSplitContainer/VBoxContainer" unique_id=541441517]
+layout_mode = 2
+text = "Items"
+
+[node name="PanelContainer" type="PanelContainer" parent="Main/RouteContent/SlotPanel/HBoxContainer2/VSplitContainer/HSplitContainer/VBoxContainer" unique_id=405508904]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="VBoxContainer2" type="VBoxContainer" parent="Main/RouteContent/SlotPanel/HBoxContainer2/VSplitContainer/HSplitContainer" unique_id=1604128967]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="Label" type="Label" parent="Main/RouteContent/SlotPanel/HBoxContainer2/VSplitContainer/HSplitContainer/VBoxContainer2" unique_id=822242218]
+layout_mode = 2
+text = "Locations"
+
+[node name="PanelContainer" type="PanelContainer" parent="Main/RouteContent/SlotPanel/HBoxContainer2/VSplitContainer/HSplitContainer/VBoxContainer2" unique_id=1467121223]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="VBoxContainer3" type="VBoxContainer" parent="Main/RouteContent/SlotPanel/HBoxContainer2/VSplitContainer" unique_id=1827223050]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="Label" type="Label" parent="Main/RouteContent/SlotPanel/HBoxContainer2/VSplitContainer/VBoxContainer3" unique_id=423185699]
+layout_mode = 2
+text = "Hints"
+
+[node name="PanelContainer" type="PanelContainer" parent="Main/RouteContent/SlotPanel/HBoxContainer2/VSplitContainer/VBoxContainer3" unique_id=1096057149]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="VBoxContainer4" type="VBoxContainer" parent="Main/RouteContent/SlotPanel/HBoxContainer2/VSplitContainer" unique_id=1306373225]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="Label" type="Label" parent="Main/RouteContent/SlotPanel/HBoxContainer2/VSplitContainer/VBoxContainer4" unique_id=1110631241]
+layout_mode = 2
+text = "Chat"
+
+[node name="PanelContainer" type="PanelContainer" parent="Main/RouteContent/SlotPanel/HBoxContainer2/VSplitContainer/VBoxContainer4" unique_id=556132010]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="HBoxContainer" type="HBoxContainer" parent="Main/RouteContent/SlotPanel/HBoxContainer2" unique_id=1992397328]
+layout_mode = 2
+
+[node name="LineEdit" type="LineEdit" parent="Main/RouteContent/SlotPanel/HBoxContainer2/HBoxContainer" unique_id=1142940145]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Button" type="Button" parent="Main/RouteContent/SlotPanel/HBoxContainer2/HBoxContainer" unique_id=360224126]
+layout_mode = 2
+text = "Send"

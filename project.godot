@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="Saika"
-run/main_scene="uid://b78omdhvmw20n"
+run/main_scene="uid://dsb6l2head0o7"
 config/features=PackedStringArray("4.8", "Forward Plus")
 
 [display]
@@ -48,6 +48,10 @@ folder_colors={
 "res://src/shared/": "blue"
 }
 
+[gui]
+
+theme/custom="uid://dkug3iu4lu2kl"
+
 [input]
 
 debug_quit={
@@ -79,3 +83,4 @@ debug_quit={
 [rendering]
 
 rendering_device/driver.windows="d3d12"
+environment/defaults/default_clear_color=Color(0.05882353, 0.105882354, 0.07058824, 1)

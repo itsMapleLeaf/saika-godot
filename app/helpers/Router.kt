@@ -1,5 +1,7 @@
 package app.helpers
 
+import godot.api.CanvasItem
+
 class Router(
 	private val getRoutes: () -> List<Route>,
 ) {
@@ -19,3 +21,8 @@ class Router(
 		fun render(isCurrent: Boolean)
 	}
 }
+
+fun CanvasItem.asRoute() =
+	Router.Route { isCurrent ->
+		visible = isCurrent
+	}
