@@ -4,7 +4,7 @@ import org.jetbrains.gradle.ext.settings
 
 plugins {
 	kotlin("jvm") version libs.versions.kotlin
-	kotlin("plugin.serialization") version "2.4.21"
+	kotlin("plugin.serialization") version libs.versions.kotlin
 
 	id("com.utopia-rise.godot-jvm") version "1.0.1"
 	id("org.jetbrains.gradle.plugin.idea-ext") version "1.4.1"
