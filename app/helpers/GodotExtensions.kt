@@ -1,8 +1,7 @@
 package app.helpers
 
-import godot.api.InstancePlaceholder
-import godot.api.Node
-import godot.api.PackedScene
+import godot.api.*
+import godot.core.Key
 import godot.core.asNodePath
 import godot.core.asStringName
 import godot.coroutines.await
@@ -154,3 +153,16 @@ fun Node.whenReady(block: () -> Unit) {
 		ready.connectLambda { block() }
 	}
 }
+
+fun InputEvent.isKeyPressed(key: Key) =
+	this is InputEventKey &&
+		keycode == key &&
+		pressed && !echo
+
+val InputEvent.keyPressed: Key?
+	get() =
+		if (this is InputEventKey && pressed && !echo) {
+			keycode
+		} else {
+			null
+		}
