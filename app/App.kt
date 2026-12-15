@@ -1,31 +1,46 @@
 package app
 
-import app.helpers.Router
-import app.helpers.asGroupOf
-import app.helpers.ensureNode
-import app.helpers.nodeGroupOf
+import app.helpers.*
 import godot.annotation.Script
 import godot.api.*
 import godot.core.HorizontalAlignment
 import godot.extension.connectLambda
+import godot.global.GD
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.serializer
 import kotlin.random.Random
+
+private val appServerFileStore =
+	JsonFileAccessStore(
+		path = "user://servers.json",
+		serializer = serializer<List<AppServer>>(),
+		json = (
+			Json {
+				prettyPrint = true
+				prettyPrintIndent = "\t"
+			}
+		),
+	)
 
 @Script
 class App : Control() {
 	val servers = mutableListOf<AppServer>()
 	val serverListNode by lazy { nodeGroupOf<Control>("%Servers") }
 
-	val serverRoutes get() =
-		servers.flatMap { server ->
-			server.slots.map { it.route }
-		}
+	val serverRoutes
+		get() =
+			servers.flatMap { server ->
+				server.slots.map { it.route }
+			}
 
 	val router =
 		Router {
 			MainRoute.instances + serverRoutes
 		}
+
+	val routeContent by lazy { ensureNode<Control>("%RouteContent") }
 
 	override fun _ready() {
 		val newServerRoute =
@@ -42,10 +57,6 @@ class App : Control() {
 				content = ensureNode("%Settings"),
 			)
 
-		val routeContent = ensureNode<Control>("%RouteContent")
-
-		router.show(newServerRoute)
-
 		ensureNode<Control>("%ServerForm")
 			.ensureNode<Button>("SubmitButton")
 			.pressed
@@ -60,23 +71,59 @@ class App : Control() {
 				val password = getFieldText("PasswordField")
 				val alias = getFieldText("AliasField").ifEmpty { "Server ${Random.nextInt(100, 999)}" }
 
-				val server = AppServer(address, password, alias)
-				servers.add(server)
-				serverListNode.add(server.navItemNode)
+				val server = addServer(AppServer(address, password, alias))
 
-				val slotPanel = ensureNode<Control>("%SlotPanel").duplicate() as Control
-				slotPanel.show()
-				routeContent.addChild(slotPanel)
-			
 				val slot = server.addSlot(name = "", game = "")
-				slot.panel = slotPanel
-
-				router.show(slot.route)
-
+				slot.panel = createSlotPanel()
 				slot.button.pressed.connectLambda {
 					router.show(slot.route)
 				}
+
+				router.show(slot.route)
+
+				saveServers()
 			}
+
+		restoreServers()
+
+		router.show(newServerRoute)
+	}
+
+	private fun saveServers() {
+		appServerFileStore.save(servers)
+	}
+
+	private fun restoreServers() {
+		try {
+			for (server in appServerFileStore.load().orEmpty()) {
+				addServer(server)
+			}
+		} catch (ex: Exception) {
+			GD.printErr("Failed to restore servers: $ex")
+		}
+	}
+
+	private fun addServer(server: AppServer): AppServer {
+		servers.add(server)
+		serverListNode.add(server.navItemNode)
+
+		for (slot in server.slots) {
+			server.slotListNode.add(slot.button)
+
+			slot.panel = createSlotPanel()
+			slot.button.pressed.connectLambda {
+				router.show(slot.route)
+			}
+		}
+
+		return server
+	}
+
+	private fun createSlotPanel(): Control {
+		val slotPanel = ensureNode<Control>("%SlotPanel").duplicate() as Control
+		slotPanel.show()
+		routeContent.addChild(slotPanel)
+		return slotPanel
 	}
 }
 
