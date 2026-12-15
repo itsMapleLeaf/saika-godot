@@ -139,6 +139,8 @@ fun <T : Node> Node.nodeGroupOf(): NodeGroup<T> {
 
 fun <N : Node> Node.nodeGroupOf(atNodePath: String) = NodeGroup<N>(ensureNode(atNodePath))
 
+fun <N : Node> Node.asGroupOf() = NodeGroup<N>(this)
+
 fun Node.afterProcessFrame(block: suspend () -> Unit) {
 	launch {
 		getTree()!!.processFrame.await()
