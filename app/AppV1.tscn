@@ -1,8 +1,8 @@
 [gd_scene format=3 uid="uid://b78omdhvmw20n"]
 
-[ext_resource type="Script" uid="uid://bt4fgh777ubli" path="res://app/App.kt" id="1_eewff"]
-[ext_resource type="PackedScene" uid="uid://bep7uu8jr50og" path="res://app/ui/Tab.tscn" id="2_s58fy"]
-[ext_resource type="PackedScene" uid="uid://cxp5k3bf7vbbc" path="res://app/servers/ServerForm.tscn" id="4_87p8w"]
+[ext_resource type="Script" uid="uid://bt4fgh777ubli" path="res://app/AppV1.kt" id="1_cf124"]
+[ext_resource type="PackedScene" uid="uid://bep7uu8jr50og" path="res://app/ui/Tab.tscn" id="2_njr2a"]
+[ext_resource type="PackedScene" uid="uid://cxp5k3bf7vbbc" path="res://app/servers/ServerForm.tscn" id="3_pjtuw"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_h5w0j"]
 
@@ -16,7 +16,7 @@ theme_override_constants/margin_left = 4
 theme_override_constants/margin_top = 4
 theme_override_constants/margin_right = 4
 theme_override_constants/margin_bottom = 4
-script = ExtResource("1_eewff")
+script = ExtResource("1_cf124")
 
 [node name="HSplitContainer" type="HSplitContainer" parent="." unique_id=969565228]
 layout_mode = 2
@@ -25,7 +25,7 @@ layout_mode = 2
 custom_minimum_size = Vector2(240, 0)
 layout_mode = 2
 
-[node name="NewServerTab" parent="HSplitContainer/VBoxContainer" unique_id=2106500381 instance=ExtResource("2_s58fy")]
+[node name="NewServerTab" parent="HSplitContainer/VBoxContainer" unique_id=2106500381 instance=ExtResource("2_njr2a")]
 unique_name_in_owner = true
 layout_mode = 2
 title = "Connect to Server"
@@ -76,7 +76,7 @@ theme_override_constants/margin_top = 8
 theme_override_constants/margin_right = 8
 theme_override_constants/margin_bottom = 8
 
-[node name="ServerForm" parent="HSplitContainer/RoutePanels/NewServerPanel/MarginContainer" unique_id=1893579326 instance=ExtResource("4_87p8w")]
+[node name="ServerForm" parent="HSplitContainer/RoutePanels/NewServerPanel/MarginContainer" unique_id=1893579326 instance=ExtResource("3_pjtuw")]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(280, 0)
 layout_mode = 2

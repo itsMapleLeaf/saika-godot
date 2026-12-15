@@ -47,7 +47,7 @@ private data class AppSlot(
 )
 
 @Script
-class App : Node() {
+class AppV1 : Node() {
 	private val router: Router =
 		Router {
 			listOf(newServerRoute) + servers.map { it.route }
