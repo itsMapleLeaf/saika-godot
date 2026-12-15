@@ -1,0 +1,50 @@
+[gd_scene format=3 uid="uid://c22phusepa6af"]
+
+[ext_resource type="Script" uid="uid://b4afj0wbkceik" path="res://app/slots/SlotForm.kt" id="1_v264m"]
+[ext_resource type="PackedScene" uid="uid://caed6g1oksc2y" path="res://app/ui/FormField.tscn" id="2_gaxrn"]
+
+[node name="SlotForm" type="VBoxContainer" unique_id=1893579326]
+anchors_preset = 10
+anchor_right = 1.0
+offset_right = -1153.0
+offset_bottom = 179.0
+grow_horizontal = 2
+theme_override_constants/separation = 16
+script = ExtResource("1_v264m")
+
+[node name="NameField" parent="." unique_id=953438041 instance=ExtResource("2_gaxrn")]
+unique_name_in_owner = true
+layout_mode = 2
+label_text = "Slot Name"
+input_placeholder = "Player1"
+
+[node name="GameField" type="VBoxContainer" parent="." unique_id=527025048]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Label" type="Label" parent="GameField" unique_id=346597036]
+layout_mode = 2
+text = "Game"
+text_overrun_behavior = 3
+
+[node name="Select" type="OptionButton" parent="GameField" unique_id=1446679400]
+layout_mode = 2
+selected = 0
+search_bar_enabled = true
+item_count = 2
+popup/item_0/text = "Archipelago"
+popup/item_0/id = 0
+popup/item_1/text = "Autopelago"
+popup/item_1/id = 1
+
+[node name="Error" type="Label" parent="." unique_id=1748423011]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+text = "Error message text"
+
+[node name="SubmitButton" type="Button" parent="." unique_id=1674625778]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Join"

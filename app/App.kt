@@ -1,19 +1,23 @@
 package app
 
+import app.archipelago.ArchipelagoServerConnection
+import app.archipelago.IncomingCommand
 import app.helpers.JsonFileAccessStore
 import app.helpers.Router
 import app.helpers.ensureNode
 import app.helpers.nodeGroupOf
 import app.servers.ServerConfig
 import app.servers.ServerForm
+import app.slots.SlotConfig
+import app.slots.SlotForm
 import app.ui.Tab
 import app.ui.TabbedRoute
 import app.ui.tabbedRoute
 import godot.annotation.Script
 import godot.api.CanvasItem
 import godot.api.Control
-import godot.api.Label
 import godot.api.Node
+import godot.coroutines.launch
 import godot.extension.connectLambda
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.serializer
@@ -30,9 +34,16 @@ private val serverFileStore =
 		),
 	)
 
-private data class Server(
-	val data: ServerConfig,
+private data class AppServer(
+	val config: ServerConfig,
 	val route: TabbedRoute,
+	val slots: MutableList<AppSlot> = mutableListOf(),
+)
+
+private data class AppSlot(
+	val connection: ArchipelagoServerConnection,
+	val form: SlotForm,
+	val config: SlotConfig? = null,
 )
 
 @Script
@@ -51,7 +62,7 @@ class App : Node() {
 		)
 	}
 
-	private val servers = mutableListOf<Server>()
+	private val servers = mutableListOf<AppServer>()
 	private val serverTabGroup by lazy { nodeGroupOf<Control>("%ServerTabs") }
 	private val routePanelGroup by lazy { nodeGroupOf<CanvasItem>("%RoutePanels") }
 
@@ -66,38 +77,46 @@ class App : Node() {
 	}
 
 	private fun addServer(data: ServerConfig) {
-		val server =
-			Server(
-				data = data,
-				route =
-					router.tabbedRoute(
-						tab =
-							Tab.create().apply {
-								title = data.alias
-							},
-						panel =
-							Label().apply {
-								text = """Panel for Server "${data.alias}""""
-							},
-					),
-			)
+		val tab = Tab.create()
+		tab.title = data.alias
 
-		serverTabGroup.add(server.route.tab.node)
-		routePanelGroup.add(server.route.panel)
+		val slotForm = SlotForm.create()
 
-		server.route.tab.closed.connectLambda {
+		val panel = slotForm
+
+		val route = router.tabbedRoute(tab, panel)
+
+		val server = AppServer(data, route)
+
+		serverTabGroup.add(tab.node)
+		routePanelGroup.add(panel)
+
+		tab.closed.connectLambda {
 			removeServer(server)
 			saveServers()
 		}
 
 		servers.add(server)
 
-		router.show(server.route)
+		router.show(route)
+
+		launch {
+			ArchipelagoServerConnection.start(data.address) { connection ->
+				val slot = AppSlot(connection, slotForm)
+				server.slots.add(slot)
+
+				connection.onCommand = { command ->
+					if (command is IncomingCommand.RoomInfo) {
+						slotForm.gameOptions = command.games
+					}
+				}
+			}
+		}
 
 		saveServers()
 	}
 
-	private fun removeServer(server: Server) {
+	private fun removeServer(server: AppServer) {
 		val index = servers.indexOf(server)
 
 		server.route.tab.node
@@ -111,7 +130,7 @@ class App : Node() {
 	}
 
 	private fun saveServers() {
-		serverFileStore.save(servers.map { it.data })
+		serverFileStore.save(servers.map { it.config })
 	}
 
 	private fun restoreServers() {

@@ -21,22 +21,22 @@ data class ServerConfig(
 	 */
 	val address: String
 		get() {
-			val match =
-				simpleFormatRegex.matchEntire(addressInput)
-					// If it doesn't match the simple format, assume it's a valid URL.
-					// This is an advanced edge case for when the server isn't just localhost
-					// or ap.gg
-					?: return addressInput
+			val match = simpleFormatRegex.matchEntire(addressInput)
+				// If it doesn't match the simple format, assume it's a valid URL.
+				// This is an advanced edge case for when the server isn't just localhost
+				// or ap.gg
+				?: return addressInput
 
 			val [protocolMatch, host, portMatch] = match.destructured
 
 			val protocol =
-				if (protocolMatch.isNotEmpty()) {
-					protocolMatch
-				} else if (isLocalhost(host)) {
+				protocolMatch.ifEmpty {
+
+			if (isLocalhost(host)) {
 					"ws"
 				} else {
 					"wss"
+				}
 				}
 
 			val port = portMatch.ifEmpty { "38281" }
