@@ -4,20 +4,24 @@ import org.jetbrains.gradle.ext.settings
 
 plugins {
 	kotlin("jvm") version libs.versions.kotlin
-	id("org.jetbrains.gradle.plugin.idea-ext") version "1.4.1"
-	id("com.utopia-rise.godot-jvm") version "1.0.1"
 	kotlin("plugin.serialization") version "2.4.21"
+
+	id("com.utopia-rise.godot-jvm") version "1.0.1"
+	id("org.jetbrains.gradle.plugin.idea-ext") version "1.4.1"
 	id("org.jlleitschuh.gradle.ktlint") version "15.0.1"
 }
 
 dependencies {
-	implementation("io.ktor:ktor-client-cio-jvm:3.6.2")
-	implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.12.0")
+	val ktorVersion = libs.versions.ktor.get()
+	implementation("io.ktor:ktor-client-cio-jvm:$ktorVersion")
+	implementation("io.ktor:ktor-client-cio:$ktorVersion")
+	implementation("io.ktor:ktor-client-core:$ktorVersion")
+	implementation("io.ktor:ktor-client-logging:$ktorVersion")
+	implementation("io.ktor:ktor-serialization-kotlinx-json:$ktorVersion")
+
 	implementation("org.jetbrains.kotlinx:kotlinx-io-core:0.9.3")
-	implementation("io.ktor:ktor-client-core:3.6.1")
-	implementation("io.ktor:ktor-client-cio:3.6.1")
-	implementation("io.ktor:ktor-client-logging:3.6.1")
-	implementation("io.ktor:ktor-serialization-kotlinx-json:3.6.1")
+	implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.12.0")
+
 	implementation(kotlin("reflect"))
 }
 
@@ -32,7 +36,7 @@ kotlin {
 }
 
 ktlint {
-	version = "2.0.0"
+	version = libs.versions.ktlint
 	outputToConsole = true
 	coloredOutput = true
 	ignoreFailures = true
