@@ -10,7 +10,7 @@ plugins {
 }
 
 dependencies {
-	implementation("io.ktor:ktor-client-cio-jvm:3.6.1")
+	implementation("io.ktor:ktor-client-cio-jvm:3.6.2")
 	implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.12.0")
 	implementation("org.jetbrains.kotlinx:kotlinx-io-core:0.9.3")
 	implementation("io.ktor:ktor-client-core:3.6.1")
