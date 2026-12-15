@@ -50,3 +50,11 @@ class URISerializer : KSerializer<URI> {
 
 	override fun deserialize(decoder: Decoder): URI = URI(decoder.decodeString())
 }
+
+fun isValidUri(text: String) =
+	try {
+		URI(text)
+		true
+	} catch (_: Exception) {
+		false
+	}

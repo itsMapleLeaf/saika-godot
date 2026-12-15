@@ -1,13 +1,13 @@
 package app.servers
 
 import app.helpers.ensureNode
+import app.helpers.isValidUri
 import app.ui.getFormField
 import godot.annotation.Script
 import godot.api.Button
 import godot.api.Control
 import godot.api.Label
 import godot.extension.connectLambda
-import java.net.URI
 
 @Script
 class ServerForm : Control() {
@@ -67,12 +67,4 @@ private fun validateAddress(address: String): String =
 		"Invalid URL"
 	} else {
 		""
-	}
-
-fun isValidUri(text: String) =
-	try {
-		URI(text)
-		true
-	} catch (_: Exception) {
-		false
 	}
