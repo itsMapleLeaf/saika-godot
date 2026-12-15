@@ -1,8 +1,9 @@
 package app.servers
 
-import io.ktor.http.*
 import kotlinx.serialization.Serializable
-import java.net.URI
+
+private val simpleFormatRegex =
+	Regex("""^(?:([a-z]+)://)?([a-z.]+)(?::(\d+))?$""", RegexOption.IGNORE_CASE)
 
 @Serializable
 data class ServerConfig(
@@ -20,19 +21,27 @@ data class ServerConfig(
 	 */
 	val address: String
 		get() {
-			// using URI because it parses 'incomplete' address inputs the way we want it to:
-			// - "localhost" ->       host = localhost, protocol = null, port = -1
-			// - "wss://localhost" -> host = localhost, protocol = wss,  port = -1
-			// - "localhost:12345" -> host = localhost, protocol = null, port = 12345
-			val uri = URI(addressInput)
+			val match =
+				simpleFormatRegex.matchEntire(addressInput)
+					// If it doesn't match the simple format, assume it's a valid URL.
+					// This is an advanced edge case for when the server isn't just localhost
+					// or ap.gg
+					?: return addressInput
 
-			// ...then using Ktor's URLBuilder to edit it, to preserve _everything_ from the old URL,
-			// because making derived URI objects is annoying for some reason
-			val resolved = URLBuilder(Url(uri))
-			resolved.protocol = if (isLocalhost(uri.host)) URLProtocol.WS else URLProtocol.WSS
-			resolved.port = uri.port.takeIf { uri.port != -1 } ?: 38281
+			val [protocolMatch, host, portMatch] = match.destructured
 
-			return resolved.toString()
+			val protocol =
+				if (protocolMatch.isNotEmpty()) {
+					protocolMatch
+				} else if (isLocalhost(host)) {
+					"ws"
+				} else {
+					"wss"
+				}
+
+			val port = portMatch.ifEmpty { "38281" }
+
+			return "$protocol://$host:$port"
 		}
 }
 
