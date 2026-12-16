@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://dsb6l2head0o7"]
 
 [ext_resource type="Script" uid="uid://bt4fgh777ubli" path="res://app/App.kt" id="1_eewff"]
+[ext_resource type="PackedScene" uid="uid://cxp5k3bf7vbbc" path="res://app/servers/ServerForm.tscn" id="2_jyxgn"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_lnk3x"]
 content_margin_left = 16.0
@@ -99,50 +100,9 @@ custom_maximum_size = Vector2(320, -1)
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="ServerForm" type="VBoxContainer" parent="Main/RouteContent/ScrollContainer/NewServer/HBoxContainer/PanelContainer" unique_id=1514010010]
+[node name="ServerForm" parent="Main/RouteContent/ScrollContainer/NewServer/HBoxContainer/PanelContainer" unique_id=1893579326 instance=ExtResource("2_jyxgn")]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_constants/separation = 16
-
-[node name="AddressField" type="VBoxContainer" parent="Main/RouteContent/ScrollContainer/NewServer/HBoxContainer/PanelContainer/ServerForm" unique_id=585957284]
-layout_mode = 2
-
-[node name="Label" type="Label" parent="Main/RouteContent/ScrollContainer/NewServer/HBoxContainer/PanelContainer/ServerForm/AddressField" unique_id=411794799]
-unique_name_in_owner = true
-layout_mode = 2
-text = "Address"
-
-[node name="LineEdit" type="LineEdit" parent="Main/RouteContent/ScrollContainer/NewServer/HBoxContainer/PanelContainer/ServerForm/AddressField" unique_id=1233959384]
-unique_name_in_owner = true
-layout_mode = 2
-placeholder_text = "archipelago.gg:42069"
-
-[node name="PasswordField" type="VBoxContainer" parent="Main/RouteContent/ScrollContainer/NewServer/HBoxContainer/PanelContainer/ServerForm" unique_id=1195028556]
-layout_mode = 2
-
-[node name="Label" type="Label" parent="Main/RouteContent/ScrollContainer/NewServer/HBoxContainer/PanelContainer/ServerForm/PasswordField" unique_id=1135533963]
-layout_mode = 2
-text = "Password"
-
-[node name="LineEdit" type="LineEdit" parent="Main/RouteContent/ScrollContainer/NewServer/HBoxContainer/PanelContainer/ServerForm/PasswordField" unique_id=1269188155]
-layout_mode = 2
-placeholder_text = "••••••••"
-secret = true
-
-[node name="AliasField" type="VBoxContainer" parent="Main/RouteContent/ScrollContainer/NewServer/HBoxContainer/PanelContainer/ServerForm" unique_id=409998001]
-layout_mode = 2
-
-[node name="Label" type="Label" parent="Main/RouteContent/ScrollContainer/NewServer/HBoxContainer/PanelContainer/ServerForm/AliasField" unique_id=851922479]
-layout_mode = 2
-text = "Alias"
-
-[node name="LineEdit" type="LineEdit" parent="Main/RouteContent/ScrollContainer/NewServer/HBoxContainer/PanelContainer/ServerForm/AliasField" unique_id=1601251014]
-layout_mode = 2
-placeholder_text = "One of the Multiworlds Ever"
-
-[node name="SubmitButton" type="Button" parent="Main/RouteContent/ScrollContainer/NewServer/HBoxContainer/PanelContainer/ServerForm" unique_id=1714325671]
-layout_mode = 2
-text = "Connect"
 
 [node name="Settings" type="VBoxContainer" parent="Main/RouteContent/ScrollContainer" unique_id=1593251718]
 unique_name_in_owner = true

@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://c22phusepa6af"]
 
-[ext_resource type="Script" uid="uid://b4afj0wbkceik" path="res://app/slots/SlotForm.kt" id="1_v264m"]
+[ext_resource type="Script" uid="uid://ui8ffidguhsb" path="res://app/slots/SlotForm.kt" id="1_v264m"]
 [ext_resource type="PackedScene" uid="uid://caed6g1oksc2y" path="res://app/ui/FormField.tscn" id="2_gaxrn"]
 
 [node name="SlotForm" type="VBoxContainer" unique_id=1893579326]

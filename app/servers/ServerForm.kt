@@ -11,7 +11,7 @@ import godot.extension.connectLambda
 
 @Script
 class ServerForm : Control() {
-	var onSubmit: (ServerConfig) -> Unit = {}
+	var onSubmit: (Data) -> Unit = {}
 
 	private val addressField by lazy { getFormField("%AddressField") }
 	private val passwordField by lazy { getFormField("%PasswordField") }
@@ -20,6 +20,12 @@ class ServerForm : Control() {
 	private val formErrorLabel by lazy { ensureNode<Label>("%Error") }
 
 	private var hasSubmitted = false
+
+	data class Data(
+		val address: String,
+		val password: String,
+		val alias: String,
+	)
 
 	override fun _ready() {
 		addressField.submitted.connectLambda { submit() }
@@ -50,10 +56,10 @@ class ServerForm : Control() {
 
 		if (!hasErrors) {
 			onSubmit(
-				ServerConfig(
-					addressInput = addressField.value,
+				Data(
+					address = addressField.value,
 					password = passwordField.value,
-					aliasInput = aliasField.value,
+					alias = aliasField.value,
 				),
 			)
 		}

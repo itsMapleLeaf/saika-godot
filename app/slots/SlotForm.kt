@@ -14,7 +14,7 @@ import godot.extension.connectLambda
 
 @Script
 class SlotForm : Control() {
-	companion object : PackedSceneCompanion<SlotForm>("res://app/slots/SlotForm.tscn")
+	companion object : PackedSceneCompanion<SlotForm>("uid://c22phusepa6af")
 
 	var onSubmit: (Data) -> Unit = {}
 

@@ -9,7 +9,7 @@ import kotlinx.serialization.Serializable
 data class AppServerConfig(
 	val address: String,
 	val password: String,
-	val alias: String = address,
+	val alias: String,
 	val slots: List<AppSlotConfig> = listOf(),
 )
 
@@ -42,6 +42,12 @@ class AppServer private constructor(
 
 				appContext.addServerNavItem(navItem)
 				onDispose { navItem.queueFree() }
+
+				render()
 			}
+	}
+
+	fun render() {
+		navItem.headingLabel.text = alias.ifEmpty { address }
 	}
 }

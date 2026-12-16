@@ -67,8 +67,14 @@ class AppV1 : Node() {
 	private val routePanelGroup by lazy { nodeGroupOf<CanvasItem>("%RoutePanels") }
 
 	override fun _ready() {
-		serverForm.onSubmit = {
-			addServer(it)
+		serverForm.onSubmit = { data ->
+			addServer(
+				ServerConfig(
+					addressInput = data.address,
+					password = data.password,
+					aliasInput = data.alias,
+				),
+			)
 		}
 
 		restoreServers()

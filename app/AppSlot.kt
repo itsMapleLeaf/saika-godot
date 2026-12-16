@@ -81,6 +81,8 @@ class AppSlot private constructor(
 
 				appContext.saveSession()
 			}
+
+			render()
 		}
 	}
 
