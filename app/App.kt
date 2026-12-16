@@ -1,9 +1,14 @@
 package app
 
 import app.helpers.*
+import app.servers.ServerNavItem
+import app.slots.SlotPanel
+import app.slots.SlotTab
 import godot.annotation.Script
-import godot.api.*
-import godot.core.HorizontalAlignment
+import godot.api.Button
+import godot.api.CanvasItem
+import godot.api.Control
+import godot.api.LineEdit
 import godot.extension.connectLambda
 import godot.global.GD
 import kotlinx.serialization.Serializable
@@ -23,73 +28,18 @@ private val appServerFileStore =
 		),
 	)
 
-@Serializable
-private data class AppServerConfig(
-	val address: String,
-	val password: String,
-	val alias: String = address,
-	val slots: List<AppSlotConfig> = listOf(),
-)
-
-private class AppServer(
-	config: AppServerConfig,
-) {
-	var address = config.address
-	var password = config.password
-	var alias = config.alias
-
-	// slots are populated from config by consumer
-	val slots = mutableListOf<AppSlot>()
-
-	val slotButtonGroup = VBoxContainer().asGroupOf<Button>()
-
-	val navItem =
-		VBoxContainer().apply {
-			addChild(Label().apply { text = config.alias })
-			addChild(slotButtonGroup.container)
-		}
-
-	val config
-		get() =
-			AppServerConfig(
-				address = address,
-				password = password,
-				alias = alias,
-				slots = slots.map { it.config },
-			)
-}
-
-@Serializable
-private data class AppSlotConfig(
-	val name: String = "",
-	val game: String = "",
-)
-
-private class AppSlot(
-	config: AppSlotConfig,
-	val server: AppServer,
-	val route: Router.Route,
-	val button: Button,
-	val panel: AppSlotPanel,
-) {
-	var name = config.name
-	var game = config.game
-
-	val config get() = AppSlotConfig(name = name, game = game)
-}
-
-private typealias AppSlotPanel = Control
-
 @Script
 class App : Control() {
-	private val servers = mutableListOf<AppServer>()
+	private val servers = disposableListOf<AppServer>()
 	private val serverNavItemGroup by lazy { nodeGroupOf<Control>("%Servers") }
 
 	private val router =
 		Router {
 			MainRoute.instances + (
 				servers.flatMap { server ->
-					server.slots.map { it.route }
+					server.slots.map {
+						it.route
+					}
 				}
 			)
 		}
@@ -152,56 +102,55 @@ class App : Control() {
 
 	private fun addServer(serverConfig: AppServerConfig): AppServer {
 		val server = AppServer(serverConfig)
-		servers.add(server)
-		serverNavItemGroup.add(server.navItem)
-		return server
-	}
 
-	private fun removeServer(server: AppServer) {
-		for (slot in server.slots) {
-			removeSlot(slot)
+		servers.add(server)
+		server.onDispose {
+			servers.remove(server)
 		}
 
-		servers.remove(server)
-		serverNavItemGroup.remove(server.navItem)
+		serverNavItemGroup.add(server.navItem)
+		server.onDispose {
+			server.navItem.queueFree()
+		}
+
+		return server
 	}
 
 	private fun addSlot(
 		server: AppServer,
 		slotConfig: AppSlotConfig = AppSlotConfig(),
 	): AppSlot {
-		val panel =
-			ensureNode<Control>("%SlotPanel").duplicate() as Control
+		val slot = AppSlot(slotConfig, server)
 
-		val button =
-			Button().also {
-				it.text = slotConfig.name.ifEmpty { "New Slot" }
-				it.alignment = HorizontalAlignment.LEFT
-			}
-
-		val route =
-			Router.Route { isCurrent ->
-				panel.visible = isCurrent
-				button.modulateMutate { a = if (isCurrent) 1.0 else 0.5 }
-			}
-
-		val slot = AppSlot(slotConfig, server, route, button, panel)
+		server.onDispose {
+			slot.dispose()
+		}
 
 		server.slots.add(slot)
-		server.slotButtonGroup.add(slot.button)
-		routeContent.addChild(slot.panel)
+		slot.onDispose {
+			server.slots.remove(slot)
+		}
 
-		button.pressed.connectLambda {
-			router.show(route)
+		server.navItem.addItem(slot.tab)
+		slot.onDispose {
+			slot.tab.queueFree()
+		}
+
+		routeContent.addChild(slot.panel)
+		slot.onDispose {
+			slot.panel.queueFree()
+		}
+
+		slot.tab.activateButton.pressed.connectLambda {
+			router.show(slot.route)
+		}
+
+		slot.tab.closeButton.pressed.connectLambda {
+			slot.dispose()
+			saveData()
 		}
 
 		return slot
-	}
-
-	private fun removeSlot(slot: AppSlot) {
-		slot.server.slots.remove(slot)
-		slot.button.queueFree()
-		slot.panel.queueFree()
 	}
 
 	private fun saveData() {
@@ -243,4 +192,64 @@ private class MainRoute(
 		button.modulateMutate { a = if (isCurrent) 1.0 else 0.5 }
 		content.visible = isCurrent
 	}
+}
+
+@Serializable
+private data class AppServerConfig(
+	val address: String,
+	val password: String,
+	val alias: String = address,
+	val slots: List<AppSlotConfig> = listOf(),
+)
+
+private class AppServer(
+	config: AppServerConfig,
+) : DisposableBase() {
+	var address = config.address
+	var password = config.password
+	var alias = config.alias
+
+	// slots are populated from config by consumer
+	val slots = disposableListOf<AppSlot>()
+
+	val navItem = ServerNavItem.create()
+
+	val config
+		get() =
+			AppServerConfig(
+				address = address,
+				password = password,
+				alias = alias,
+				slots = slots.map { it.config },
+			)
+}
+
+@Serializable
+private data class AppSlotConfig(
+	val name: String = "",
+	val game: String = "",
+)
+
+private class AppSlot(
+	config: AppSlotConfig,
+	val server: AppServer,
+) : DisposableBase() {
+	var name = config.name
+	var game = config.game
+
+	val config get() = AppSlotConfig(name = name, game = game)
+
+	val panel = SlotPanel.create()
+
+	val tab =
+		SlotTab.create().also {
+			it.title = name.ifEmpty { "New Slot" }
+		}
+
+	val route =
+		Router.Route { isCurrent ->
+			panel.visible = isCurrent
+			tab.modulateMutate { a = if (isCurrent) 1.0 else 0.5 }
+			tab.closeButton.visible = isCurrent
+		}
 }
