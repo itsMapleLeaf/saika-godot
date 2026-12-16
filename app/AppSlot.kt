@@ -21,16 +21,68 @@ enum class AppSlotState {
 	Connected,
 }
 
-class AppSlot(
-	var name: String,
-	var game: GameName,
-	val tab: SlotTab,
-	val panel: SlotPanel,
-	val route: Router.Route,
+class AppSlot private constructor(
+	config: AppSlotConfig = AppSlotConfig(),
 ) : DisposableBase() {
+	var name = config.name
+	var game = config.game
+
 	val config get() = AppSlotConfig(name = name, game = game)
 
+	val tab = SlotTab.create()
 	var state = AppSlotState.Disconnected
+	val panel = SlotPanel.create()
+
+	val route =
+		Router.Route { isCurrent ->
+			panel.visible = isCurrent
+			tab.modulateMutate { a = if (isCurrent) 1.0 else 0.5 }
+			tab.closeButton.visible = isCurrent
+		}
+
+	companion object {
+		context(appContext: AppContext)
+		fun create(
+			server: AppServer,
+			config: AppSlotConfig = AppSlotConfig(),
+		) = AppSlot(config).apply {
+			server.slots.add(this)
+
+			server.navItem.addItem(tab)
+			onDispose { tab.queueFree() }
+
+			appContext.addRoutePanel(panel)
+			onDispose { panel.queueFree() }
+
+			tab.activateButton.pressed.connectLambda {
+				appContext.router.show(route)
+			}
+
+			tab.closeButton.pressed.connectLambda {
+				dispose()
+				if (server.slots.isEmpty()) {
+					server.dispose()
+				}
+				appContext.saveSession()
+			}
+
+			panel.form.whenReady {
+				panel.form.gameOptions = listOf("Autopelago").map(::GameName)
+				panel.form.nameField.inputText = config.name
+			}
+
+			@Suppress("DestructuringDeclaration")
+			panel.form.onSubmit = { data ->
+				name = data.name
+				game = data.game
+				state = AppSlotState.Connected
+
+				render()
+
+				appContext.saveSession()
+			}
+		}
+	}
 
 	fun render() {
 		tab.title = name.ifEmpty { "New Slot" }
@@ -45,68 +97,4 @@ class AppSlot(
 			)
 		}
 	}
-}
-
-context(appContext: AppContext)
-fun createSlot(
-	server: AppServer,
-	config: AppSlotConfig = AppSlotConfig(),
-): AppSlot {
-	val tab = SlotTab.create()
-
-	val panel = SlotPanel.create()
-
-	val route =
-		Router.Route { isCurrent ->
-			panel.visible = isCurrent
-			tab.modulateMutate { a = if (isCurrent) 1.0 else 0.5 }
-			tab.closeButton.visible = isCurrent
-		}
-
-	val slot =
-		AppSlot(
-			name = config.name,
-			game = config.game,
-			tab = tab,
-			panel = panel,
-			route = route,
-		)
-
-	server.slots.add(slot)
-
-	server.navItem.addItem(slot.tab)
-	slot.onDispose { slot.tab.queueFree() }
-
-	appContext.addRoutePanel(slot.panel)
-	slot.onDispose { slot.panel.queueFree() }
-
-	slot.tab.activateButton.pressed.connectLambda {
-		appContext.router.show(slot.route)
-	}
-
-	slot.tab.closeButton.pressed.connectLambda {
-		slot.dispose()
-		if (server.slots.isEmpty()) {
-			server.dispose()
-		}
-		appContext.saveSession()
-	}
-
-	panel.form.whenReady {
-		panel.form.gameOptions = listOf("Autopelago").map(::GameName)
-		panel.form.nameField.inputText = config.name
-	}
-
-	@Suppress("DestructuringDeclaration")
-	panel.form.onSubmit = { data ->
-		slot.name = data.name
-		slot.game = data.game
-		slot.state = AppSlotState.Connected
-
-		slot.render()
-
-		appContext.saveSession()
-	}
-
-	return slot
 }

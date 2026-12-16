@@ -13,7 +13,7 @@ data class AppServerConfig(
 	val slots: List<AppSlotConfig> = listOf(),
 )
 
-class AppServer(
+class AppServer private constructor(
 	config: AppServerConfig,
 ) : DisposableBase() {
 	var address = config.address
@@ -33,15 +33,15 @@ class AppServer(
 				alias = alias,
 				slots = slots.map { it.config },
 			)
-}
 
-fun AppContext.addServer(server: AppServer): AppServer {
-	servers.add(server)
+	companion object {
+		context(appContext: AppContext)
+		fun create(config: AppServerConfig) =
+			AppServer(config).apply {
+				appContext.servers.add(this)
 
-	addServerNavItem(server.navItem)
-	server.onDispose {
-		server.navItem.queueFree()
+				appContext.addServerNavItem(navItem)
+				onDispose { navItem.queueFree() }
+			}
 	}
-
-	return server
 }

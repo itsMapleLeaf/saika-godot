@@ -66,9 +66,9 @@ class AppContext(
 	fun restoreSession() {
 		try {
 			for (serverConfig in appServerFileStore.load().orEmpty()) {
-				val server = addServer(AppServer(serverConfig))
+				val server = AppServer.create(serverConfig)
 				for (slotConfig in serverConfig.slots) {
-					createSlot(server, slotConfig)
+					AppSlot.create(server, slotConfig)
 				}
 			}
 		} catch (ex: Exception) {
