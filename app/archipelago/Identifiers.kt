@@ -26,7 +26,10 @@ fun String.parseSlot(): Slot? = toIntOrNull()?.asSlot()
 @JvmInline
 value class GameName(
 	val string: String,
-)
+) : CharSequence by string,
+	Comparable<GameName> {
+	override fun compareTo(other: GameName): Int = string.compareTo(other.string)
+}
 
 @Serializable
 @JvmInline
