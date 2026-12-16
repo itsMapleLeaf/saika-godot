@@ -4,3 +4,6 @@ indent_size = tab
 tab_width = 3
 max_line_length = 100
 end_of_line = lf
+
+[*.{kt,kts}]
+ktlint_standard_no-wildcard-imports = disabled
