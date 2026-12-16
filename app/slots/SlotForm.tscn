@@ -47,4 +47,4 @@ text = "Error message text"
 [node name="SubmitButton" type="Button" parent="." unique_id=1674625778]
 unique_name_in_owner = true
 layout_mode = 2
-text = "Join"
+text = "Go"

@@ -59,7 +59,7 @@ class App : Control() {
 
 		with(context) {
 			val server = addServer(AppServer(config))
-			val slot = server.addSlot()
+			val slot = createSlot(server)
 			router.show(slot.route)
 			saveSession()
 		}

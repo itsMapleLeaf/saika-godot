@@ -12,10 +12,10 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.serializer
 
 class AppContext(
-	private val navItemGroup: Control,
-	private val routePanelGroup: Control,
+	val navItemGroup: Control,
+	val routePanelGroup: Control,
 ) {
-	private val appServerFileStore =
+	val appServerFileStore =
 		JsonFileAccessStore(
 			path = "user://servers.json",
 			serializer = serializer<List<AppServerConfig>>(),
@@ -27,16 +27,11 @@ class AppContext(
 			),
 		)
 
-	val servers: List<AppServer>
-		field = disposableListOf<AppServer>()
-
-	private val tabbedRoutes = mutableListOf<Router.Route>()
+	val servers = disposableListOf<AppServer>()
 
 	val router =
 		Router {
-			tabbedRoutes + (
-				servers.flatMap { server -> server.slots.map { it.route } }
-			)
+			servers.flatMap { server -> server.slots.map { it.route } }
 		}
 
 	fun mainRoute(
@@ -44,29 +39,16 @@ class AppContext(
 		content: CanvasItem,
 	): Router.Route {
 		val route =
-			Router.Route { isCurrent ->
+			router.staticRoute { isCurrent ->
 				button.modulateMutate { a = if (isCurrent) 1.0 else 0.5 }
 				content.visible = isCurrent
 			}
-
-		tabbedRoutes.add(route)
 
 		button.pressed.connectLambda {
 			router.show(route)
 		}
 
 		return route
-	}
-
-	fun addServer(server: AppServer): AppServer {
-		servers.add(server)
-
-		addServerNavItem(server.navItem)
-		server.onDispose {
-			server.navItem.queueFree()
-		}
-
-		return server
 	}
 
 	fun addServerNavItem(node: Control) {
@@ -86,7 +68,7 @@ class AppContext(
 			for (serverConfig in appServerFileStore.load().orEmpty()) {
 				val server = addServer(AppServer(serverConfig))
 				for (slotConfig in serverConfig.slots) {
-					server.addSlot(AppSlot(slotConfig))
+					createSlot(server, slotConfig)
 				}
 			}
 		} catch (ex: Exception) {

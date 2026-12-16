@@ -1,72 +1,50 @@
 [gd_scene format=3 uid="uid://cl5ajmydp0uyp"]
 
 [ext_resource type="Script" uid="uid://catwklybd6vik" path="res://app/slots/SlotPanel.kt" id="1_gojim"]
+[ext_resource type="PackedScene" uid="uid://c22phusepa6af" path="res://app/slots/SlotForm.tscn" id="2_nsqhc"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_7vqqy"]
 
 [node name="SlotPanel" type="PanelContainer" unique_id=1135293518]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 theme_override_styles/panel = SubResource("StyleBoxEmpty_7vqqy")
 script = ExtResource("1_gojim")
 
-[node name="VBoxContainer" type="VBoxContainer" parent="." unique_id=129602519]
+[node name="Config" type="VBoxContainer" parent="." unique_id=129602519]
+unique_name_in_owner = true
+visible = false
 layout_mode = 2
 theme_override_constants/separation = 24
 alignment = 1
 
-[node name="Label" type="Label" parent="VBoxContainer" unique_id=579127213]
+[node name="Label" type="Label" parent="Config" unique_id=579127213]
 layout_mode = 2
 theme_override_font_sizes/font_size = 32
 text = "Enter your Slot Details"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="HBoxContainer" type="HBoxContainer" parent="VBoxContainer" unique_id=249731006]
+[node name="HBoxContainer" type="HBoxContainer" parent="Config" unique_id=249731006]
 layout_mode = 2
 alignment = 1
 
-[node name="PanelContainer" type="PanelContainer" parent="VBoxContainer/HBoxContainer" unique_id=424750711]
+[node name="PanelContainer" type="PanelContainer" parent="Config/HBoxContainer" unique_id=424750711]
 custom_maximum_size = Vector2(320, -1)
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="SlotForm" type="VBoxContainer" parent="VBoxContainer/HBoxContainer/PanelContainer" unique_id=873158421]
+[node name="SlotForm" parent="Config/HBoxContainer/PanelContainer" unique_id=1893579326 instance=ExtResource("2_nsqhc")]
+unique_name_in_owner = true
 layout_mode = 2
-theme_override_constants/separation = 16
-
-[node name="NameField" type="VBoxContainer" parent="VBoxContainer/HBoxContainer/PanelContainer/SlotForm" unique_id=1564456761]
-layout_mode = 2
-
-[node name="Label" type="Label" parent="VBoxContainer/HBoxContainer/PanelContainer/SlotForm/NameField" unique_id=1896990906]
-layout_mode = 2
-text = "Slot Name"
-
-[node name="LineEdit" type="LineEdit" parent="VBoxContainer/HBoxContainer/PanelContainer/SlotForm/NameField" unique_id=362797873]
-layout_mode = 2
-placeholder_text = "Player1"
-
-[node name="GameField" type="VBoxContainer" parent="VBoxContainer/HBoxContainer/PanelContainer/SlotForm" unique_id=1879630671]
-layout_mode = 2
-
-[node name="Label" type="Label" parent="VBoxContainer/HBoxContainer/PanelContainer/SlotForm/GameField" unique_id=1632218501]
-layout_mode = 2
-text = "Game"
-
-[node name="LineEdit" type="OptionButton" parent="VBoxContainer/HBoxContainer/PanelContainer/SlotForm/GameField" unique_id=29934227]
-layout_mode = 2
-selected = 0
-item_count = 1
-popup/item_0/text = "Autopelago"
-popup/item_0/id = 0
-
-[node name="SubmitButton" type="Button" parent="VBoxContainer/HBoxContainer/PanelContainer/SlotForm" unique_id=547751842]
-layout_mode = 2
-text = "Enter"
 
 [node name="Dashboard" type="VBoxContainer" parent="." unique_id=796525957]
 unique_name_in_owner = true
-visible = false
 layout_mode = 2
 
 [node name="VSplitContainer" type="VSplitContainer" parent="Dashboard" unique_id=1846133838]

@@ -16,15 +16,15 @@ import godot.extension.connectLambda
 class SlotForm : Control() {
 	companion object : PackedSceneCompanion<SlotForm>("res://app/slots/SlotForm.tscn")
 
-	var onSubmit: (SlotConfig) -> Unit = {}
+	var onSubmit: (Data) -> Unit = {}
 
 	var gameOptions = listOf<GameName>()
 		set(value) {
-			field = value.sortedBy { it.string.lowercase() }
+			field = value.sorted()
 			populateGameSelect()
 		}
 
-	private val nameField by lazy { getFormField("%NameField") }
+	val nameField by lazy { getFormField("%NameField") }
 
 	private val gameSelect by lazy {
 		ensureNode<Control>("%GameField").ensureNode<OptionButton>("Select")
@@ -78,11 +78,16 @@ class SlotForm : Control() {
 
 		if (!hasErrors) {
 			onSubmit(
-				SlotConfig(
+				Data(
 					name = nameField.value.trim(),
 					game = gameOptions[gameSelect.getSelected()],
 				),
 			)
 		}
 	}
+
+	data class Data(
+		val name: String,
+		val game: GameName,
+	)
 }

@@ -3,7 +3,6 @@ package app
 import app.helpers.DisposableBase
 import app.helpers.disposableListOf
 import app.servers.ServerNavItem
-import godot.extension.connectLambda
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -34,33 +33,15 @@ class AppServer(
 				alias = alias,
 				slots = slots.map { it.config },
 			)
+}
 
-	context(appContext: AppContext)
-	fun addSlot(slot: AppSlot = AppSlot()): AppSlot {
-		slots.add(slot)
+fun AppContext.addServer(server: AppServer): AppServer {
+	servers.add(server)
 
-		appContext.addRoutePanel(slot.panel)
-		slot.onDispose {
-			slot.panel.queueFree()
-		}
-
-		navItem.addItem(slot.tab)
-		slot.onDispose {
-			slot.tab.queueFree()
-		}
-
-		slot.tab.activateButton.pressed.connectLambda {
-			appContext.router.show(slot.route)
-		}
-
-		slot.tab.closeButton.pressed.connectLambda {
-			slot.dispose()
-			if (slots.isEmpty()) {
-				dispose()
-			}
-			appContext.saveSession()
-		}
-
-		return slot
+	addServerNavItem(server.navItem)
+	server.onDispose {
+		server.navItem.queueFree()
 	}
+
+	return server
 }
