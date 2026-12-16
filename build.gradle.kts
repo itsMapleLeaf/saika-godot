@@ -62,10 +62,18 @@ tasks.register<Exec>("run") {
 	dependsOn(tasks.named("build"))
 	workingDir(layout.projectDirectory.asFile)
 	executable = providers.gradleProperty("godotExecutable").getOrElse("godot")
+	args("--path", workingDir.absolutePath)
+}
+
+tasks.register<Exec>("runDebug") {
+	group = "app"
+	description = "Builds the app and launches its main scene in Godot."
+	dependsOn(tasks.named("build"))
+	workingDir(layout.projectDirectory.asFile)
+	executable = providers.gradleProperty("godotExecutable").getOrElse("godot")
 	args(
 		"--jvm-use-debug",
 		"--jvm-debug-port=5005",
-		"--jvm-wait-for-debugger=false",
 		"--path",
 		workingDir.absolutePath,
 	)
