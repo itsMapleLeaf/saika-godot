@@ -29,7 +29,10 @@ inline fun <reified T : Node> Node.ensureNode(nodePath: String): T {
 		)
 }
 
-inline fun <reified T : Node> Node.lazyNode(nodePath: String) = lazy { ensureNode<T>(nodePath) }
+inline fun <reified T : Node> Node.lazyEnsureNode(nodePath: String) =
+	lazy {
+		ensureNode<T>(nodePath)
+	}
 
 inline fun <V, reified N : Node> Node.nodeProperty(
 	targetProperty: KMutableProperty1<N, V>,

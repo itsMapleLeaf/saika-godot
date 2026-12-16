@@ -1,7 +1,7 @@
 package app.session
 
 import app.helpers.PackedSceneCompanion
-import app.helpers.lazyNode
+import app.helpers.lazyEnsureNode
 import godot.annotation.Export
 import godot.annotation.Script
 import godot.api.Control
@@ -31,8 +31,8 @@ class ChatMessage : Control() {
 			bodyLabel.bbcodeEnabled = value
 		}
 
-	private val senderLabel by lazyNode<Label>("%Sender")
-	private val bodyLabel by lazyNode<RichTextLabel>("%Body")
+	private val senderLabel by lazyEnsureNode<Label>("%Sender")
+	private val bodyLabel by lazyEnsureNode<RichTextLabel>("%Body")
 
 	companion object : PackedSceneCompanion<ChatMessage>("uid://bcqsgugp5wyxn")
 }
