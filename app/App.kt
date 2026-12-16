@@ -147,6 +147,9 @@ class App : Control() {
 
 		slot.tab.closeButton.pressed.connectLambda {
 			slot.dispose()
+			if (server.slots.isEmpty()) {
+				server.dispose()
+			}
 			saveData()
 		}
 

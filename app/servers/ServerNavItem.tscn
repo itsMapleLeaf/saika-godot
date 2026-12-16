@@ -1,0 +1,28 @@
+[gd_scene format=3 uid="uid://bcmbghm0j70q4"]
+
+[ext_resource type="Script" uid="uid://3a3tik3lluky" path="res://app/servers/ServerNavItem.kt" id="1_g0dbs"]
+
+[node name="ServerNavItem" type="VBoxContainer" unique_id=1028017382]
+offset_right = 242.0
+offset_bottom = 162.0
+theme_override_constants/separation = 6
+script = ExtResource("1_g0dbs")
+
+[node name="Heading" type="Label" parent="." unique_id=119087017]
+unique_name_in_owner = true
+layout_mode = 2
+text = "localhost"
+
+[node name="Items" type="VBoxContainer" parent="." unique_id=1386886529]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="SlotTab" parent="Items" unique_id=630389534 instance_placeholder="res://app/slots/SlotTab.tscn"]
+layout_mode = 2
+
+[node name="SlotTab2" parent="Items" unique_id=1170205357 instance_placeholder="res://app/slots/SlotTab.tscn"]
+layout_mode = 2
+
+[node name="SlotTab3" parent="Items" unique_id=212843940 instance_placeholder="res://app/slots/SlotTab.tscn"]
+layout_mode = 2

@@ -1,0 +1,146 @@
+[gd_scene format=3 uid="uid://cl5ajmydp0uyp"]
+
+[ext_resource type="Script" uid="uid://catwklybd6vik" path="res://app/slots/SlotPanel.kt" id="1_gojim"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_7vqqy"]
+
+[node name="SlotPanel" type="PanelContainer" unique_id=1135293518]
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_styles/panel = SubResource("StyleBoxEmpty_7vqqy")
+script = ExtResource("1_gojim")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="." unique_id=129602519]
+layout_mode = 2
+theme_override_constants/separation = 24
+alignment = 1
+
+[node name="Label" type="Label" parent="VBoxContainer" unique_id=579127213]
+layout_mode = 2
+theme_override_font_sizes/font_size = 32
+text = "Enter your Slot Details"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="HBoxContainer" type="HBoxContainer" parent="VBoxContainer" unique_id=249731006]
+layout_mode = 2
+alignment = 1
+
+[node name="PanelContainer" type="PanelContainer" parent="VBoxContainer/HBoxContainer" unique_id=424750711]
+custom_maximum_size = Vector2(320, -1)
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="SlotForm" type="VBoxContainer" parent="VBoxContainer/HBoxContainer/PanelContainer" unique_id=873158421]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="NameField" type="VBoxContainer" parent="VBoxContainer/HBoxContainer/PanelContainer/SlotForm" unique_id=1564456761]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="VBoxContainer/HBoxContainer/PanelContainer/SlotForm/NameField" unique_id=1896990906]
+layout_mode = 2
+text = "Slot Name"
+
+[node name="LineEdit" type="LineEdit" parent="VBoxContainer/HBoxContainer/PanelContainer/SlotForm/NameField" unique_id=362797873]
+layout_mode = 2
+placeholder_text = "Player1"
+
+[node name="GameField" type="VBoxContainer" parent="VBoxContainer/HBoxContainer/PanelContainer/SlotForm" unique_id=1879630671]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="VBoxContainer/HBoxContainer/PanelContainer/SlotForm/GameField" unique_id=1632218501]
+layout_mode = 2
+text = "Game"
+
+[node name="LineEdit" type="OptionButton" parent="VBoxContainer/HBoxContainer/PanelContainer/SlotForm/GameField" unique_id=29934227]
+layout_mode = 2
+selected = 0
+item_count = 1
+popup/item_0/text = "Autopelago"
+popup/item_0/id = 0
+
+[node name="SubmitButton" type="Button" parent="VBoxContainer/HBoxContainer/PanelContainer/SlotForm" unique_id=547751842]
+layout_mode = 2
+text = "Enter"
+
+[node name="Dashboard" type="VBoxContainer" parent="." unique_id=796525957]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+
+[node name="VSplitContainer" type="VSplitContainer" parent="Dashboard" unique_id=1846133838]
+layout_mode = 2
+size_flags_vertical = 3
+split_offsets = PackedInt32Array(0, 0)
+
+[node name="HSplitContainer" type="HSplitContainer" parent="Dashboard/VSplitContainer" unique_id=488134845]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="VBoxContainer" type="VBoxContainer" parent="Dashboard/VSplitContainer/HSplitContainer" unique_id=1106022501]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="Label" type="Label" parent="Dashboard/VSplitContainer/HSplitContainer/VBoxContainer" unique_id=172644245]
+layout_mode = 2
+text = "Items"
+
+[node name="PanelContainer" type="PanelContainer" parent="Dashboard/VSplitContainer/HSplitContainer/VBoxContainer" unique_id=319428821]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="VBoxContainer2" type="VBoxContainer" parent="Dashboard/VSplitContainer/HSplitContainer" unique_id=572637343]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="Label" type="Label" parent="Dashboard/VSplitContainer/HSplitContainer/VBoxContainer2" unique_id=815267762]
+layout_mode = 2
+text = "Locations"
+
+[node name="PanelContainer" type="PanelContainer" parent="Dashboard/VSplitContainer/HSplitContainer/VBoxContainer2" unique_id=666337044]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="VBoxContainer3" type="VBoxContainer" parent="Dashboard/VSplitContainer" unique_id=132623904]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="Label" type="Label" parent="Dashboard/VSplitContainer/VBoxContainer3" unique_id=1305246876]
+layout_mode = 2
+text = "Hints"
+
+[node name="PanelContainer" type="PanelContainer" parent="Dashboard/VSplitContainer/VBoxContainer3" unique_id=917347706]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="VBoxContainer4" type="VBoxContainer" parent="Dashboard/VSplitContainer" unique_id=1158767467]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="Label" type="Label" parent="Dashboard/VSplitContainer/VBoxContainer4" unique_id=45231686]
+layout_mode = 2
+text = "Chat"
+
+[node name="PanelContainer" type="PanelContainer" parent="Dashboard/VSplitContainer/VBoxContainer4" unique_id=334402706]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="HBoxContainer" type="HBoxContainer" parent="Dashboard" unique_id=2090927276]
+layout_mode = 2
+
+[node name="LineEdit" type="LineEdit" parent="Dashboard/HBoxContainer" unique_id=161052686]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Button" type="Button" parent="Dashboard/HBoxContainer" unique_id=1746875645]
+layout_mode = 2
+text = "Send"

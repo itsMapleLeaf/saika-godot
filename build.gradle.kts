@@ -74,6 +74,7 @@ tasks.register<Exec>("runDebug") {
 	args(
 		"--jvm-use-debug",
 		"--jvm-debug-port=5005",
+		"--jvm-wait-for-debugger=false",
 		"--path",
 		workingDir.absolutePath,
 	)
