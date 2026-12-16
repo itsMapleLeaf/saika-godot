@@ -39,7 +39,18 @@ class DisposableList<T : Disposable>(
 		source.remove(element)
 	}
 
+	fun clear() {
+		for (element in source) element.dispose()
+		source.clear()
+	}
+
 	override fun toString() = source.toString()
 }
 
 fun <T : Disposable> disposableListOf() = DisposableList<T>()
+
+fun <T : Disposable> Disposable.disposableListOf(): DisposableList<T> {
+	val list = DisposableList<T>()
+	onDispose { list.clear() }
+	return list
+}
