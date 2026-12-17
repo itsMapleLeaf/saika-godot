@@ -4,8 +4,8 @@ import app.archipelago.ArchipelagoServerConnection
 import app.archipelago.IncomingCommand
 import app.helpers.JsonFileAccessStore
 import app.helpers.Router
+import app.helpers.asGroupOf
 import app.helpers.ensureNode
-import app.helpers.nodeGroupOf
 import app.servers.ServerConfigV1
 import app.servers.ServerForm
 import app.slots.SlotConfigV1
@@ -63,8 +63,14 @@ class AppV1 : Node() {
 	}
 
 	private val servers = mutableListOf<AppServer>()
-	private val serverTabGroup by lazy { nodeGroupOf<Control>("%ServerTabs") }
-	private val routePanelGroup by lazy { nodeGroupOf<CanvasItem>("%RoutePanels") }
+
+	private val serverTabGroup by lazy {
+		ensureNode<Control>("%ServerTabs").asGroupOf<Control>()
+	}
+
+	private val routePanelGroup by lazy {
+		ensureNode<Control>("%RoutePanels").asGroupOf<CanvasItem>()
+	}
 
 	override fun _ready() {
 		serverForm.onSubmit = { data ->

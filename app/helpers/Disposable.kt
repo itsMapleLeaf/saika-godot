@@ -13,15 +13,15 @@ open class DisposableBase : Disposable {
 	private var disposed = false
 
 	override fun onDispose(task: Disposable.Task) {
-		tasksOnDispose.add(task)
+		if (disposed) task() else tasksOnDispose.add(task)
 	}
 
 	override fun dispose() {
 		if (disposed) return
 		disposed = true
-		for (task in tasksOnDispose.reversed()) {
-			task()
-		}
+		val tasks = tasksOnDispose.reversed()
+		tasksOnDispose.clear()
+		tasks.runCleanup { it() }
 	}
 }
 
@@ -30,21 +30,38 @@ class DisposableList<T : Disposable>(
 ) : List<T> by source {
 	fun add(element: T): T {
 		source.add(element)
-		element.onDispose { remove(element) }
+		element.onDispose { source.remove(element) }
 		return element
 	}
 
 	fun remove(element: T) {
-		element.dispose()
-		source.remove(element)
+		if (source.remove(element)) element.dispose()
 	}
 
 	fun clear() {
-		for (element in source) element.dispose()
+		val elements = source.toList()
 		source.clear()
+		elements.runCleanup { it.dispose() }
 	}
 
 	override fun toString() = source.toString()
+}
+
+private inline fun <T> Iterable<T>.runCleanup(cleanup: (T) -> Unit) {
+	var failure: Throwable? = null
+	for (element in this) {
+		try {
+			cleanup(element)
+		} catch (error: Throwable) {
+			val firstFailure = failure
+			if (firstFailure == null) {
+				failure = error
+			} else {
+				firstFailure.addSuppressed(error)
+			}
+		}
+	}
+	if (failure != null) throw failure
 }
 
 fun <T : Disposable> disposableListOf() = DisposableList<T>()

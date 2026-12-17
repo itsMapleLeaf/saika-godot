@@ -58,3 +58,8 @@ fun isValidUri(text: String) =
 	} catch (_: Exception) {
 		false
 	}
+
+
+fun <T> T?.requireNotNull(): T = requireNotNull(this)
+
+fun <T> T?.checkNotNull(): T = checkNotNull(this)

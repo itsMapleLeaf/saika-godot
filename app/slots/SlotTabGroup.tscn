@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://bcmbghm0j70q4"]
 
-[ext_resource type="Script" uid="uid://3a3tik3lluky" path="res://app/servers/ServerNavItem.kt" id="1_g0dbs"]
+[ext_resource type="Script" uid="uid://3a3tik3lluky" path="res://app/slots/SlotTabGroup.kt" id="1_g0dbs"]
 
 [node name="ServerNavItem" type="VBoxContainer" unique_id=1028017382]
 offset_right = 242.0

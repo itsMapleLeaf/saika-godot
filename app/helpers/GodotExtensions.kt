@@ -109,44 +109,37 @@ class TypedInstancePlaceholder<T>(
 
 fun Node.isEmpty() = getChildCount() == 0
 
-class NodeGroup<T : Node>(
+class GroupNode<Child : Node>(
 	val container: Node,
+	val childClass: Class<Child>,
 ) {
-	@Suppress("UNCHECKED_CAST")
 	val children
-		get() = container.getChildren().toList() as List<T>
+		get() = container.getChildren().map(childClass::cast)
 
 	val childCount
 		get() = container.getChildCount()
 
-	fun add(child: T): T {
+	val size get() = childCount // alias
+
+	fun add(child: Child): Child {
 		container.addChild(child)
 		return child
 	}
 
-	fun remove(child: T) {
+	fun remove(child: Child) {
 		container.removeChild(child)
 	}
 
 	fun isEmpty(): Boolean = container.isEmpty()
 
-	@Suppress("UNCHECKED_CAST")
-	operator fun get(index: Int) = container.getChild(index) as T
+	operator fun get(index: Int): Child? = container.getChild(index)?.let(childClass::cast)
 }
 
-fun <Item : Node> Node.emptyNodeGroup(): NodeGroup<Item> {
-	val group = NodeGroup<Item>(Node())
-	addChild(group.container)
-	return group
-}
-
-fun <N : Node> Node.nodeGroupOf(atNodePath: String) = NodeGroup<N>(ensureNode(atNodePath))
-
-fun <N : Node> Node.asGroupOf() = NodeGroup<N>(this)
+inline fun <reified Child : Node> Node.asGroupOf() = GroupNode(this, Child::class.java)
 
 fun Node.afterProcessFrame(block: suspend () -> Unit) {
 	launch {
-		getTree()!!.processFrame.await()
+		getTree().checkNotNull().processFrame.await()
 		block()
 	}
 }

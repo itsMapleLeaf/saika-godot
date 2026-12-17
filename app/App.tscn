@@ -20,13 +20,12 @@ grow_vertical = 2
 theme_override_styles/panel = SubResource("StyleBoxEmpty_lnk3x")
 script = ExtResource("1_eewff")
 
-[node name="Main" type="HBoxContainer" parent="." unique_id=1909546041]
+[node name="Main" type="HSplitContainer" parent="." unique_id=1633753856]
 layout_mode = 2
 theme_override_constants/separation = 16
 
 [node name="Sidebar" type="VBoxContainer" parent="Main" unique_id=1845624629]
 unique_name_in_owner = true
-custom_maximum_size = Vector2(240, -1)
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 12
@@ -61,16 +60,17 @@ size_flags_horizontal = 3
 size_flags_vertical = 3
 theme_override_constants/separation = 12
 
-[node name="ServerNavItem" parent="Main/Sidebar/ScrollContainer/Servers" unique_id=1028017382 instance_placeholder="res://app/servers/ServerNavItem.tscn"]
+[node name="ServerNavItem" parent="Main/Sidebar/ScrollContainer/Servers" unique_id=1028017382 instance_placeholder="res://app/slots/SlotTabGroup.tscn"]
 layout_mode = 2
 
-[node name="ServerNavItem2" parent="Main/Sidebar/ScrollContainer/Servers" unique_id=1944149284 instance_placeholder="res://app/servers/ServerNavItem.tscn"]
+[node name="ServerNavItem2" parent="Main/Sidebar/ScrollContainer/Servers" unique_id=1944149284 instance_placeholder="res://app/slots/SlotTabGroup.tscn"]
 layout_mode = 2
 
 [node name="RouteContent" type="PanelContainer" parent="Main" unique_id=1856429064]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
+size_flags_stretch_ratio = 5.0
 theme_override_styles/panel = SubResource("StyleBoxEmpty_jyxgn")
 
 [node name="ScrollContainer" type="ScrollContainer" parent="Main/RouteContent" unique_id=545930381]

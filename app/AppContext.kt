@@ -1,10 +1,13 @@
 package app
 
+import app.helpers.GroupNode
 import app.helpers.JsonFileAccessStore
 import app.helpers.Router
 import app.helpers.disposableListOf
 import app.servers.ServerConfig
-import app.servers.ServerState
+import app.servers.ServerInstance
+import app.slots.SlotInstance
+import app.slots.SlotTabGroup
 import godot.api.Button
 import godot.api.CanvasItem
 import godot.api.Control
@@ -14,8 +17,8 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.serializer
 
 class AppContext(
-	val navItemGroup: Control,
-	val routePanelGroup: Control,
+	val serverNavItemGroup: GroupNode<SlotTabGroup>,
+	val routePanelGroup: GroupNode<Control>,
 ) {
 	val appServerFileStore =
 		JsonFileAccessStore(
@@ -29,11 +32,11 @@ class AppContext(
 			),
 		)
 
-	val servers = disposableListOf<ServerState>()
+	val servers = disposableListOf<ServerInstance>()
 
 	val router =
 		Router {
-			servers.flatMap { server -> server.slots.map { it.route } }
+			servers.flatMap { it.slotRoutes }
 		}
 
 	fun mainRoute(
@@ -53,12 +56,42 @@ class AppContext(
 		return route
 	}
 
-	fun addServerNavItem(node: Control) {
-		navItemGroup.addChild(node)
+	fun addServer(serverConfig: ServerConfig): ServerInstance {
+		val server = ServerInstance(serverConfig)
+		servers.add(server)
+
+		serverNavItemGroup.add(server.tabGroup)
+		server.onDispose { server.tabGroup.queueFree() }
+
+		for (slot in server.slots) {
+			mountSlot(server, slot)
+		}
+		
+		server.onSlotAdded = { slot -> mountSlot(server, slot) }
+
+		return server
 	}
 
-	fun addRoutePanel(node: Control) {
-		routePanelGroup.addChild(node)
+	private fun mountSlot(
+		server: ServerInstance,
+		slot: SlotInstance,
+	) {
+		routePanelGroup.add(slot.panel)
+		slot.onDispose { slot.panel.queueFree() }
+
+		slot.onActivate = {
+			router.show(slot.route)
+		}
+
+		slot.onClose = {
+			server.removeSlot(slot)
+			if (server.hasNoSlots) servers.remove(server)
+			saveSession()
+		}
+
+		slot.onChangeConfig = {
+			saveSession()
+		}
 	}
 
 	fun saveSession() {
@@ -68,7 +101,7 @@ class AppContext(
 	fun restoreSession() {
 		try {
 			for (serverConfig in appServerFileStore.load().orEmpty()) {
-				ServerState.create(serverConfig)
+				addServer(serverConfig)
 			}
 		} catch (ex: Exception) {
 			GD.printErr("Failed to restore servers: $ex")
