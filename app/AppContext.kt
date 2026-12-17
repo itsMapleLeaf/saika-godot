@@ -3,6 +3,8 @@ package app
 import app.helpers.JsonFileAccessStore
 import app.helpers.Router
 import app.helpers.disposableListOf
+import app.servers.ServerConfig
+import app.servers.ServerState
 import godot.api.Button
 import godot.api.CanvasItem
 import godot.api.Control
@@ -18,7 +20,7 @@ class AppContext(
 	val appServerFileStore =
 		JsonFileAccessStore(
 			path = "user://servers.json",
-			serializer = serializer<List<AppServerConfig>>(),
+			serializer = serializer<List<ServerConfig>>(),
 			json = (
 				Json {
 					prettyPrint = true
@@ -27,7 +29,7 @@ class AppContext(
 			),
 		)
 
-	val servers = disposableListOf<AppServer>()
+	val servers = disposableListOf<ServerState>()
 
 	val router =
 		Router {
@@ -66,10 +68,7 @@ class AppContext(
 	fun restoreSession() {
 		try {
 			for (serverConfig in appServerFileStore.load().orEmpty()) {
-				val server = AppServer.create(serverConfig)
-				for (slotConfig in serverConfig.slots) {
-					AppSlot.create(server, slotConfig)
-				}
+				ServerState.create(serverConfig)
 			}
 		} catch (ex: Exception) {
 			GD.printErr("Failed to restore servers: $ex")

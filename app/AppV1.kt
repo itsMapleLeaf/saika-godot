@@ -6,9 +6,9 @@ import app.helpers.JsonFileAccessStore
 import app.helpers.Router
 import app.helpers.ensureNode
 import app.helpers.nodeGroupOf
-import app.servers.ServerConfig
+import app.servers.ServerConfigV1
 import app.servers.ServerForm
-import app.slots.SlotConfig
+import app.slots.SlotConfigV1
 import app.slots.SlotForm
 import app.ui.Tab
 import app.ui.TabbedRoute
@@ -25,7 +25,7 @@ import kotlinx.serialization.serializer
 private val serverFileStore =
 	JsonFileAccessStore(
 		path = "user://servers.json",
-		serializer = serializer<List<ServerConfig>>(),
+		serializer = serializer<List<ServerConfigV1>>(),
 		json = (
 			Json {
 				prettyPrint = true
@@ -37,7 +37,7 @@ private val serverFileStore =
 @Script
 class AppV1 : Node() {
 	private data class AppServer(
-		val config: ServerConfig,
+		val config: ServerConfigV1,
 		val route: TabbedRoute,
 		val slots: MutableList<AppSlot> = mutableListOf(),
 	)
@@ -45,7 +45,7 @@ class AppV1 : Node() {
 	private data class AppSlot(
 		val connection: ArchipelagoServerConnection,
 		val form: SlotForm,
-		val config: SlotConfig? = null,
+		val config: SlotConfigV1? = null,
 	)
 
 	private val router: Router =
@@ -69,7 +69,7 @@ class AppV1 : Node() {
 	override fun _ready() {
 		serverForm.onSubmit = { data ->
 			addServer(
-				ServerConfig(
+				ServerConfigV1(
 					addressInput = data.address,
 					password = data.password,
 					aliasInput = data.alias,
@@ -82,7 +82,7 @@ class AppV1 : Node() {
 		router.show(newServerRoute)
 	}
 
-	private fun addServer(data: ServerConfig) {
+	private fun addServer(data: ServerConfigV1) {
 		val tab = Tab.create()
 		tab.title = data.alias
 

@@ -6,7 +6,7 @@ private val simpleFormatRegex =
 	Regex("""^(?:([a-z]+)://)?([a-z.]+)(?::(\d+))?$""", RegexOption.IGNORE_CASE)
 
 @Serializable
-data class ServerConfig(
+data class ServerConfigV1(
 	val addressInput: String,
 	val password: String,
 	val aliasInput: String,

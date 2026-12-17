@@ -1,36 +1,36 @@
-package app
+package app.slots
 
+import app.AppContext
 import app.archipelago.GameName
 import app.helpers.DisposableBase
 import app.helpers.Router
 import app.helpers.whenReady
-import app.slots.SlotPanel
-import app.slots.SlotTab
+import app.servers.ServerState
 import godot.extension.connectLambda
 import kotlinx.serialization.Serializable
 
 @Serializable
-data class AppSlotConfig(
+data class SlotConfig(
 	val name: String = "",
 	val game: GameName = GameName(""),
 )
 
-enum class AppSlotState {
+enum class SlotStatus {
 	Disconnected,
 	Connecting,
 	Connected,
 }
 
-class AppSlot private constructor(
-	config: AppSlotConfig = AppSlotConfig(),
+class SlotState private constructor(
+	config: SlotConfig = SlotConfig(),
 ) : DisposableBase() {
 	var name = config.name
 	var game = config.game
 
-	val config get() = AppSlotConfig(name = name, game = game)
+	val config get() = SlotConfig(name = name, game = game)
 
 	val tab = SlotTab.create()
-	var state = AppSlotState.Disconnected
+	var state = SlotStatus.Disconnected
 	val panel = SlotPanel.create()
 
 	val route =
@@ -43,9 +43,9 @@ class AppSlot private constructor(
 	companion object {
 		context(appContext: AppContext)
 		fun create(
-			server: AppServer,
-			config: AppSlotConfig = AppSlotConfig(),
-		) = AppSlot(config).apply {
+			server: ServerState,
+			config: SlotConfig = SlotConfig(),
+		) = SlotState(config).apply {
 			server.slots.add(this)
 
 			server.navItem.addItem(tab)
@@ -75,7 +75,7 @@ class AppSlot private constructor(
 			panel.form.onSubmit = { data ->
 				name = data.name
 				game = data.game
-				state = AppSlotState.Connected
+				state = SlotStatus.Connected
 
 				render()
 
@@ -92,9 +92,9 @@ class AppSlot private constructor(
 		with(panel) {
 			router.show(
 				when (state) {
-					AppSlotState.Disconnected -> configRoute
-					AppSlotState.Connecting -> dashboardRoute
-					AppSlotState.Connected -> dashboardRoute
+					SlotStatus.Disconnected -> configRoute
+					SlotStatus.Connecting -> dashboardRoute
+					SlotStatus.Connected -> dashboardRoute
 				},
 			)
 		}

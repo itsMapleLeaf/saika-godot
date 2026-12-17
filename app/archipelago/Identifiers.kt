@@ -4,23 +4,23 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 @JvmInline
-value class Team(
-	val int: Int,
+value class TeamNumber(
+	val number: Int,
 )
 
-fun Int.asTeam(): Team = Team(this)
+fun Int.asTeamNumber(): TeamNumber = TeamNumber(this)
 
-fun String.parseTeam(): Team? = toIntOrNull()?.asTeam()
+fun String.parseTeamNumber(): TeamNumber? = toIntOrNull()?.asTeamNumber()
 
 @Serializable
 @JvmInline
-value class Slot(
-	val int: Int,
+value class SlotNumber(
+	val number: Int,
 )
 
-fun Int.asSlot(): Slot = Slot(this)
+fun Int.asSlotNumber(): SlotNumber = SlotNumber(this)
 
-fun String.parseSlot(): Slot? = toIntOrNull()?.asSlot()
+fun String.parseSlotNumber(): SlotNumber? = toIntOrNull()?.asSlotNumber()
 
 @Serializable
 @JvmInline

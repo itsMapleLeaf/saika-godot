@@ -1,7 +1,10 @@
 package app
 
 import app.helpers.ensureNode
+import app.servers.ServerConfig
 import app.servers.ServerForm
+import app.servers.ServerState
+import app.slots.SlotState
 import godot.annotation.Script
 import godot.api.Control
 
@@ -38,15 +41,15 @@ class App : Control() {
 	context(appContext: AppContext)
 	private fun onServerFormSubmit(data: ServerForm.Data) {
 		val config =
-			AppServerConfig(
+			ServerConfig(
 				address = data.address,
 				password = data.password,
 				alias = data.alias,
 			)
 
 		with(appContext) {
-			val server = AppServer.create(config)
-			val slot = AppSlot.create(server)
+			val server = ServerState.create(config)
+			val slot = SlotState.create(server)
 			router.show(slot.route)
 			saveSession()
 		}

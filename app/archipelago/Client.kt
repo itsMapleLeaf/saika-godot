@@ -47,13 +47,13 @@ class Client(
 	var seedName: String? = null
 	var permissions = emptyMap<String, Int>()
 
-	var team: Team? = null
-	var slot: Slot? = null
+	var team: TeamNumber? = null
+	var slot: SlotNumber? = null
 	val missingLocations = mutableSetOf<LocationId>()
 	val checkedLocations = mutableSetOf<LocationId>()
 	var hintPoints = 0
 	var players = emptyList<IncomingCommand.NetworkPlayer>()
-	var slotInfo = emptyMap<Slot, IncomingCommand.NetworkSlot>()
+	var slotInfo = emptyMap<SlotNumber, IncomingCommand.NetworkSlot>()
 
 	val receivedItems = mutableListOf<IncomingCommand.NetworkItem>()
 	val messages = mutableListOf<IncomingCommand.PrintJSON>()
@@ -160,7 +160,7 @@ class Client(
 
 	fun getLocationName(
 		locationId: LocationId,
-		playerSlot: Slot,
+		playerSlot: SlotNumber,
 	): String {
 		val defaultName = "Location $locationId"
 		val playerSlotInfo = slotInfo[playerSlot] ?: return defaultName
@@ -179,18 +179,18 @@ class Client(
 
 	fun getItemName(
 		itemId: ItemId,
-		playerSlot: Slot,
+		playerSlot: SlotNumber,
 	): String {
 		val defaultName = "Item $itemId"
 		val playerSlotInfo = slotInfo[playerSlot] ?: return defaultName
 		return dataPackages[playerSlotInfo.game]?.itemNamesById[itemId] ?: defaultName
 	}
 
-	fun getSlotPlayerName(slot: Slot): String =
+	fun getSlotPlayerName(slot: SlotNumber): String =
 		slotInfo[slot]?.name
 			?: "Player $slot"
 
-	fun getSlotGameName(slot: Slot): String =
+	fun getSlotGameName(slot: SlotNumber): String =
 		slotInfo[slot]?.game?.string
 			?: "Game for Player $slot"
 
@@ -215,7 +215,7 @@ class Client(
 
 				JSONMessagePart.Type.PlayerId -> {
 					val slot =
-						part.player?.asSlot()
+						part.player?.asSlotNumber()
 							?: return@joinToString "Player ${part.text}"
 
 					getSlotPlayerName(slot)
@@ -229,7 +229,7 @@ class Client(
 							?: return@joinToString defaultName
 
 					val slot =
-						part.player?.asSlot()
+						part.player?.asSlotNumber()
 							?: return@joinToString defaultName
 
 					getItemName(itemId, slot)
@@ -243,7 +243,7 @@ class Client(
 							?: return@joinToString defaultName
 
 					val slot =
-						part.player?.asSlot()
+						part.player?.asSlotNumber()
 							?: return@joinToString defaultName
 
 					getLocationName(locationId, slot)
@@ -509,10 +509,10 @@ enum class ConnectionStatus {
 
 @Serializable
 data class Hint(
-	val receivingPlayer: Slot,
+	val receivingPlayer: SlotNumber,
 	val item: ItemId,
 	val itemFlags: Int,
-	val findingPlayer: Slot,
+	val findingPlayer: SlotNumber,
 	val location: LocationId,
 	val entrance: String,
 	val status: HintStatus,
