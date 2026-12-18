@@ -71,7 +71,7 @@ class AppV1 : Node() {
 	}
 
 	override fun _ready() {
-		serverForm.onSubmit = { data, _ ->
+		serverForm.onSubmit = { data ->
 			addServer(
 				ServerConfigV1(
 					addressInput = data.address,
@@ -79,6 +79,7 @@ class AppV1 : Node() {
 					aliasInput = data.alias,
 				),
 			)
+			""
 		}
 
 		restoreServers()
