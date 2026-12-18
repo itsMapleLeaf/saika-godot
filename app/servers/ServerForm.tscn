@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://cxp5k3bf7vbbc"]
 
-[ext_resource type="Script" uid="uid://cmolxwyin8o11" path="res://app/servers/ServerForm.kt" id="1_3cxkd"]
+[ext_resource type="Script" uid="uid://djulnosfq8tui" path="res://app/servers/ServerForm.kt" id="1_3cxkd"]
 [ext_resource type="PackedScene" uid="uid://caed6g1oksc2y" path="res://app/ui/FormField.tscn" id="2_5bd7o"]
 
 [node name="ServerForm" type="VBoxContainer" unique_id=1893579326]
@@ -36,6 +36,7 @@ unique_name_in_owner = true
 visible = false
 layout_mode = 2
 text = "Error message text"
+autowrap_mode = 3
 
 [node name="SubmitButton" type="Button" parent="." unique_id=1674625778]
 unique_name_in_owner = true

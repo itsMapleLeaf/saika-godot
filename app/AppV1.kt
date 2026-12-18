@@ -1,7 +1,6 @@
 package app
 
 import app.archipelago.ArchipelagoServerConnection
-import app.archipelago.IncomingCommand
 import app.helpers.JsonFileAccessStore
 import app.helpers.Router
 import app.helpers.asGroupOf
@@ -17,7 +16,6 @@ import godot.annotation.Script
 import godot.api.CanvasItem
 import godot.api.Control
 import godot.api.Node
-import godot.coroutines.launch
 import godot.extension.connectLambda
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.serializer
@@ -73,7 +71,7 @@ class AppV1 : Node() {
 	}
 
 	override fun _ready() {
-		serverForm.onSubmit = { data ->
+		serverForm.onSubmit = { data, _ ->
 			addServer(
 				ServerConfigV1(
 					addressInput = data.address,
@@ -112,18 +110,18 @@ class AppV1 : Node() {
 
 		router.show(route)
 
-		launch {
-			ArchipelagoServerConnection.start(data.address) { connection ->
-				val slot = AppSlot(connection, slotForm)
-				server.slots.add(slot)
-
-				connection.onCommand = { command ->
-					if (command is IncomingCommand.RoomInfo) {
-						slotForm.gameOptions = command.games
-					}
-				}
-			}
-		}
+// 		launch {
+// 			ArchipelagoServerConnection.start(data.address) { connection ->
+// 				val slot = AppSlot(connection, slotForm)
+// 				server.slots.add(slot)
+//
+// 				connection.onCommand = { command ->
+// 					if (command is IncomingCommand.RoomInfo) {
+// 						slotForm.gameOptions = command.games
+// 					}
+// 				}
+// 			}
+// 		}
 
 		saveServers()
 	}

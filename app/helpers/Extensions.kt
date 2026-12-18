@@ -8,6 +8,7 @@ import kotlinx.serialization.encoding.Decoder
 import kotlinx.serialization.encoding.Encoder
 import java.net.URI
 import kotlin.math.roundToInt
+import kotlin.properties.Delegates
 import kotlin.random.Random
 
 fun <T> List<T>.getClamped(index: Int): T = get(index.clamp(0, lastIndex))
@@ -63,3 +64,11 @@ fun isValidUri(text: String) =
 fun <T> T?.requireNotNull(): T = requireNotNull(this)
 
 fun <T> T?.checkNotNull(): T = checkNotNull(this)
+
+/**
+ * Simpler version of [Delegates.observable]
+ */
+fun <T> observed(
+	initialValue: T,
+	onChange: (newValue: T) -> Unit,
+) = Delegates.observable(initialValue) { _, _, newValue -> onChange(newValue) }

@@ -11,37 +11,34 @@ import kotlinx.serialization.json.ClassDiscriminatorMode
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonNamingStrategy
 
+suspend fun connectToArchipelagoServer(
+	url: String,
+	block: suspend (ArchipelagoServerConnection) -> Unit,
+): ArchipelagoServerConnection {
+	val socket = httpClient.webSocketSession(url)
+	val connection = ArchipelagoServerConnection(url, socket)
+
+	block(connection)
+
+	while (true) {
+		val commands = socket.receiveDeserialized<List<IncomingCommand>>()
+		for (command in commands) {
+			connection.handleCommand(command)
+		}
+	}
+}
+
 class ArchipelagoServerConnection(
 	val url: String,
 	val socket: DefaultClientWebSocketSession,
 ) {
 	var onCommand: (IncomingCommand) -> Unit = {}
 
-	companion object {
-		suspend fun start(
-			url: String,
-			block: suspend (ArchipelagoServerConnection) -> Unit,
-		) {
-			val socket = httpClient.webSocketSession(url)
-			val connection = ArchipelagoServerConnection(url, socket)
-
-			block(connection)
-
-			while (true) {
-				val commands = socket.receiveDeserialized<List<IncomingCommand>>()
-				for (command in commands) {
-					connection.handleCommand(command)
-				}
-			}
-		}
-	}
-
 	fun handleCommand(command: IncomingCommand) {
 		when (command) {
 			is IncomingCommand.RoomInfo -> {}
 			else -> {}
 		}
-
 		onCommand(command)
 	}
 }

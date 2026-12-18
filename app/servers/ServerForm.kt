@@ -2,16 +2,18 @@ package app.servers
 
 import app.helpers.ensureNode
 import app.helpers.isValidUri
+import app.helpers.observed
 import app.ui.getFormField
 import godot.annotation.Script
 import godot.api.Button
 import godot.api.Control
 import godot.api.Label
+import godot.coroutines.launch
 import godot.extension.connectLambda
 
 @Script
 class ServerForm : Control() {
-	var onSubmit: (Data) -> Unit = {}
+	var onSubmit: suspend (data: Data) -> String = { "" }
 
 	private val addressField by lazy { getFormField("%AddressField") }
 	private val passwordField by lazy { getFormField("%PasswordField") }
@@ -20,6 +22,13 @@ class ServerForm : Control() {
 	private val formErrorLabel by lazy { ensureNode<Label>("%Error") }
 
 	private var hasSubmitted = false
+
+	private var isPending by observed(false) { isPending ->
+		addressField.inputNode.editable = !isPending
+		passwordField.inputNode.editable = !isPending
+		aliasField.inputNode.editable = !isPending
+		submitButton.disabled = isPending
+	}
 
 	data class Data(
 		val address: String,
@@ -54,14 +63,22 @@ class ServerForm : Control() {
 
 		hasSubmitted = true
 
-		if (!hasErrors) {
-			onSubmit(
+		if (hasErrors) return
+
+		launch {
+			isPending = true
+
+			val data =
 				Data(
 					address = addressField.value,
 					password = passwordField.value,
 					alias = aliasField.value,
-				),
-			)
+				)
+
+			val errorMessage = onSubmit(data)
+			formErrorLabel.text = errorMessage
+			formErrorLabel.visible = errorMessage.isNotEmpty()
+			isPending = false
 		}
 	}
 }

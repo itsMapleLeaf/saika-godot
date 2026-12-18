@@ -54,8 +54,11 @@ class ServerInstance(
 	fun addSlot(slotConfig: SlotConfig): SlotInstance {
 		val slot = SlotInstance(slotConfig)
 		slots.add(slot)
+
 		tabGroup.add(slot.tab)
+
 		onSlotAdded(slot)
+
 		return slot
 	}
 

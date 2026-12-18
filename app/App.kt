@@ -1,5 +1,7 @@
 package app
 
+import app.archipelago.IncomingCommand
+import app.archipelago.connectToArchipelagoServer
 import app.helpers.asGroupOf
 import app.helpers.ensureNode
 import app.servers.ServerConfig
@@ -8,6 +10,9 @@ import app.slots.SlotConfig
 import app.slots.SlotTabGroup
 import godot.annotation.Script
 import godot.api.Control
+import godot.coroutines.launch
+import godot.global.GD
+import kotlinx.coroutines.CompletableDeferred
 
 @Script
 class App : Control() {
@@ -17,6 +22,41 @@ class App : Control() {
 				serverNavItemGroup = ensureNode<Control>("%Servers").asGroupOf<SlotTabGroup>(),
 				routePanelGroup = ensureNode<Control>("%RouteContent").asGroupOf<Control>(),
 			)
+
+		ensureNode<ServerForm>("%ServerForm").onSubmit = { data ->
+			val config =
+				ServerConfig(
+					address = data.address,
+					password = data.password,
+					alias = data.alias,
+					slots = listOf(),
+				)
+
+			val deferred = CompletableDeferred<String>()
+
+			launch {
+				connectToArchipelagoServer(config.address) { connection ->
+					connection.onCommand = { command ->
+						if (command is IncomingCommand.RoomInfo) {
+							val server = context.addServer(config)
+							val slot = server.addSlot(SlotConfig())
+
+							slot.panel.form.gameOptions = command.games
+
+							context.router.show(slot.route)
+							context.saveSession()
+
+							deferred.complete("")
+						}
+					}
+				}
+			}.invokeOnCompletion { ex ->
+				GD.pushWarning("Connection closed; error: $ex")
+				deferred.complete("Couldn't connect. Make sure the server address is right, then try again.")
+			}
+
+			deferred.await()
+		}
 
 		with(context) {
 			val newServerRoute =
@@ -32,28 +72,6 @@ class App : Control() {
 
 			restoreSession()
 			router.show(newServerRoute)
-
-			ensureNode<ServerForm>("%ServerForm").onSubmit = { data ->
-				onServerFormSubmit(data)
-			}
-		}
-	}
-
-	context(appContext: AppContext)
-	private fun onServerFormSubmit(data: ServerForm.Data) {
-		val config =
-			ServerConfig(
-				address = data.address,
-				password = data.password,
-				alias = data.alias,
-				slots = listOf(),
-			)
-
-		with(appContext) {
-			val server = addServer(config)
-			val slot = server.addSlot(SlotConfig())
-			router.show(slot.route)
-			saveSession()
 		}
 	}
 }

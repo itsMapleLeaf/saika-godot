@@ -46,7 +46,7 @@ class FormField(
 		set(value) = control.set("error_text", value)
 
 	val inputNode
-		get() = control.get("input") as LineEdit
+		get() = control.get("_input") as LineEdit
 
 	val labelNode
 		get() = control.get("label") as Label
