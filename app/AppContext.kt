@@ -16,22 +16,22 @@ import godot.global.GD
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.serializer
 
+private val serverFileStore =
+	JsonFileAccessStore(
+		path = "user://servers.json",
+		serializer = serializer<List<ServerConfig>>(),
+		json = (
+			Json {
+				prettyPrint = true
+				prettyPrintIndent = "\t"
+			}
+		),
+	)
+
 class AppContext(
 	val serverNavItemGroup: GroupNode<SlotTabGroup>,
 	val routePanelGroup: GroupNode<Control>,
 ) {
-	val appServerFileStore =
-		JsonFileAccessStore(
-			path = "user://servers.json",
-			serializer = serializer<List<ServerConfig>>(),
-			json = (
-				Json {
-					prettyPrint = true
-					prettyPrintIndent = "\t"
-				}
-			),
-		)
-
 	val servers = disposableListOf<ServerInstance>()
 
 	val router =
@@ -95,12 +95,12 @@ class AppContext(
 	}
 
 	fun saveSession() {
-		appServerFileStore.save(servers.map { it.config })
+		serverFileStore.save(servers.map { it.config })
 	}
 
 	fun restoreSession() {
 		try {
-			for (serverConfig in appServerFileStore.load().orEmpty()) {
+			for (serverConfig in serverFileStore.load().orEmpty()) {
 				addServer(serverConfig)
 			}
 		} catch (ex: Exception) {

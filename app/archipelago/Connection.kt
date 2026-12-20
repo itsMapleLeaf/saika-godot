@@ -6,6 +6,7 @@ import io.ktor.client.plugins.*
 import io.ktor.client.plugins.websocket.*
 import io.ktor.serialization.kotlinx.*
 import io.ktor.websocket.*
+import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.json.ClassDiscriminatorMode
 import kotlinx.serialization.json.Json
@@ -40,6 +41,15 @@ class ArchipelagoServerConnection(
 			else -> {}
 		}
 		onCommand(command)
+	}
+
+	fun send(
+		command: OutgoingCommand,
+		vararg otherCommands: OutgoingCommand,
+	) {
+		runBlocking {
+			socket.sendSerialized(listOf(command) + otherCommands)
+		}
 	}
 }
 

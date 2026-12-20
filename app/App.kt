@@ -1,6 +1,8 @@
 package app
 
 import app.archipelago.IncomingCommand
+import app.archipelago.ItemsHandling
+import app.archipelago.OutgoingCommand
 import app.archipelago.connectToArchipelagoServer
 import app.helpers.asGroupOf
 import app.helpers.ensureNode
@@ -37,16 +39,32 @@ class App : Control() {
 			launch {
 				connectToArchipelagoServer(config.address) { connection ->
 					connection.onCommand = { command ->
-						if (command is IncomingCommand.RoomInfo) {
-							val server = context.addServer(config)
-							val slot = server.addSlot(SlotConfig())
+						when (command) {
+							is IncomingCommand.RoomInfo -> {
+								val server = context.addServer(config)
+								val slot = server.addSlot(SlotConfig())
 
-							slot.panel.form.gameOptions = command.games
+								slot.panel.form.gameOptions = command.games
 
-							context.router.show(slot.route)
-							context.saveSession()
+								slot.onSubmitSlotInfo = {
+									connection.send(
+										OutgoingCommand.Connect(
+											name = slot.config.name,
+											game = slot.config.game,
+											itemsHandling = ItemsHandling.All,
+										),
+									)
+								}
 
-							deferred.complete("")
+								context.router.show(slot.route)
+								context.saveSession()
+
+								deferred.complete("")
+							}
+
+							else -> {
+								GD.print(command)
+							}
 						}
 					}
 				}

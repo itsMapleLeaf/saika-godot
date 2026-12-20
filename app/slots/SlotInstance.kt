@@ -41,6 +41,7 @@ class SlotInstance(
 	var onClose: () -> Unit = {}
 
 	val panel = SlotPanel.create()
+	var onSubmitSlotInfo: () -> Unit = {}
 
 	val route =
 		Router.Route { isCurrent ->
@@ -60,7 +61,9 @@ class SlotInstance(
 
 		panel.form.onSubmit = { data ->
 			config = SlotConfig(data.name, data.game)
-			status = SlotStatus.Connected
+// 			status = SlotStatus.Connected
+
+			onSubmitSlotInfo()
 		}
 
 		render()
