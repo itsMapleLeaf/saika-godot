@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://dsb6l2head0o7"]
 
-[ext_resource type="Script" uid="uid://bt4fgh777ubli" path="res://app/App.kt" id="1_eewff"]
+[ext_resource type="Script" uid="uid://bbh08vi4ssfpj" path="res://app/App.kt" id="1_eewff"]
 [ext_resource type="PackedScene" uid="uid://cxp5k3bf7vbbc" path="res://app/servers/ServerForm.tscn" id="2_jyxgn"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_lnk3x"]

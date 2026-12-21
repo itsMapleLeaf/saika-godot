@@ -12,7 +12,7 @@ data class ServerConfig(
 	val address: String,
 	val password: String,
 	val alias: String,
-	val slots: List<SlotConfig>,
+	val slots: List<SlotConfig> = listOf(),
 )
 
 class ServerInstance(

@@ -10,17 +10,18 @@ import godot.api.Button
 import godot.api.Control
 import godot.api.OptionButton
 import godot.core.Key
+import godot.coroutines.launch
 import godot.extension.connectLambda
 
 @Script
 class SlotForm : Control() {
 	companion object : PackedSceneCompanion<SlotForm>("uid://c22phusepa6af")
 
-	var onSubmit: (Data) -> Unit = {}
+	var onSubmit: suspend (Data) -> Unit = {}
 
 	var gameOptions = listOf<GameName>()
 		set(value) {
-			field = value.sorted()
+			field = value.filter { it.string != "Archipelago" }.sorted()
 			populateGameSelect()
 		}
 
@@ -66,7 +67,6 @@ class SlotForm : Control() {
 	private fun populateGameSelect() {
 		gameSelect.clear()
 		for ([index, option] in gameOptions.withIndex()) {
-			if (option.string == "Archipelago") continue
 			gameSelect.addItem(label = option.string, id = index)
 		}
 	}
@@ -76,7 +76,9 @@ class SlotForm : Control() {
 
 		validate()
 
-		if (!hasErrors) {
+		if (hasErrors) return
+
+		launch {
 			onSubmit(
 				Data(
 					name = nameField.value.trim(),

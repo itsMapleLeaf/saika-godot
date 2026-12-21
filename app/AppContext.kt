@@ -1,11 +1,13 @@
 package app
 
+import app.archipelago.connectToArchipelagoServer
 import app.helpers.GroupNode
 import app.helpers.JsonFileAccessStore
 import app.helpers.Router
 import app.helpers.disposableListOf
 import app.servers.ServerConfig
 import app.servers.ServerInstance
+import app.slots.SlotConfig
 import app.slots.SlotInstance
 import app.slots.SlotTabGroup
 import godot.api.Button
@@ -56,6 +58,23 @@ class AppContext(
 		return route
 	}
 
+	suspend fun setupNewServer(config: ServerConfig) {
+		val room = connectToArchipelagoServer(config.address, config.password)
+
+		val server = addServer(config)
+		val slot = server.addSlot(SlotConfig())
+
+		slot.panel.form.gameOptions = room.roomInfo.games
+
+		slot.onLogin = {
+			val connectedSlot = room.login(slot.config.name, slot.config.game)
+			GD.prints("connected:", connectedSlot.connectedInfo)
+		}
+
+		router.show(slot.route)
+		saveSession()
+	}
+
 	fun addServer(serverConfig: ServerConfig): ServerInstance {
 		val server = ServerInstance(serverConfig)
 		servers.add(server)
@@ -66,7 +85,7 @@ class AppContext(
 		for (slot in server.slots) {
 			mountSlot(server, slot)
 		}
-		
+
 		server.onSlotAdded = { slot -> mountSlot(server, slot) }
 
 		return server

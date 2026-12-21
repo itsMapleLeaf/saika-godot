@@ -1,6 +1,5 @@
 package app
 
-import app.archipelago.ArchipelagoServerConnection
 import app.helpers.JsonFileAccessStore
 import app.helpers.Router
 import app.helpers.asGroupOf
@@ -41,7 +40,7 @@ class AppV1 : Node() {
 	)
 
 	private data class AppSlot(
-		val connection: ArchipelagoServerConnection,
+// 		val connection: ArchipelagoServerConnection,
 		val form: SlotForm,
 		val config: SlotConfigV1? = null,
 	)
