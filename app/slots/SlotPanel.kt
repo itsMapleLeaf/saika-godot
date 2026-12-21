@@ -14,6 +14,7 @@ class SlotPanel : Control() {
 	val router = Router()
 
 	val configRoute = router.staticNodeRouteAt("%Config")
+	val connectingRoute = configRoute // router.staticNodeRouteAt("%Connecting")
 	val dashboardRoute = router.staticNodeRouteAt("%Dashboard")
 
 	val form by lazyEnsureNode<SlotForm>("%SlotForm")

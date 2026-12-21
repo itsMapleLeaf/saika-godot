@@ -1,13 +1,12 @@
 package app
 
+import app.archipelago.ArchipelagoLoginException
 import app.archipelago.connectToArchipelagoServer
-import app.helpers.GroupNode
-import app.helpers.JsonFileAccessStore
-import app.helpers.Router
-import app.helpers.disposableListOf
+import app.helpers.*
 import app.servers.ServerConfig
 import app.servers.ServerInstance
 import app.slots.SlotConfig
+import app.slots.SlotForm
 import app.slots.SlotInstance
 import app.slots.SlotTabGroup
 import godot.api.Button
@@ -67,8 +66,16 @@ class AppContext(
 		slot.panel.form.gameOptions = room.roomInfo.games
 
 		slot.onLogin = {
-			val connectedSlot = room.login(slot.config.name, slot.config.game)
-			GD.prints("connected:", connectedSlot.connectedInfo)
+			try {
+				room.login(slot.config.name, slot.config.game)
+			} catch (e: ArchipelagoLoginException) {
+				throw SlotForm.SubmitError(
+					joinLines(
+						"Login failed. Check your slot name and game and try again.",
+						"Errors: ${e.errors.joinToString()}",
+					),
+				)
+			}
 		}
 
 		router.show(slot.route)

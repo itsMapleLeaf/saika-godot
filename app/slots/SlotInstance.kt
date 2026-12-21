@@ -61,9 +61,15 @@ class SlotInstance(
 
 		panel.form.onSubmit = { data ->
 			config = SlotConfig(data.name, data.game)
-// 			status = SlotStatus.Connected
+			status = SlotStatus.Connecting
 
-			onLogin()
+			try {
+				onLogin()
+				status = SlotStatus.Connected
+			} catch (e: Throwable) {
+				status = SlotStatus.Disconnected
+				throw e
+			}
 		}
 
 		render()
@@ -72,14 +78,12 @@ class SlotInstance(
 	fun render() {
 		tab.title = config.name.ifEmpty { "New Slot" }
 
-		with(panel) {
-			router.show(
-				when (status) {
-					SlotStatus.Disconnected -> configRoute
-					SlotStatus.Connecting -> dashboardRoute
-					SlotStatus.Connected -> dashboardRoute
-				},
-			)
-		}
+		panel.router.show(
+			when (status) {
+				SlotStatus.Disconnected -> panel.configRoute
+				SlotStatus.Connecting -> panel.connectingRoute
+				SlotStatus.Connected -> panel.dashboardRoute
+			},
+		)
 	}
 }

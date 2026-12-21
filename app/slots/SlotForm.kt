@@ -4,6 +4,7 @@ import app.archipelago.GameName
 import app.helpers.PackedSceneCompanion
 import app.helpers.ensureNode
 import app.helpers.isKeyPressed
+import app.helpers.observed
 import app.ui.getFormField
 import godot.annotation.Script
 import godot.api.Button
@@ -12,12 +13,15 @@ import godot.api.OptionButton
 import godot.core.Key
 import godot.coroutines.launch
 import godot.extension.connectLambda
+import godot.global.GD
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.ensureActive
 
 @Script
 class SlotForm : Control() {
 	companion object : PackedSceneCompanion<SlotForm>("uid://c22phusepa6af")
 
-	var onSubmit: suspend (Data) -> Unit = {}
+	var onSubmit: suspend (Data) -> Unit = { }
 
 	var gameOptions = listOf<GameName>()
 		set(value) {
@@ -33,8 +37,22 @@ class SlotForm : Control() {
 
 	private val submitButton by lazy { ensureNode<Button>("%SubmitButton") }
 
+	// TODO because I'm literally too lazy to open Godot and add a label element right now
+	// private val errorLabel by lazy { ensureNode<Label>("%ErrorLabel") }
+
 	private var hasSubmitted = false
 	private var hasErrors = false
+
+	private var isSubmitting by observed(false) { isSubmitting ->
+		nameField.inputNode.editable = !isSubmitting
+		gameSelect.disabled = isSubmitting
+		submitButton.disabled = isSubmitting
+	}
+
+	class SubmitError(
+		val userMessage: String,
+		cause: Throwable? = null,
+	) : Throwable(userMessage, cause)
 
 	override fun _ready() {
 		nameField.submitted.connectLambda { submit() }
@@ -79,12 +97,34 @@ class SlotForm : Control() {
 		if (hasErrors) return
 
 		launch {
-			onSubmit(
-				Data(
-					name = nameField.value.trim(),
-					game = gameOptions[gameSelect.getSelected()],
-				),
-			)
+			isSubmitting = true
+
+			try {
+				onSubmit(
+					Data(
+						name = nameField.value.trim(),
+						game = gameOptions[gameSelect.getSelected()],
+					),
+				)
+// 				errorLabel.text = ""
+			} catch (e: Throwable) {
+				if (e is CancellationException) {
+					ensureActive()
+				}
+
+// 				errorLabel.text =
+// 					if (e is SubmitError) {
+// 						e.userMessage
+// 					} else {
+// 						"Something went wrong, try again."
+// 					}
+
+				getWindow()!!.popupCenteredClamped()
+
+				GD.printErr("Submission failed: $e")
+			} finally {
+				isSubmitting = false
+			}
 		}
 	}
 

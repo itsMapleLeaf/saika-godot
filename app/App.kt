@@ -35,7 +35,7 @@ class App : Control() {
 			} catch (_: CancellationException) {
 				currentCoroutineContext().ensureActive()
 				"Something went wrong, try again."
-			} catch (e: Exception) {
+			} catch (e: Throwable) {
 				GD.pushWarning("Failed to connect: $e")
 				"Couldn't connect. Make sure the server address is right, then try again."
 			}
