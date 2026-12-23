@@ -1,5 +1,9 @@
 ## functionality
 
+- start connection on click for restored tabs
+    - adds a new "idle" state for slots
+    - while activated and idle: start new connection
+
 ## features (to expand)
 
 - items
