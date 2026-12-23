@@ -1,21 +1,31 @@
 package app.helpers
 
-typealias EventListener<T> = (T) -> Unit
-typealias Unlisten = () -> Unit
+typealias EventListener<T> = (data: T) -> Unit
+typealias UnlistenFn = () -> Unit
 
 interface Event<T> {
-	operator fun invoke(listener: EventListener<T>): Unlisten
+	fun listen(listener: EventListener<T>): UnlistenFn
 }
 
-class EmittableEvent<T> : Event<T> {
+typealias UnitEvent = Event<Unit>
+
+class MutableEvent<T> : Event<T> {
 	private val listeners = mutableSetOf<EventListener<T>>()
 
-	override fun invoke(listener: EventListener<T>): Unlisten {
+	override fun listen(listener: EventListener<T>): UnlistenFn {
 		listeners.add(listener)
 		return { listeners.remove(listener) }
 	}
 
-	fun emit(value: T) {
-		for (l in listeners) l(value)
+	fun emit(data: T) {
+		for (listener in listeners) listener(data)
 	}
 }
+
+fun MutableEvent<Unit>.emit() = emit(Unit)
+
+fun <T> mutableEventOf() = MutableEvent<T>()
+
+fun mutableEvent() = MutableEvent<Unit>()
+
+fun <T> Event<T>.invoke(listener: EventListener<T>) = listen(listener)
