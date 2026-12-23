@@ -1,0 +1,6 @@
+- [ ] friendly address resolution (`localhost` -> `ws://localhost:39291`)
+- [ ] items
+- [ ] locations
+- [ ] hints
+- [ ] chat
+- [ ] sending messages
