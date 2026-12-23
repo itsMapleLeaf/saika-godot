@@ -1,5 +1,6 @@
 package app
 
+import app.archipelago.ArchipelagoClient
 import app.helpers.asGroupOf
 import app.helpers.ensureNode
 import app.servers.ServerConfig
@@ -8,9 +9,6 @@ import app.slots.SlotTabGroup
 import godot.annotation.Script
 import godot.api.Control
 import godot.global.GD
-import io.ktor.utils.io.*
-import kotlinx.coroutines.currentCoroutineContext
-import kotlinx.coroutines.ensureActive
 
 @Script
 class App : Control() {
@@ -22,22 +20,28 @@ class App : Control() {
 			)
 
 		ensureNode<ServerForm>("%ServerForm").onSubmit = { data ->
-			val config =
-				ServerConfig(
-					address = data.address,
-					password = data.password,
-					alias = data.alias,
+			val result =
+				context.setupNewServer(
+					ServerConfig(
+						address = data.address,
+						password = data.password,
+						alias = data.alias,
+					),
 				)
 
-			try {
-				context.setupNewServer(config)
-				""
-			} catch (_: CancellationException) {
-				currentCoroutineContext().ensureActive()
-				"Something went wrong, try again."
-			} catch (e: Throwable) {
-				GD.pushWarning("Failed to connect: $e")
-				"Couldn't connect. Make sure the server address is right, then try again."
+			when (result) {
+				is ArchipelagoClient.ConnectionSuccess -> {
+					""
+				}
+
+				is ArchipelagoClient.SocketConnectionError -> {
+					"Failed to connect. Check the server address and try again."
+				}
+
+				is ArchipelagoClient.UnknownConnectionError -> {
+					GD.printErr("Unknown error: ${result.cause}")
+					"An unknown error occurred"
+				}
 			}
 		}
 

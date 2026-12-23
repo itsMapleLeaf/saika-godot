@@ -49,6 +49,8 @@ class SlotForm : Control() {
 		submitButton.disabled = isSubmitting
 	}
 
+	var errorMessage = ""
+
 	class SubmitError(
 		val userMessage: String,
 		cause: Throwable? = null,

@@ -1,19 +1,22 @@
 package app
 
-import app.archipelago.ArchipelagoLoginException
-import app.archipelago.connectToArchipelagoServer
-import app.helpers.*
+import app.archipelago.ArchipelagoClient
+import app.helpers.GroupNode
+import app.helpers.JsonFileAccessStore
+import app.helpers.Router
+import app.helpers.disposableListOf
 import app.servers.ServerConfig
 import app.servers.ServerInstance
 import app.slots.SlotConfig
-import app.slots.SlotForm
 import app.slots.SlotInstance
 import app.slots.SlotTabGroup
 import godot.api.Button
 import godot.api.CanvasItem
 import godot.api.Control
+import godot.coroutines.godotCoroutine
 import godot.extension.connectLambda
 import godot.global.GD
+import kotlinx.coroutines.launch
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.serializer
 
@@ -57,29 +60,50 @@ class AppContext(
 		return route
 	}
 
-	suspend fun setupNewServer(config: ServerConfig) {
-		val room = connectToArchipelagoServer(config.address, config.password)
+	suspend fun setupNewServer(config: ServerConfig): ArchipelagoClient.ConnectionResult {
+		val result = ArchipelagoClient.connect(config.address, config.password)
+		if (result !is ArchipelagoClient.ConnectionSuccess) return result
+
+		(val client) = result
 
 		val server = addServer(config)
 		val slot = server.addSlot(SlotConfig())
 
-		slot.panel.form.gameOptions = room.roomInfo.games
+		saveSession()
 
-		slot.onLogin = {
-			try {
-				room.login(slot.config.name, slot.config.game)
-			} catch (e: ArchipelagoLoginException) {
-				throw SlotForm.SubmitError(
-					joinLines(
-						"Login failed. Check your slot name and game and try again.",
-						"Errors: ${e.errors.joinToString()}",
-					),
-				)
+		slot.showConnecting()
+
+		client.onConnect { (val games) ->
+			slot.showLogin(games)
+
+			slot.onLogin = { (val name, val game) ->
+				client.login(name, game)
 			}
+
+			router.show(slot.route)
 		}
 
-		router.show(slot.route)
-		saveSession()
+		client.onDisconnect {
+			slot.showLogin(
+				errorMessage = "Disconnected from server.",
+			)
+		}
+
+		client.onLogin { loginInfo ->
+			slot.showDashboard()
+		}
+
+		client.onLoginRefused { (val errors) ->
+			slot.showLogin(
+				errorMessage = "Login refused: ${errors.joinToString()}",
+			)
+		}
+
+		godotCoroutine().launch {
+			client.run()
+		}
+
+		return result
 	}
 
 	fun addServer(serverConfig: ServerConfig): ServerInstance {

@@ -3,7 +3,7 @@ package app.slots
 import app.archipelago.GameName
 import app.helpers.DisposableBase
 import app.helpers.Router
-import app.helpers.whenReady
+import app.helpers.observed
 import godot.extension.connectLambda
 import kotlinx.serialization.Serializable
 
@@ -23,25 +23,17 @@ class SlotInstance(
 	configInit: SlotConfig,
 ) : DisposableBase() {
 	var onChangeConfig: (config: SlotConfig) -> Unit = {}
-	var config = configInit
-		private set(value) {
-			field = value
-			render()
-			onChangeConfig(value)
-		}
-
-	var status = SlotStatus.Disconnected
-		private set(value) {
-			field = value
-			render()
-		}
+	var config by observed(configInit) { config ->
+		tab.title = config.name
+		onChangeConfig(config)
+	}
 
 	val tab = SlotTab.create()
 	var onActivate: () -> Unit = {}
 	var onClose: () -> Unit = {}
 
 	val panel = SlotPanel.create()
-	var onLogin: suspend () -> Unit = {}
+	var onLogin: suspend (config: SlotConfig) -> Unit = {}
 
 	val route =
 		Router.Route { isCurrent ->
@@ -54,36 +46,29 @@ class SlotInstance(
 		tab.activated.connectLambda { onActivate() }
 		tab.closed.connectLambda { onClose() }
 
-		panel.form.whenReady {
-			panel.form.gameOptions = listOf("Autopelago").map(::GameName)
-			panel.form.nameField.inputText = configInit.name
-		}
-
 		panel.form.onSubmit = { data ->
 			config = SlotConfig(data.name, data.game)
-			status = SlotStatus.Connecting
-
-			try {
-				onLogin()
-				status = SlotStatus.Connected
-			} catch (e: Throwable) {
-				status = SlotStatus.Disconnected
-				throw e
-			}
+			onLogin(config)
 		}
-
-		render()
 	}
 
-	fun render() {
-		tab.title = config.name.ifEmpty { "New Slot" }
+	fun showConnecting() {
+		// TODO("Not yet implemented")
+	}
 
-		panel.router.show(
-			when (status) {
-				SlotStatus.Disconnected -> panel.configRoute
-				SlotStatus.Connecting -> panel.connectingRoute
-				SlotStatus.Connected -> panel.dashboardRoute
-			},
-		)
+	fun showLogin(gameOptions: List<GameName>) {
+		panel.form.nameField.inputText = config.name
+		panel.form.gameOptions = gameOptions
+		panel.router.show(panel.configRoute)
+	}
+
+	fun showLogin(errorMessage: String) {
+		panel.form.nameField.inputText = config.name
+		panel.form.errorMessage = errorMessage
+		panel.router.show(panel.configRoute)
+	}
+
+	fun showDashboard() {
+		panel.router.show(panel.dashboardRoute)
 	}
 }

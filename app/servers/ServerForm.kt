@@ -1,5 +1,6 @@
 package app.servers
 
+import app.helpers.PackedSceneCompanion
 import app.helpers.ensureNode
 import app.helpers.isValidUri
 import app.helpers.observed
@@ -10,10 +11,15 @@ import godot.api.Control
 import godot.api.Label
 import godot.coroutines.launch
 import godot.extension.connectLambda
+import godot.global.GD
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.ensureActive
 
 @Script
 class ServerForm : Control() {
-	var onSubmit: suspend (data: Data) -> String = { "" }
+	companion object : PackedSceneCompanion<ServerForm>("uid://cxp5k3bf7vbbc")
+
+	var onSubmit: suspend (data: Data) -> String? = { null }
 
 	private val addressField by lazy { getFormField("%AddressField") }
 	private val passwordField by lazy { getFormField("%PasswordField") }
@@ -37,6 +43,8 @@ class ServerForm : Control() {
 	)
 
 	override fun _ready() {
+		addressField.inputText = "ws://localhost:38281"
+
 		addressField.submitted.connectLambda { submit() }
 
 		addressField.useValue { address ->
@@ -51,6 +59,11 @@ class ServerForm : Control() {
 		aliasField.submitted.connectLambda { submit() }
 
 		submitButton.pressed.connectLambda { submit() }
+	}
+
+	private fun setErrorMessage(errorMessage: String) {
+		formErrorLabel.text = errorMessage
+		formErrorLabel.visible = errorMessage.isNotEmpty()
 	}
 
 	private fun submit() {
@@ -75,10 +88,17 @@ class ServerForm : Control() {
 					alias = aliasField.value,
 				)
 
-			val errorMessage = onSubmit(data)
-			formErrorLabel.text = errorMessage
-			formErrorLabel.visible = errorMessage.isNotEmpty()
-			isPending = false
+			try {
+				setErrorMessage(onSubmit(data) ?: "")
+			} catch (e: Exception) {
+				setErrorMessage("Something went wrong, try again.")
+				GD.printErr("Failed to submit: $e")
+				if (e is CancellationException) {
+					ensureActive()
+				}
+			} finally {
+				isPending = false
+			}
 		}
 	}
 }
