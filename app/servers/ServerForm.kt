@@ -19,7 +19,11 @@ import kotlinx.coroutines.ensureActive
 class ServerForm : Control() {
 	companion object : PackedSceneCompanion<ServerForm>("uid://cxp5k3bf7vbbc")
 
-	var onSubmit: suspend (data: Data) -> String? = { null }
+	/**
+	 * Callback to make a form submission. Returns an error message to show in case of failure,
+	 * or return an empty string on success
+	 */
+	var onSubmit: suspend (data: Data) -> String = { "" }
 
 	private val addressField by lazy { getFormField("%AddressField") }
 	private val passwordField by lazy { getFormField("%PasswordField") }
@@ -89,7 +93,7 @@ class ServerForm : Control() {
 				)
 
 			try {
-				setErrorMessage(onSubmit(data) ?: "")
+				setErrorMessage(onSubmit(data))
 			} catch (e: Exception) {
 				setErrorMessage("Something went wrong, try again.")
 				GD.printErr("Failed to submit: $e")

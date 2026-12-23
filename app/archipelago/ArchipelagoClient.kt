@@ -1,21 +1,20 @@
 package app.archipelago
 
-import app.helpers.EmittableEvent
 import app.helpers.Event
+import app.helpers.UnitEvent
+import app.helpers.mutableEventOf
+import godot.global.GD
 import io.ktor.client.*
 import io.ktor.client.engine.cio.*
 import io.ktor.client.plugins.*
 import io.ktor.client.plugins.websocket.*
 import io.ktor.serialization.kotlinx.*
 import io.ktor.websocket.*
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.currentCoroutineContext
-import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.channels.ClosedReceiveChannelException
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.json.ClassDiscriminatorMode
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonNamingStrategy
-import java.net.ConnectException
 
 private val socketJson =
 	Json {
@@ -46,65 +45,46 @@ private val httpClient =
 		}
 	}
 
-class ArchipelagoClient private constructor(
+class ArchipelagoClient(
 	val url: String,
 	val password: String,
 	var socket: DefaultClientWebSocketSession,
 ) {
 	val onConnect: Event<IncomingCommand.RoomInfo>
-		field = EmittableEvent()
+		field = mutableEventOf()
 
-	val onDisconnect: Event<Unit>
-		field = EmittableEvent()
+	val onDisconnect: UnitEvent
+		field = mutableEventOf()
 
-	val onLogin: Event<IncomingCommand.Connected>
-		field = EmittableEvent()
+	val onLoginSuccess: Event<IncomingCommand.Connected>
+		field = mutableEventOf()
 
-	val onLoginRefused: Event<IncomingCommand.ConnectionRefused>
-		field = EmittableEvent()
+	val onLoginError: Event<List<String>>
+		field = mutableEventOf()
 
-	sealed interface ConnectionResult
-
-	data class ConnectionSuccess(
-		val client: ArchipelagoClient,
-	) : ConnectionResult
-
-	data class SocketConnectionError(
-		val cause: ConnectException,
-	) : ConnectionResult
-
-	data class UnknownConnectionError(
-		val cause: Throwable,
-	) : ConnectionResult
+	private var disconnectedManually = false
 
 	companion {
 		suspend fun connect(
 			url: String,
 			password: String,
-		): ConnectionResult =
-			runCatching {
-				val socket = httpClient.webSocketSession(url)
-				ConnectionSuccess(ArchipelagoClient(url, password, socket))
-			}.getOrElse { error ->
-				when (error) {
-					is ConnectException -> SocketConnectionError(error)
-					else -> UnknownConnectionError(error)
-				}
-			}
+		): ArchipelagoClient {
+			val socket = httpClient.webSocketSession(url)
+			return ArchipelagoClient(url, password, socket)
+		}
 	}
 
-	suspend fun run() {
-		runCatching {
+	suspend fun receiveCommands() {
+		try {
 			while (true) {
 				val commands = socket.receiveDeserialized<List<IncomingCommand>>()
 				for (command in commands) {
 					handleCommand(command)
 				}
 			}
-		}.onFailure {
-			onDisconnect.emit(Unit)
-			if (it is CancellationException) {
-				currentCoroutineContext().ensureActive()
+		} catch (ex: ClosedReceiveChannelException) {
+			if (!disconnectedManually) {
+				GD.printErr("Error when receiving command: ${ex.message}")
 			}
 		}
 	}
@@ -123,6 +103,11 @@ class ArchipelagoClient private constructor(
 		)
 	}
 
+	suspend fun disconnect() {
+		disconnectedManually = true
+		socket.close()
+	}
+
 	private suspend fun send(
 		command: OutgoingCommand,
 		vararg otherCommands: OutgoingCommand,
@@ -137,11 +122,11 @@ class ArchipelagoClient private constructor(
 			}
 
 			is IncomingCommand.Connected -> {
-				onLogin.emit(command)
+				onLoginSuccess.emit(command)
 			}
 
 			is IncomingCommand.ConnectionRefused -> {
-				onLoginRefused.emit(command)
+				onLoginError.emit(command.errors)
 			}
 
 			else -> {}

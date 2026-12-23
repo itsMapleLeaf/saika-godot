@@ -1,9 +1,7 @@
 package app.slots
 
 import app.archipelago.GameName
-import app.helpers.DisposableBase
-import app.helpers.Router
-import app.helpers.observed
+import app.helpers.*
 import godot.extension.connectLambda
 import kotlinx.serialization.Serializable
 
@@ -29,8 +27,10 @@ class SlotInstance(
 	}
 
 	val tab = SlotTab.create()
-	var onActivate: () -> Unit = {}
-	var onClose: () -> Unit = {}
+	var onActivateTab: () -> Unit = {}
+
+	val onCloseTab: UnitEvent
+		field = mutableEvent()
 
 	val panel = SlotPanel.create()
 	var onLogin: suspend (config: SlotConfig) -> Unit = {}
@@ -43,8 +43,8 @@ class SlotInstance(
 		}
 
 	init {
-		tab.activated.connectLambda { onActivate() }
-		tab.closed.connectLambda { onClose() }
+		tab.activated.connectLambda { onActivateTab() }
+		tab.closed.connectLambda { onCloseTab.emit() }
 
 		panel.form.onSubmit = { data ->
 			config = SlotConfig(data.name, data.game)

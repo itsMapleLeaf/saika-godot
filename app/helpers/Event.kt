@@ -5,6 +5,8 @@ typealias UnlistenFn = () -> Unit
 
 interface Event<T> {
 	fun listen(listener: EventListener<T>): UnlistenFn
+
+	operator fun invoke(listener: EventListener<T>) = listen(listener)
 }
 
 typealias UnitEvent = Event<Unit>
@@ -27,5 +29,3 @@ fun MutableEvent<Unit>.emit() = emit(Unit)
 fun <T> mutableEventOf() = MutableEvent<T>()
 
 fun mutableEvent() = MutableEvent<Unit>()
-
-fun <T> Event<T>.invoke(listener: EventListener<T>) = listen(listener)

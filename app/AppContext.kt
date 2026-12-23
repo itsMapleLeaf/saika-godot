@@ -13,9 +13,9 @@ import app.slots.SlotTabGroup
 import godot.api.Button
 import godot.api.CanvasItem
 import godot.api.Control
-import godot.coroutines.godotCoroutine
 import godot.extension.connectLambda
 import godot.global.GD
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.serializer
@@ -35,6 +35,7 @@ private val serverFileStore =
 class AppContext(
 	val serverNavItemGroup: GroupNode<SlotTabGroup>,
 	val routePanelGroup: GroupNode<Control>,
+	val coroutineScope: CoroutineScope,
 ) {
 	val servers = disposableListOf<ServerInstance>()
 
@@ -60,11 +61,8 @@ class AppContext(
 		return route
 	}
 
-	suspend fun setupNewServer(config: ServerConfig): ArchipelagoClient.ConnectionResult {
-		val result = ArchipelagoClient.connect(config.address, config.password)
-		if (result !is ArchipelagoClient.ConnectionSuccess) return result
-
-		(val client) = result
+	suspend fun setupNewServer(config: ServerConfig) {
+		val client = ArchipelagoClient.connect(config.address, config.password)
 
 		val server = addServer(config)
 		val slot = server.addSlot(SlotConfig())
@@ -72,6 +70,12 @@ class AppContext(
 		saveSession()
 
 		slot.showConnecting()
+
+		slot.onCloseTab {
+			coroutineScope.launch {
+				client.disconnect()
+			}
+		}
 
 		client.onConnect { (val games) ->
 			slot.showLogin(games)
@@ -89,21 +93,17 @@ class AppContext(
 			)
 		}
 
-		client.onLogin { loginInfo ->
+		client.onLoginSuccess {
 			slot.showDashboard()
 		}
 
-		client.onLoginRefused { (val errors) ->
+		client.onLoginError { errors ->
 			slot.showLogin(
 				errorMessage = "Login refused: ${errors.joinToString()}",
 			)
 		}
 
-		godotCoroutine().launch {
-			client.run()
-		}
-
-		return result
+		coroutineScope.launch { client.receiveCommands() }
 	}
 
 	fun addServer(serverConfig: ServerConfig): ServerInstance {
@@ -129,11 +129,11 @@ class AppContext(
 		routePanelGroup.add(slot.panel)
 		slot.onDispose { slot.panel.queueFree() }
 
-		slot.onActivate = {
+		slot.onActivateTab = {
 			router.show(slot.route)
 		}
 
-		slot.onClose = {
+		slot.onCloseTab {
 			server.removeSlot(slot)
 			if (server.hasNoSlots) servers.remove(server)
 			saveSession()

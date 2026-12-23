@@ -1,6 +1,5 @@
 package app
 
-import app.archipelago.ArchipelagoClient
 import app.helpers.asGroupOf
 import app.helpers.ensureNode
 import app.servers.ServerConfig
@@ -8,19 +7,24 @@ import app.servers.ServerForm
 import app.slots.SlotTabGroup
 import godot.annotation.Script
 import godot.api.Control
-import godot.global.GD
+import godot.coroutines.nodeScope
+import io.ktor.utils.io.*
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
+import java.net.ConnectException
 
 @Script
 class App : Control() {
 	override fun _ready() {
 		val context =
 			AppContext(
+				coroutineScope = nodeScope(),
 				serverNavItemGroup = ensureNode<Control>("%Servers").asGroupOf<SlotTabGroup>(),
 				routePanelGroup = ensureNode<Control>("%RouteContent").asGroupOf<Control>(),
 			)
 
 		ensureNode<ServerForm>("%ServerForm").onSubmit = { data ->
-			val result =
+			try {
 				context.setupNewServer(
 					ServerConfig(
 						address = data.address,
@@ -28,19 +32,20 @@ class App : Control() {
 						alias = data.alias,
 					),
 				)
-
-			when (result) {
-				is ArchipelagoClient.ConnectionSuccess -> {
-					""
+				""
+			} catch (ex: Throwable) {
+				if (ex is CancellationException) {
+					currentCoroutineContext().ensureActive()
 				}
 
-				is ArchipelagoClient.SocketConnectionError -> {
-					"Failed to connect. Check the server address and try again."
-				}
+				when (ex) {
+					is ConnectException -> {
+						"Failed to connect. Check the server address and try again."
+					}
 
-				is ArchipelagoClient.UnknownConnectionError -> {
-					GD.printErr("Unknown error: ${result.cause}")
-					"An unknown error occurred"
+					else -> {
+						"An unknown error occurred"
+					}
 				}
 			}
 		}
