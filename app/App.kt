@@ -1,69 +1,48 @@
 package app
 
-import app.helpers.asGroupOf
-import app.helpers.ensureNode
-import app.servers.ServerConfig
-import app.servers.ServerForm
-import app.slots.SlotTabGroup
 import godot.annotation.Script
 import godot.api.Control
-import godot.coroutines.nodeScope
-import io.ktor.utils.io.*
-import kotlinx.coroutines.currentCoroutineContext
-import kotlinx.coroutines.ensureActive
-import java.net.ConnectException
+import godot.api.WebSocketPeer
+import godot.core.Error
+import godot.global.GD
 
 @Script
 class App : Control() {
+	private val socket = WebSocketPeer()
+	private var isOpen = true
+
 	override fun _ready() {
-		val context =
-			AppContext(
-				coroutineScope = nodeScope(),
-				serverNavItemGroup = ensureNode<Control>("%Servers").asGroupOf<SlotTabGroup>(),
-				routePanelGroup = ensureNode<Control>("%RouteContent").asGroupOf<Control>(),
-			)
+		val result = socket.connectToUrl("ws://localhost:38281")
+		if (result != Error.OK) {
+			GD.pushError("Failed to connect")
+		}
+	}
 
-		ensureNode<ServerForm>("%ServerForm").onSubmit = { data ->
-			try {
-				context.setupNewServer(
-					ServerConfig(
-						address = data.address,
-						password = data.password,
-						alias = data.alias,
-					),
-				)
-				""
-			} catch (ex: Throwable) {
-				if (ex is CancellationException) {
-					currentCoroutineContext().ensureActive()
-				}
+	override fun _process(delta: Double) {
+		if (isOpen) {
+			socket.poll()
+		}
+		
+		when (socket.getReadyState()) {
+			WebSocketPeer.State.CONNECTING -> {
+			}
 
-				when (ex) {
-					is ConnectException -> {
-						"Failed to connect. Check the server address and try again."
-					}
-
-					else -> {
-						"An unknown error occurred"
-					}
+			WebSocketPeer.State.OPEN -> {
+				while (socket.getAvailablePacketCount() > 0) {
+					val packetText = socket.getPacket().getStringFromUtf8()
+// 					val data = JSON.parseString(packetText)
+					GD.print("Data from server: $packetText")
 				}
 			}
-		}
 
-		with(context) {
-			val newServerRoute =
-				mainRoute(
-					button = ensureNode("%NewServerButton"),
-					content = ensureNode("%NewServer"),
-				)
+			WebSocketPeer.State.CLOSING -> {
+			}
 
-			mainRoute(
-				button = ensureNode("%SettingsButton"),
-				content = ensureNode("%Settings"),
-			)
-
-			restoreSession()
-			router.show(newServerRoute)
+			WebSocketPeer.State.CLOSED -> {
+				val code = socket.getCloseCode()
+				GD.print("Socket closed with code $code")
+				isOpen = false
+			}
 		}
 	}
 }
