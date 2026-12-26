@@ -9,6 +9,18 @@
         </option>
         <option name="executable">
           <ExecutableSnapshot>
+            <option name="id" value="runConfig:Gradle.saika-godot [build]" />
+          </ExecutableSnapshot>
+        </option>
+      </ExecutableRowSnapshot>
+      <ExecutableRowSnapshot>
+        <option name="condition">
+          <ConditionSnapshot>
+            <option name="type" value="afterPreviousFinished" />
+          </ConditionSnapshot>
+        </option>
+        <option name="executable">
+          <ExecutableSnapshot>
             <option name="id" value="runConfig:Godot.Run in Godot Editor" />
           </ExecutableSnapshot>
         </option>
