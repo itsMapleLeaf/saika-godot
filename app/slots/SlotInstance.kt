@@ -20,14 +20,15 @@ enum class SlotStatus {
 class SlotInstance(
 	configInit: SlotConfig,
 ) : DisposableBase() {
-	var onChangeConfig: (config: SlotConfig) -> Unit = {}
-	var config by observed(configInit) { config ->
-		tab.title = config.name
-		onChangeConfig(config)
-	}
+	val config =
+		observableOf(configInit) { config ->
+			tab.title = config.name
+		}
 
 	val tab = SlotTab.create()
-	var onActivateTab: () -> Unit = {}
+
+	val onActivateTab: UnitEvent
+		field = mutableEvent()
 
 	val onCloseTab: UnitEvent
 		field = mutableEvent()
@@ -43,12 +44,12 @@ class SlotInstance(
 		}
 
 	init {
-		tab.activated.connectLambda { onActivateTab() }
+		tab.activated.connectLambda { onActivateTab.emit() }
 		tab.closed.connectLambda { onCloseTab.emit() }
 
 		panel.form.onSubmit = { data ->
-			config = SlotConfig(data.name, data.game)
-			onLogin(config)
+			config.value = SlotConfig(data.name, data.game)
+			onLogin(config.value)
 		}
 	}
 
@@ -57,13 +58,13 @@ class SlotInstance(
 	}
 
 	fun showLogin(gameOptions: List<GameName>) {
-		panel.form.nameField.inputText = config.name
+		panel.form.nameField.inputText = config.value.name
 		panel.form.gameOptions = gameOptions
 		panel.router.show(panel.configRoute)
 	}
 
 	fun showLogin(errorMessage: String) {
-		panel.form.nameField.inputText = config.name
+		panel.form.nameField.inputText = config.value.name
 		panel.form.errorMessage = errorMessage
 		panel.router.show(panel.configRoute)
 	}

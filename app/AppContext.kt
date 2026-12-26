@@ -129,7 +129,7 @@ class AppContext(
 		routePanelGroup.add(slot.panel)
 		slot.onDispose { slot.panel.queueFree() }
 
-		slot.onActivateTab = {
+		slot.onActivateTab {
 			router.show(slot.route)
 		}
 
@@ -139,7 +139,7 @@ class AppContext(
 			saveSession()
 		}
 
-		slot.onChangeConfig = {
+		slot.config.onChange {
 			saveSession()
 		}
 	}

@@ -41,7 +41,7 @@ class ServerInstance(
 				address = address,
 				password = password,
 				alias = alias,
-				slots = slots.map { it.config },
+				slots = slots.map { it.config.value },
 			)
 
 	init {

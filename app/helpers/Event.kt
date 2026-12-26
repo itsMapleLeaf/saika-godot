@@ -29,3 +29,26 @@ fun MutableEvent<Unit>.emit() = emit(Unit)
 fun <T> mutableEventOf() = MutableEvent<T>()
 
 fun mutableEvent() = MutableEvent<Unit>()
+
+class Observable<T>(
+	initialValue: T,
+	handleChange: EventListener<T>? = null,
+) {
+	val onChange: Event<T>
+		field = mutableEventOf()
+
+	var value = initialValue
+		set(value) {
+			field = value
+			onChange.emit(value)
+		}
+
+	init {
+		if (handleChange != null) onChange(handleChange)
+	}
+}
+
+fun <T> observableOf(
+	initialValue: T,
+	handleChange: EventListener<T>? = null,
+) = Observable(initialValue, handleChange)
