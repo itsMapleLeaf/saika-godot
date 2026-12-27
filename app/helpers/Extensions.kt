@@ -60,10 +60,13 @@ fun isValidUri(text: String) =
 		false
 	}
 
-
 fun <T> T?.requireNotNull(): T = requireNotNull(this)
 
+fun <T> T?.requireNotNull(lazyMessage: () -> String): T = requireNotNull(this, lazyMessage)
+
 fun <T> T?.checkNotNull(): T = checkNotNull(this)
+
+fun <T> T?.checkNotNull(lazyMessage: () -> String): T = checkNotNull(this, lazyMessage)
 
 /**
  * Simpler version of [Delegates.observable]
