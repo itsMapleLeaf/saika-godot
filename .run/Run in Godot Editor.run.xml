@@ -5,6 +5,7 @@
     <option name="scene" />
     <method v="2">
       <option name="GodotImportBeforeRunTask" enabled="true" />
+      <option name="RunConfigurationTask" enabled="true" run_configuration_name="saika-godot [build]" run_configuration_type="GradleRunConfiguration" />
     </method>
   </configuration>
 </component>
