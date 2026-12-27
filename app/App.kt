@@ -10,96 +10,128 @@ import godot.api.Control
 import godot.api.LineEdit
 import godot.extension.connectLambda
 import godot.global.GD
-import kotlin.reflect.KMutableProperty0
 
 @Script
 class App : Control() {
 	private val socket = ArchipelagoSocket().also(::addChild)
 
-	private var address = ""
-	private var password = ""
-	private var slotName = ""
-	private var gameId = ""
+	private lateinit var addressInput: LineEdit
+	private lateinit var passwordInput: LineEdit
+	private lateinit var slotInput: LineEdit
+	private lateinit var gameInput: LineEdit
+	private lateinit var submitButton: Button
+
+	private var authState: AuthState = AuthState.Disconnected
+
+	private sealed interface AuthState {
+		object Disconnected : AuthState
+
+		class Connected(
+			val room: RoomInfoPacket,
+		) : AuthState
+
+		object Authenticated : AuthState
+	}
 
 	override fun _ready() {
-		setupSocket()
-		setupForm()
-	}
-
-	private fun setupForm() {
-		fun setupInput(
-			path: String,
-			property: KMutableProperty0<String>,
-		) = getNodeChecked<LineEdit>(path).apply {
-			property.set(text)
-			textChanged.connectLambda { text -> property.set(text) }
-			textSubmitted.connectLambda { submit() }
-		}
-
-		setupInput("%AddressInput", ::address)
-		setupInput("%PasswordInput", ::password)
-		setupInput("%SlotInput", ::slotName)
-		setupInput("%GameInput", ::gameId)
-
-		getNodeChecked<Button>("%ConnectButton").apply {
-			pressed.connectLambda {
-				submit()
+		fun LineEdit.submitOnEnter() =
+			apply {
+				textSubmitted.connectLambda {
+					submit()
+				}
 			}
-		}
-	}
+		
+		addressInput =
+			getNodeChecked<LineEdit>("%AddressInput")
+				.submitOnEnter()
 
-	private fun submit() {
-		socket.connect(address.parseSimpleAddressInput())
-	}
+		passwordInput =
+			getNodeChecked<LineEdit>("%PasswordInput")
+				.submitOnEnter()
 
-	private fun setupSocket() {
+		slotInput =
+			getNodeChecked<LineEdit>("%SlotInput")
+				.submitOnEnter()
+
+		gameInput =
+			getNodeChecked<LineEdit>("%GameInput")
+				.submitOnEnter()
+
+		submitButton =
+			getNodeChecked<Button>("%ConnectButton").apply {
+				pressed.connectLambda {
+					submit()
+				}
+			}
+
 		socket.onConnected {
 			GD.print("Connected")
 		}
 
 		socket.onConnectFailed {
 			GD.printErr("Failed to connect")
+			authState = AuthState.Disconnected
+			updateView()
 		}
 
 		socket.onClosed {
 			GD.print("Socket closed")
+			authState = AuthState.Disconnected
+			updateView()
 		}
 
 		socket.onPacket { packet ->
 			GD.print("Received packet: $packet")
+			handleSocketPacket(packet)
+		}
 
-			when (packet) {
-				is RoomInfoPacket -> {
-					socket.send(
-						ConnectPacket(
-							name = slotName,
-							game = GameName(gameId),
-						),
-					)
-				}
+		updateView()
+	}
 
-				is ConnectedPacket -> {}
+	private fun submit() {
+		when (authState) {
+			AuthState.Disconnected -> connect()
+			is AuthState.Connected -> login()
+			AuthState.Authenticated -> error("Can't submit while authenticated")
+		}
+	}
 
-				is ConnectionRefusedPacket -> {}
+	private fun connect() {
+		val address = addressInput.text.parseSimpleAddressInput()
+		socket.connect(address.parseSimpleAddressInput())
+	}
 
-				is InvalidPacket -> {}
+	private fun login() {
+		val password = passwordInput.text
+		val slotName = slotInput.text
+		val gameId = gameInput.text
 
-				is PrintJSONPacket -> {}
+		socket.send(
+			ConnectPacket(
+				name = slotName,
+				game = GameName(gameId),
+				password = password,
+			),
+		)
+	}
 
-				is ReceivedItemsPacket -> {}
-
-				is BouncedPacket -> {}
-
-				is DataPackagePacket -> {}
-
-				is LocationInfoPacket -> {}
-
-				is RetrievedPacket -> {}
-
-				is RoomUpdatePacket -> {}
-
-				is SetReplyPacket -> {}
+	private fun updateView() {
+		when (val state = authState) {
+			AuthState.Disconnected -> {
+				gameInput.visible = false
+				slotInput.visible = false
+				passwordInput.visible = false
+				submitButton.text = "Connect"
 			}
+
+			is AuthState.Connected -> {
+				gameInput.visible = true
+				slotInput.visible = true
+				passwordInput.visible = state.room.password
+				submitButton.text = "Login"
+			}
+
+			AuthState.Authenticated -> {}
 		}
 	}
 
@@ -132,5 +164,36 @@ class App : Control() {
 		}
 
 		return result
+	}
+
+	private fun handleSocketPacket(packet: IncomingPacket) {
+		when (packet) {
+			is RoomInfoPacket -> {
+				authState = AuthState.Connected(room = packet)
+				updateView()
+			}
+
+			is ConnectedPacket -> {}
+
+			is ConnectionRefusedPacket -> {}
+
+			is InvalidPacket -> {}
+
+			is PrintJSONPacket -> {}
+
+			is ReceivedItemsPacket -> {}
+
+			is BouncedPacket -> {}
+
+			is DataPackagePacket -> {}
+
+			is LocationInfoPacket -> {}
+
+			is RetrievedPacket -> {}
+
+			is RoomUpdatePacket -> {}
+
+			is SetReplyPacket -> {}
+		}
 	}
 }
