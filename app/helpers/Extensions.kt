@@ -75,3 +75,5 @@ fun <T> observed(
 	initialValue: T,
 	onChange: (newValue: T) -> Unit,
 ) = Delegates.observable(initialValue) { _, _, newValue -> onChange(newValue) }
+
+fun String.removeWhiteSpace() = replace(Regex("""\s+"""), "")

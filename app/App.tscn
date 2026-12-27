@@ -27,6 +27,7 @@ layout_mode = 2
 [node name="AddressInput" type="LineEdit" parent="VBoxContainer/VBoxContainer" unique_id=1201777913]
 unique_name_in_owner = true
 layout_mode = 2
+text = "localhost"
 placeholder_text = "Address"
 
 [node name="PasswordInput" type="LineEdit" parent="VBoxContainer/VBoxContainer" unique_id=81762982]
@@ -37,11 +38,13 @@ placeholder_text = "Password"
 [node name="SlotInput" type="LineEdit" parent="VBoxContainer/VBoxContainer" unique_id=1715658372]
 unique_name_in_owner = true
 layout_mode = 2
+text = "Luna"
 placeholder_text = "Slot"
 
 [node name="GameInput" type="LineEdit" parent="VBoxContainer/VBoxContainer" unique_id=529170452]
 unique_name_in_owner = true
 layout_mode = 2
+text = "Autopelago"
 placeholder_text = "Game"
 
 [node name="ConnectButton" type="Button" parent="VBoxContainer" unique_id=1921780791]
