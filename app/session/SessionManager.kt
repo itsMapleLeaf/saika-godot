@@ -1,6 +1,6 @@
 package app.session
 
-import app.archipelago.Client
+import app.archipelago.v1.Client
 import app.helpers.JsonFileAccessStore
 import app.helpers.Router
 import app.ui.Tab

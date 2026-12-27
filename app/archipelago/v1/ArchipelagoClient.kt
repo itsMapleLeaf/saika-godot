@@ -1,5 +1,7 @@
-package app.archipelago
+package app.archipelago.v1
 
+import app.archipelago.types.GameName
+import app.archipelago.types.ItemsHandling
 import app.helpers.Event
 import app.helpers.UnitEvent
 import app.helpers.mutableEventOf

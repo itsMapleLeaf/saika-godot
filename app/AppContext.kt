@@ -1,6 +1,6 @@
 package app
 
-import app.archipelago.ArchipelagoClient
+import app.archipelago.v1.ArchipelagoClient
 import app.helpers.GroupNode
 import app.helpers.JsonFileAccessStore
 import app.helpers.Router

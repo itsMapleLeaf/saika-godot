@@ -1,6 +1,6 @@
 package app.slots
 
-import app.archipelago.GameName
+import app.archipelago.types.GameName
 import kotlinx.serialization.Serializable
 
 @Serializable

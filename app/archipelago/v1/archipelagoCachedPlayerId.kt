@@ -1,4 +1,4 @@
-package app.archipelago
+package app.archipelago.v1
 
 import godot.global.GD
 import kotlinx.io.files.Path

@@ -1,5 +1,6 @@
-package app.archipelago
+package app.archipelago.v1
 
+import app.archipelago.types.*
 import app.helpers.invert
 import app.helpers.suspendDeferScope
 import godot.annotation.Script

@@ -1,5 +1,6 @@
-package app.archipelago
+package app.archipelago.v1
 
+import app.archipelago.types.*
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonElement

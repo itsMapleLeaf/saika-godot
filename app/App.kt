@@ -1,6 +1,7 @@
 package app
 
-import app.archipelago.GameName
+import app.archipelago.ArchipelagoSocket
+import app.archipelago.types.*
 import app.helpers.getNodeChecked
 import app.helpers.removeWhiteSpace
 import godot.annotation.Script
