@@ -29,6 +29,22 @@ inline fun <reified T : Node> Node.ensureNode(nodePath: String): T {
 		)
 }
 
+inline fun <reified N : Node> Node.getNodeChecked(path: String): N {
+	val node =
+		getNode(path).checkNotNull {
+			"Failed to find node at path \"$path\""
+		}
+
+	check(node is N) {
+		"""
+		Expected node at path "$path" to be "${N::class.simpleName}",
+		found "${node::class.simpleName}"
+		""".trimIndent()
+	}
+
+	return node
+}
+
 inline fun <reified T : Node> Node.lazyEnsureNode(nodePath: String) =
 	lazy {
 		ensureNode<T>(nodePath)
