@@ -211,12 +211,12 @@ class KtSignal<Data>(
 	}
 }
 
-fun <Data> ktSignal() = KtSignal<Data>()
+fun <Data> ktSignalOf() = KtSignal<Data>()
 
-fun <Data> Node.ktSignal() = KtSignal<Data>(this)
+fun <Data> Node.ktSignalOf() = KtSignal<Data>(this)
 
-fun ktSignal0() = KtSignal<Unit>()
+fun ktSignal() = KtSignal<Unit>()
 
-fun Node.ktSignal0() = KtSignal<Unit>(this)
+fun Node.ktSignal() = KtSignal<Unit>(this)
 
 fun KtSignal<Unit>.emit() = emit(Unit)

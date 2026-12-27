@@ -4,7 +4,7 @@ import app.archipelago.types.IncomingPacket
 import app.archipelago.types.OutgoingPacket
 import app.helpers.emit
 import app.helpers.ktSignal
-import app.helpers.ktSignal0
+import app.helpers.ktSignalOf
 import godot.annotation.Script
 import godot.api.Node
 import godot.coroutines.launch
@@ -28,10 +28,10 @@ private val socketJson =
 
 @Script
 class ArchipelagoSocket : Node() {
-	val onConnected = ktSignal0()
-	val onConnectFailed = ktSignal0()
-	val onClosed = ktSignal0()
-	val onPacket = ktSignal<IncomingPacket>()
+	val onConnected = ktSignal()
+	val onConnectFailed = ktSignal()
+	val onClosed = ktSignal()
+	val onPacket = ktSignalOf<IncomingPacket>()
 
 	private val client =
 		HttpClient(CIO) {
