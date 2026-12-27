@@ -180,3 +180,43 @@ val InputEvent.keyPressed: Key?
 		} else {
 			null
 		}
+
+typealias KtSignalListener<Data> = (Data) -> Unit
+typealias KtSignalUnsubscribe = () -> Unit
+
+/**
+ * Simple replacement for Godot signals,
+ * which don't support Kotlin native objects and structures
+ */
+class KtSignal<Data>(
+	node: Node? = null,
+) {
+	private val listeners = mutableSetOf<KtSignalListener<Data>>()
+
+	init {
+		node?.treeExited?.connectLambda {
+			listeners.clear()
+		}
+	}
+
+	fun listen(listener: KtSignalListener<Data>): KtSignalUnsubscribe {
+		listeners.add(listener)
+		return { listeners.remove(listener) }
+	}
+
+	operator fun invoke(listener: KtSignalListener<Data>): KtSignalUnsubscribe = listen(listener)
+
+	fun emit(data: Data) {
+		for (fn in listeners) fn(data)
+	}
+}
+
+fun <Data> ktSignal() = KtSignal<Data>()
+
+fun <Data> Node.ktSignal() = KtSignal<Data>(this)
+
+fun ktSignal0() = KtSignal<Unit>()
+
+fun Node.ktSignal0() = KtSignal<Unit>(this)
+
+fun KtSignal<Unit>.emit() = emit(Unit)
