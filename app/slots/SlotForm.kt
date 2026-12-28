@@ -1,6 +1,6 @@
 package app.slots
 
-import app.archipelago.types.GameName
+import app.archipelago.GameName
 import app.helpers.PackedSceneCompanion
 import app.helpers.ensureNode
 import app.helpers.isKeyPressed

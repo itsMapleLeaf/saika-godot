@@ -1,6 +1,6 @@
 package app.archipelago.v1
 
-import app.archipelago.types.*
+import app.archipelago.*
 import app.helpers.IntEnum
 import kotlinx.serialization.EncodeDefault
 import kotlinx.serialization.SerialName

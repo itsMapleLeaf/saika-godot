@@ -1,4 +1,4 @@
-package app.archipelago.types
+package app.archipelago
 
 import godot.common.extensions.convertToTitleCase
 import kotlinx.serialization.SerialName

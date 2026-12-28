@@ -1,6 +1,6 @@
 package app.slots
 
-import app.archipelago.types.GameName
+import app.archipelago.GameName
 import app.helpers.*
 import godot.extension.connectLambda
 import kotlinx.serialization.Serializable

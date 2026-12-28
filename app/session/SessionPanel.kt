@@ -1,7 +1,7 @@
 package app.session
 
-import app.archipelago.types.ItemId
-import app.archipelago.types.LocationId
+import app.archipelago.ItemId
+import app.archipelago.LocationId
 import app.archipelago.v1.Client
 import app.archipelago.v1.ConnectionStatus
 import app.archipelago.v1.IncomingCommand

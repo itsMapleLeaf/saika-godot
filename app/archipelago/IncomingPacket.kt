@@ -1,4 +1,4 @@
-package app.archipelago.types
+package app.archipelago
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable

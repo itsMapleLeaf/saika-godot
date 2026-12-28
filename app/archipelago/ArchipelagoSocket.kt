@@ -1,7 +1,5 @@
 package app.archipelago
 
-import app.archipelago.types.IncomingPacket
-import app.archipelago.types.OutgoingPacket
 import app.helpers.emit
 import app.helpers.ktSignal
 import app.helpers.ktSignalOf
@@ -14,6 +12,7 @@ import io.ktor.client.engine.cio.*
 import io.ktor.client.plugins.websocket.*
 import io.ktor.serialization.kotlinx.*
 import io.ktor.websocket.*
+import kotlinx.coroutines.NonCancellable
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonNamingStrategy
 import java.net.ConnectException
@@ -27,7 +26,9 @@ private val socketJson =
 	}
 
 @Script
-class ArchipelagoSocket : Node() {
+class ArchipelagoSocket(
+	val url: String,
+) : Node() {
 	val onConnected = ktSignal()
 	val onConnectFailed = ktSignal()
 	val onClosed = ktSignal()
@@ -45,14 +46,10 @@ class ArchipelagoSocket : Node() {
 			}
 		}
 
-	private var isActive = false
 	private var currentSocket: DefaultClientWebSocketSession? = null
+	private var wasYeeted = false
 
-	fun connect(url: String) {
-		check(!isActive) { "Connection already active" }
-
-		isActive = true
-
+	override fun _ready() {
 		// job is automatically canceled when node exits the tree,
 		// which then closes the socket
 		launch {
@@ -67,7 +64,7 @@ class ArchipelagoSocket : Node() {
 
 			currentSocket = socket
 			onConnected.emit()
-
+			
 			while (true) {
 				val packets = socket.receiveDeserialized<List<IncomingPacket>>()
 				for (packet in packets) {
@@ -75,13 +72,17 @@ class ArchipelagoSocket : Node() {
 				}
 			}
 		}.invokeOnCompletion { ex ->
+			// prevent unnecessary logging and closing steps
+			if (wasYeeted) {
+				return@invokeOnCompletion
+			}
+
 			if (ex != null) {
 				GD.printErr("Job completed with exception: $ex")
 			}
 
 			if (currentSocket != null) {
 				currentSocket = null
-				isActive = false
 				onClosed.emit()
 			}
 		}
@@ -90,6 +91,15 @@ class ArchipelagoSocket : Node() {
 	fun send(vararg packets: OutgoingPacket) {
 		launch {
 			currentSocket?.sendSerialized(packets.toList())
+		}
+	}
+
+	fun yeet() {
+		wasYeeted = true
+		launch(NonCancellable) {
+			currentSocket?.close()
+		}.invokeOnCompletion {
+			queueFree()
 		}
 	}
 }

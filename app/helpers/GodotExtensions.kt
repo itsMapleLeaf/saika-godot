@@ -2,6 +2,7 @@ package app.helpers
 
 import godot.api.*
 import godot.core.Key
+import godot.core.asCallable
 import godot.core.asNodePath
 import godot.core.asStringName
 import godot.coroutines.await
@@ -83,7 +84,7 @@ inline fun <V, reified N : Node> Node.nodeProperty(
 	crossinline getFallback: () -> V,
 ) = nodeProperty(
 	targetProperty,
-	{ requireNotNull(getNodeAs(nodePath)) },
+	{ requireNotNull(getNodeAs<N>(nodePath)) },
 	getFallback,
 )
 
@@ -182,41 +183,50 @@ val InputEvent.keyPressed: Key?
 		}
 
 typealias KtSignalListener<Data> = (Data) -> Unit
-typealias KtSignalUnsubscribe = () -> Unit
+typealias KtSignalDispose = () -> Unit
 
 /**
  * Simple replacement for Godot signals,
  * which don't support Kotlin native objects and structures
  */
 class KtSignal<Data>(
-	node: Node? = null,
+	owner: Node,
 ) {
 	private val listeners = mutableSetOf<KtSignalListener<Data>>()
 
 	init {
-		node?.treeExited?.connectLambda {
+		owner.treeExited.connectLambda {
 			listeners.clear()
 		}
 	}
 
-	fun listen(listener: KtSignalListener<Data>): KtSignalUnsubscribe {
+	fun listenUnbound(listener: KtSignalListener<Data>): KtSignalDispose {
 		listeners.add(listener)
 		return { listeners.remove(listener) }
 	}
 
-	operator fun invoke(listener: KtSignalListener<Data>): KtSignalUnsubscribe = listen(listener)
+	context(listenerNode: Node)
+	fun listen(listener: KtSignalListener<Data>): KtSignalDispose {
+		val dispose = listenUnbound(listener)
+		listenerNode.treeExiting.connect(dispose.asCallable())
+		return dispose
+	}
+
+	context(node: Node)
+	operator fun invoke(listener: KtSignalListener<Data>): KtSignalDispose = listen(listener)
 
 	fun emit(data: Data) {
 		for (fn in listeners) fn(data)
 	}
 }
 
-fun <Data> ktSignalOf() = KtSignal<Data>()
-
 fun <Data> Node.ktSignalOf() = KtSignal<Data>(this)
-
-fun ktSignal() = KtSignal<Unit>()
 
 fun Node.ktSignal() = KtSignal<Unit>(this)
 
 fun KtSignal<Unit>.emit() = emit(Unit)
+
+context(node: Node)
+fun KtSignalDispose.disposeOnExit() {
+	node.treeExiting.connectLambda { invoke() }
+}

@@ -7,6 +7,8 @@ import kotlinx.serialization.descriptors.PrimitiveSerialDescriptor
 import kotlinx.serialization.encoding.Decoder
 import kotlinx.serialization.encoding.Encoder
 import java.net.URI
+import kotlin.contracts.ExperimentalContracts
+import kotlin.contracts.contract
 import kotlin.math.roundToInt
 import kotlin.properties.Delegates
 import kotlin.random.Random
@@ -60,13 +62,37 @@ fun isValidUri(text: String) =
 		false
 	}
 
-fun <T> T?.requireNotNull(): T = requireNotNull(this)
+/**
+ * Extension version of [requireNotNull]
+ */
+@OptIn(ExperimentalContracts::class)
+fun <T> T?.requireNotNull(lazyMessage: (() -> String)? = null): T {
+	contract {
+		returns() implies (this@requireNotNull != null)
+	}
 
-fun <T> T?.requireNotNull(lazyMessage: () -> String): T = requireNotNull(this, lazyMessage)
+	return if (lazyMessage != null) {
+		requireNotNull(this, lazyMessage)
+	} else {
+		requireNotNull(this)
+	}
+}
 
-fun <T> T?.checkNotNull(): T = checkNotNull(this)
+/**
+ * Extension version of [checkNotNull]
+ */
+@OptIn(ExperimentalContracts::class)
+fun <T> T?.checkNotNull(lazyMessage: (() -> String)? = null): T {
+	contract {
+		returns() implies (this@checkNotNull != null)
+	}
 
-fun <T> T?.checkNotNull(lazyMessage: () -> String): T = checkNotNull(this, lazyMessage)
+	return if (lazyMessage != null) {
+		checkNotNull(this, lazyMessage)
+	} else {
+		checkNotNull(this)
+	}
+}
 
 /**
  * Simpler version of [Delegates.observable]
