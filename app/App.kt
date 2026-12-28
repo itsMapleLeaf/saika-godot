@@ -89,7 +89,7 @@ class App : Control() {
 
 					launch {
 						login(context, password, slot, game)
-						showDashboard(context)
+						showTracker(context)
 					}.invokeOnCompletion {
 						form.pending = false
 					}
@@ -97,7 +97,7 @@ class App : Control() {
 			}
 	}
 
-	private fun showDashboard(context: ArchipelagoSocketContext) {
+	private fun showTracker(context: ArchipelagoSocketContext) {
 		// TODO: extract all this stuff to a standalone scene, probably
 
 		val disconnectButton =
@@ -125,7 +125,7 @@ class App : Control() {
 		
 		currentView =
 			VBoxContainer().apply {
-				addChild(Label().apply { text = "Dashboard!" })
+				addChild(Label().apply { text = "Tracker!" })
 				addChild(
 					HBoxContainer().apply {
 						addChild(disconnectButton)
