@@ -2,7 +2,7 @@ package app.archipelago.v1
 
 import app.archipelago.*
 import app.helpers.invert
-import app.helpers.suspendDeferScope
+import app.helpers.withDeferSuspending
 import godot.annotation.Script
 import godot.coroutines.GodotDispatchers
 import godot.coroutines.godotCoroutine
@@ -165,7 +165,8 @@ class Client(
 	): String {
 		val defaultName = "Location $locationId"
 		val playerSlotInfo = slotInfo[playerSlot] ?: return defaultName
-		return dataPackages[playerSlotInfo.game]?.locationNamesById[locationId] ?: defaultName
+		return dataPackages[playerSlotInfo.game]?.locationNamesById[locationId]
+			?: defaultName
 	}
 
 	fun isLocationReachable(locationId: LocationId): Boolean {
@@ -404,7 +405,8 @@ class Client(
 						"hints not found at key $hintsKey; all keys: ${command.keys.keys}",
 					)
 
-				val receivedHints = socketJson.decodeFromJsonElement<List<Hint>>(hintArrayElement)
+				val receivedHints =
+					socketJson.decodeFromJsonElement<List<Hint>>(hintArrayElement)
 				hints.addAll(receivedHints)
 			}
 
@@ -449,7 +451,7 @@ class Client(
 			)
 
 		val output =
-			suspendDeferScope {
+			withDeferSuspending {
 				val outputFile =
 					withContext(Dispatchers.IO) {
 						Files.createTempFile("universal-tracker-", ".log").toFile()

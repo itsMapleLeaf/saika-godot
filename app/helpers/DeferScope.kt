@@ -15,7 +15,7 @@ class DeferScope(
 	}
 }
 
-inline fun <T> deferScope(crossinline block: DeferScope.() -> T): T {
+inline fun <T> withDefer(crossinline block: DeferScope.() -> T): T {
 	val tasks = mutableListOf<() -> Unit>()
 	var bodyException: Exception? = null
 
@@ -55,7 +55,9 @@ class SuspendDeferScope(
 	}
 }
 
-suspend inline fun <T> suspendDeferScope(crossinline block: suspend SuspendDeferScope.() -> T): T {
+suspend inline fun <T> withDeferSuspending(
+	crossinline block: suspend SuspendDeferScope.() -> T,
+): T {
 	val tasks = mutableListOf<suspend () -> Unit>()
 	var bodyException: Exception? = null
 

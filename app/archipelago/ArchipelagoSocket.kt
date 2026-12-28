@@ -1,8 +1,5 @@
 package app.archipelago
 
-import app.helpers.emit
-import app.helpers.ktSignal
-import app.helpers.ktSignalOf
 import godot.annotation.Script
 import godot.api.Node
 import godot.coroutines.launch
@@ -12,10 +9,15 @@ import io.ktor.client.engine.cio.*
 import io.ktor.client.plugins.websocket.*
 import io.ktor.serialization.kotlinx.*
 import io.ktor.websocket.*
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.TimeoutCancellationException
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.channels.ReceiveChannel
+import kotlinx.coroutines.withTimeout
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonNamingStrategy
-import java.net.ConnectException
+import kotlin.time.Duration
 
 private val socketJson =
 	Json {
@@ -29,11 +31,6 @@ private val socketJson =
 class ArchipelagoSocket(
 	val url: String,
 ) : Node() {
-	val onConnected = ktSignal()
-	val onConnectionFailed = ktSignal()
-	val onClosed = ktSignal()
-	val onPacket = ktSignalOf<IncomingPacket>()
-
 	private val client =
 		HttpClient(CIO) {
 			install(WebSockets.Plugin) {
@@ -47,11 +44,27 @@ class ArchipelagoSocket(
 		}
 
 	private var currentSocket: DefaultClientWebSocketSession? = null
-	private var wasYeeted = false
+
+	val events: ReceiveChannel<Events>
+		field = Channel()
+
+	sealed interface Events {
+		object Connected : Events
+
+		object ConnectionFailed : Events
+
+		object Closed : Events
+
+		class Packet(
+			val packet: IncomingPacket,
+		) : Events
+	}
+
+	class ConnectException(
+		message: String,
+	) : Exception(message)
 
 	override fun _ready() {
-		var failed = false
-
 		// job is automatically canceled when node exits the tree,
 		// which then closes the socket
 		launch {
@@ -60,33 +73,23 @@ class ArchipelagoSocket(
 					client.webSocketSession(url)
 				} catch (ex: ConnectException) {
 					GD.printErr("Connection failed: $ex")
-					failed = true
-					onConnectionFailed.emit()
+					events.send(Events.ConnectionFailed)
 					return@launch
 				}
 
-			currentSocket = socket
-			onConnected.emit()
-			
-			while (true) {
-				val packets = socket.receiveDeserialized<List<IncomingPacket>>()
-				for (packet in packets) {
-					onPacket.emit(packet)
+			try {
+				currentSocket = socket
+				events.send(Events.Connected)
+
+				while (true) {
+					val packets = socket.receiveDeserialized<List<IncomingPacket>>()
+					for (packet in packets) {
+						events.send(Events.Packet(packet))
+					}
 				}
-			}
-		}.invokeOnCompletion { ex ->
-			// prevent unnecessary logging and closing steps
-			if (wasYeeted || failed) {
-				return@invokeOnCompletion
-			}
-
-			if (ex != null) {
-				GD.printErr("Job completed with exception: $ex")
-			}
-
-			if (currentSocket != null) {
+			} finally {
+				events.send(Events.Closed)
 				currentSocket = null
-				onClosed.emit()
 			}
 		}
 	}
@@ -97,12 +100,50 @@ class ArchipelagoSocket(
 		}
 	}
 
+	suspend fun tryReceivePacket(): IncomingPacket {
+		while (true) {
+			when (val event = events.receive()) {
+				is Events.ConnectionFailed -> {
+					throw ConnectException("Connection failed")
+				}
+
+				Events.Closed -> {
+					throw ConnectException("Connection closed after opening")
+				}
+
+				is Events.Packet -> {
+					return event.packet
+				}
+
+				else -> {}
+			}
+		}
+	}
+
+	suspend inline fun <reified T : IncomingPacket> tryReceivePacketOf(): T {
+		while (true) {
+			val packet = tryReceivePacket()
+			if (packet is T) return packet
+		}
+	}
+
 	fun yeet() {
-		wasYeeted = true
+		events.cancel()
 		launch(NonCancellable) {
 			currentSocket?.close()
 		}.invokeOnCompletion {
 			queueFree()
 		}
 	}
+
+	suspend fun <T> withTimeoutYeeted(
+		duration: Duration,
+		block: suspend CoroutineScope.() -> T,
+	): T =
+		try {
+			withTimeout(duration, block)
+		} catch (e: TimeoutCancellationException) {
+			yeet()
+			throw e
+		}
 }

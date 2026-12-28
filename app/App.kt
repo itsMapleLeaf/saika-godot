@@ -1,23 +1,22 @@
 package app
 
 import app.archipelago.*
-import app.helpers.KtSignalUnlisten
-import app.helpers.ktSignalScope
 import app.helpers.removeWhiteSpace
 import godot.annotation.Script
 import godot.api.*
-import godot.coroutines.launch
 import godot.extension.connectLambda
-import godot.global.GD
-import kotlinx.coroutines.suspendCancellableCoroutine
-import kotlin.coroutines.resume
-import kotlin.coroutines.resumeWithException
+import kotlin.time.Duration.Companion.seconds
 
 @Script
 class App : Control() {
 	private var currentView: Node? = null
 		set(value) {
-			field?.queueFree()
+			field?.let {
+				// edge case: need to remove the node immediately
+				// to avoid unique name conflicts
+				removeChild(it)
+				it.queueFree()
+			}
 			field = value
 			if (value != null) addChild(value)
 		}
@@ -49,17 +48,14 @@ class App : Control() {
 		val data = ConnectFormData()
 
 		currentView =
-			Form(submitButtonText = "Connect").apply {
+			Form(
+				submitButtonText = "Connect",
+				handleSubmit = {
+					val context = connect(data.address)
+					showLoginForm(context)
+				},
+			).apply {
 				addLineEdit() boundTo data::address
-				onSubmit {
-					pending = true
-					launch {
-						val context = connect(data.address)
-						showLoginForm(context)
-					}.invokeOnCompletion {
-						pending = false
-					}
-				}
 			}
 	}
 
@@ -67,32 +63,23 @@ class App : Control() {
 		val data = LoginFormData(context.address)
 
 		currentView =
-			Form(submitButtonText = "Join Game").also { form ->
-				with(form) {
-					addLineEdit(editable = false) boundTo data::address
-					if (context.isPasswordRequired) {
-						addLineEdit() boundTo data::password
-					}
-					addLineEdit() boundTo data::slot
-					addLineEdit() boundTo data::game
-
-					addAction("Change Address") {
-						context.socket.yeet()
-						showConnectForm()
-					}
+			Form(
+				submitButtonText = "Join Game",
+				handleSubmit = {
+					login(context, data)
+					showTracker(context)
+				},
+			).apply {
+				addLineEdit(editable = false) boundTo data::address
+				if (context.isPasswordRequired) {
+					addLineEdit() boundTo data::password
 				}
+				addLineEdit() boundTo data::slot
+				addLineEdit() boundTo data::game
 
-				form.onSubmit {
-					(val password, val slot, val game) = data
-
-					form.pending = true
-
-					launch {
-						login(context, password, slot, game)
-						showTracker(context)
-					}.invokeOnCompletion {
-						form.pending = false
-					}
+				addAction("Change Address") {
+					context.socket.yeet()
+					showConnectForm()
 				}
 			}
 	}
@@ -123,9 +110,15 @@ class App : Control() {
 				}
 			}
 		
+		val tracker =
+			Label().apply {
+				name = godot.core.StringName("Tracker")
+				text = "Tracker!"
+			}
+
 		currentView =
 			VBoxContainer().apply {
-				addChild(Label().apply { text = "Tracker!" })
+				addChild(tracker)
 				addChild(
 					HBoxContainer().apply {
 						addChild(disconnectButton)
@@ -133,81 +126,60 @@ class App : Control() {
 					},
 				)
 			}
+
+		// owner can only be set after it's added to the tree
+		with(tracker) {
+			owner = this@App
+			uniqueNameInOwner = true
+		}
 	}
 
 	private suspend fun connect(addressInput: String): ArchipelagoSocketContext {
 		val address = addressInput.parseSimpleAddressInput()
 		val socket = ArchipelagoSocket(address).also(::addChild)
 
-		return suspendCancellableCoroutine { continuation ->
-			ktSignalScope {
-				socket.onConnectionFailed.scoped {
-					continuation.resumeWithException(Exception("Failed to connect"))
-					showConnectForm()
-					disposeScopedListeners()
-				}
-
-				socket.onClosed.scoped {
-					continuation.resumeWithException(Exception("Connection was closed"))
-					showConnectForm()
-					disposeScopedListeners()
-				}
-
-				socket.onPacket.scoped { packet ->
-					GD.print("Received packet: $packet")
-
-					if (packet is RoomInfoPacket) {
-						continuation.resume(
-							ArchipelagoSocketContext(
-								socket = socket,
-								address = address,
-								roomInfo = packet,
-							),
-							onCancellation = { _, value, _ ->
-								value.socket.yeet()
-							},
-						)
-						disposeScopedListeners()
-					}
-				}
+		val roomInfo =
+			socket.withTimeoutYeeted(5.seconds) {
+				socket.tryReceivePacketOf<RoomInfoPacket>()
 			}
-		}
+
+		return ArchipelagoSocketContext(
+			socket = socket,
+			address = address,
+			roomInfo = roomInfo,
+		)
 	}
+
+	private class LoginException(
+		@Suppress("CanBeParameter") val errors: List<String>,
+	) : Exception("Login refused: ${errors.joinToString()}")
 
 	private suspend fun login(
 		context: ArchipelagoSocketContext,
-		password: String,
-		slot: String,
-		game: String,
+		args: LoginFormData,
 	) {
 		context.socket.send(
 			ConnectPacket(
-				password = password,
-				name = slot,
-				game = GameName(game),
+				password = args.password,
+				name = args.slot,
+				game = GameName(args.game),
 			),
 		)
 
-		return suspendCancellableCoroutine { continuation ->
-			var unlisten: KtSignalUnlisten = {}
-			unlisten =
-				context.socket.onPacket { packet ->
-					when (packet) {
-						is ConnectedPacket -> {
-							continuation.resume(Unit)
-							unlisten()
-						}
-
-						is ConnectionRefusedPacket -> {
-							continuation.resumeWithException(
-								Exception("Login refused: ${packet.errors}"),
-							)
-							unlisten()
-						}
-
-						else -> {}
+		context.socket.withTimeoutYeeted(5.seconds) {
+			while (true) {
+				when (val packet = context.socket.tryReceivePacket()) {
+					is ConnectedPacket -> {
+						break
 					}
+
+					is ConnectionRefusedPacket -> {
+						throw LoginException(packet.errors)
+					}
+
+					else -> {}
 				}
+			}
 		}
 	}
 }

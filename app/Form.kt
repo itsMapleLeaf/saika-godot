@@ -1,23 +1,24 @@
 package app
 
-import app.helpers.*
+import app.helpers.KtSignal
+import app.helpers.bindTo
+import app.helpers.ktSignalOf
+import app.helpers.whenReady
 import godot.annotation.Script
 import godot.api.*
+import godot.core.asStringName
+import godot.coroutines.launch
 import godot.extension.connectLambda
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.map
 import kotlin.reflect.KMutableProperty0
 
 @Script
 class Form(
 	submitButtonText: String = "Submit",
+	private val handleSubmit: suspend () -> Unit,
 ) : VBoxContainer() {
-	val onSubmit = ktSignal()
-	val onPendingChanged = ktSignalOf<Boolean>()
-
-	var pending = false
-		set(value) {
-			field = value
-			onPendingChanged.emit(value)
-		}
+	var pending = MutableStateFlow(false)
 
 	private val fieldContainer = VBoxContainer().also(::addChild)
 	private val actionContainer = HBoxContainer().also(::addChild)
@@ -26,8 +27,22 @@ class Form(
 		Button().apply {
 			actionContainer.addChild(this)
 			text = submitButtonText
-			pressed.connectLambda { onSubmit.emit() }
+			name = (submitButtonText.replace(" ", "") + "Button").asStringName()
+			pressed.connectLambda {
+				launch { submit() }
+			}
 		}
+
+	override fun _ready() {
+		for (control in fieldContainer.getChildren() + submitButton) {
+			control.owner = getParent()
+			control.uniqueNameInOwner = true
+		}
+
+		launch {
+			pending.bindTo(submitButton::disabled)
+		}
+	}
 
 	fun <V> addField(field: FormField<V>): FormField<V> {
 		fieldContainer.addChild(field.node)
@@ -48,6 +63,15 @@ class Form(
 		// keep the submit button at the end
 		submitButton.moveToFront()
 	}
+
+	suspend fun submit() {
+		pending.value = true
+		try {
+			handleSubmit()
+		} finally {
+			pending.value = false
+		}
+	}
 }
 
 interface FormField<V> {
@@ -57,6 +81,8 @@ interface FormField<V> {
 	val onSubmitValue: KtSignal<V>
 
 	fun Form.bind(property: KMutableProperty0<V>) {
+		node.name =
+			(property.name.replaceFirstChar { it.uppercase() } + "Input").asStringName()
 		currentValue = property.get()
 
 		onChange { value ->
@@ -65,7 +91,7 @@ interface FormField<V> {
 
 		onSubmitValue { value ->
 			property.set(value)
-			onSubmit.emit()
+			launch { submit() }
 		}
 	}
 
@@ -82,13 +108,13 @@ fun Form.addLineEdit(editable: Boolean = true) =
 
 class LineEditField(
 	val form: Form,
-	editable: Boolean = true,
+	val editable: Boolean = true,
 ) : FormField<String> {
 	override val node =
-		LineEdit().also { input ->
-			input.editable = editable
-			input.listenTo(form.onPendingChanged) { isPending ->
-				input.editable = !isPending
+		LineEdit().apply {
+			editable = this@LineEditField.editable
+			whenReady {
+				form.pending.map(Boolean::not).bindTo(::editable)
 			}
 		}
 
