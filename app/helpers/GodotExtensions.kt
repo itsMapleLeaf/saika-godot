@@ -182,8 +182,8 @@ val InputEvent.keyPressed: Key?
 			null
 		}
 
-typealias KtSignalListener<Data> = (Data) -> Unit
-typealias KtSignalDispose = () -> Unit
+typealias KtSignalCallback<Data> = (Data) -> Unit
+typealias KtSignalUnlisten = () -> Unit
 
 /**
  * Simple replacement for Godot signals,
@@ -192,31 +192,40 @@ typealias KtSignalDispose = () -> Unit
 class KtSignal<Data>(
 	owner: Node,
 ) {
-	private val listeners = mutableSetOf<KtSignalListener<Data>>()
+	private val callbacks = mutableSetOf<KtSignalCallback<Data>>()
 
 	init {
 		owner.treeExited.connectLambda {
-			listeners.clear()
+			callbacks.clear()
 		}
 	}
 
-	fun listenUnbound(listener: KtSignalListener<Data>): KtSignalDispose {
-		listeners.add(listener)
-		return { listeners.remove(listener) }
+	fun listenUnbound(listener: KtSignalCallback<Data>): KtSignalUnlisten {
+		callbacks.add(listener)
+		return { callbacks.remove(listener) }
 	}
 
-	context(listenerNode: Node)
-	fun listen(listener: KtSignalListener<Data>): KtSignalDispose {
-		val dispose = listenUnbound(listener)
-		listenerNode.treeExiting.connect(dispose.asCallable())
+	fun bindTo(
+		listener: Node,
+		callback: KtSignalCallback<Data>,
+	): KtSignalUnlisten {
+		val dispose = listenUnbound(callback)
+		listener.treeExiting.connect(dispose.asCallable())
 		return dispose
 	}
 
+	context(listener: Node)
+	fun listen(callback: KtSignalCallback<Data>): KtSignalUnlisten =
+		bindTo(
+			listener,
+			callback,
+		)
+
 	context(node: Node)
-	operator fun invoke(listener: KtSignalListener<Data>): KtSignalDispose = listen(listener)
+	operator fun invoke(listener: KtSignalCallback<Data>): KtSignalUnlisten = listen(listener)
 
 	fun emit(data: Data) {
-		for (fn in listeners) fn(data)
+		for (fn in callbacks) fn(data)
 	}
 }
 
@@ -226,7 +235,7 @@ fun Node.ktSignal() = KtSignal<Unit>(this)
 
 fun KtSignal<Unit>.emit() = emit(Unit)
 
-context(node: Node)
-fun KtSignalDispose.disposeOnExit() {
-	node.treeExiting.connectLambda { invoke() }
-}
+fun <T> Node.listenTo(
+	signal: KtSignal<T>,
+	callback: KtSignalCallback<T>,
+): KtSignalUnlisten = signal.bindTo(this, callback)

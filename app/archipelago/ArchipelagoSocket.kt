@@ -30,7 +30,7 @@ class ArchipelagoSocket(
 	val url: String,
 ) : Node() {
 	val onConnected = ktSignal()
-	val onConnectFailed = ktSignal()
+	val onConnectionFailed = ktSignal()
 	val onClosed = ktSignal()
 	val onPacket = ktSignalOf<IncomingPacket>()
 
@@ -58,7 +58,7 @@ class ArchipelagoSocket(
 					client.webSocketSession(url)
 				} catch (ex: ConnectException) {
 					GD.printErr("Connection failed: $ex")
-					onConnectFailed.emit()
+					onConnectionFailed.emit()
 					return@launch
 				}
 

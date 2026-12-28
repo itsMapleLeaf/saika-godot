@@ -1,9 +1,6 @@
 package app
 
-import app.helpers.KtSignal
-import app.helpers.emit
-import app.helpers.ktSignal
-import app.helpers.ktSignalOf
+import app.helpers.*
 import godot.annotation.Script
 import godot.api.*
 import godot.extension.connectLambda
@@ -14,6 +11,13 @@ class Form(
 	submitButtonText: String = "Submit",
 ) : VBoxContainer() {
 	val onSubmit = ktSignal()
+	val onPendingChanged = ktSignalOf<Boolean>()
+
+	var pending = false
+		set(value) {
+			field = value
+			onPendingChanged.emit(value)
+		}
 
 	private val fieldContainer = VBoxContainer().also(::addChild)
 	private val actionContainer = HBoxContainer().also(::addChild)
@@ -71,18 +75,27 @@ interface FormField<V> {
 	}
 }
 
+fun Form.addLineEdit(editable: Boolean = true) =
+	addField(
+		LineEditField(this, editable = editable),
+	)
+
 class LineEditField(
+	val form: Form,
 	editable: Boolean = true,
 ) : FormField<String> {
+	override val node =
+		LineEdit().also { input ->
+			input.editable = editable
+			input.listenTo(form.onPendingChanged) { isPending ->
+				input.editable = !isPending
+			}
+		}
+
 	override var currentValue: String
 		get() = node.text
 		set(value) {
 			node.text = value
-		}
-
-	override val node =
-		LineEdit().apply {
-			this.editable = editable
 		}
 
 	override val onChange = node.ktSignalOf<String>()
@@ -94,10 +107,3 @@ class LineEditField(
 		node.textSubmitted.connectLambda { text -> onSubmitValue.emit(text) }
 	}
 }
-
-fun Form.addLineEdit(editable: Boolean = true) =
-	addField(
-		LineEditField(
-			editable = editable,
-		),
-	)

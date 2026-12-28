@@ -1,7 +1,6 @@
 package app
 
 import app.archipelago.*
-import app.helpers.checkNotNull
 import app.helpers.removeWhiteSpace
 import godot.annotation.Script
 import godot.api.*
@@ -17,16 +16,24 @@ class App : Control() {
 			if (value != null) addChild(value)
 		}
 
-	data class ConnectFormData(
+	private data class ConnectFormData(
 		var address: String = "localhost",
 	)
 
-	data class LoginFormData(
+	private data class LoginFormData(
 		var address: String,
 		var slot: String = "Luna",
 		var game: String = "Autopelago",
 		var password: String = "",
 	)
+
+	private data class ArchipelagoSocketContext(
+		val socket: ArchipelagoSocket,
+		val address: String,
+		val roomInfo: RoomInfoPacket,
+	) {
+		val isPasswordRequired get() = roomInfo.password
+	}
 
 	override fun _ready() {
 		showConnectForm()
@@ -39,51 +46,68 @@ class App : Control() {
 			Form(submitButtonText = "Connect").apply {
 				addLineEdit() boundTo data::address
 				onSubmit {
-					connect(data.address)
+					createSocket(data.address, onReceivedRoomInfo = { context ->
+						showLoginForm(context)
+					})
 				}
 			}
 	}
 
-	private fun showLoginForm(
-		socket: ArchipelagoSocket,
-		address: String,
-		isPasswordRequired: Boolean,
-	) {
-		val data = LoginFormData(address)
+	private fun showLoginForm(context: ArchipelagoSocketContext) {
+		val data = LoginFormData(context.address)
 
 		currentView =
-			Form(submitButtonText = "Join Game").apply {
-				addLineEdit(editable = false) boundTo data::address
-				if (isPasswordRequired) {
-					addLineEdit() boundTo data::password
-				}
-				addLineEdit() boundTo data::slot
-				addLineEdit() boundTo data::game
+			Form(submitButtonText = "Join Game").also { form ->
+				with(form) {
+					addLineEdit(editable = false) boundTo data::address
+					if (context.isPasswordRequired) {
+						addLineEdit() boundTo data::password
+					}
+					addLineEdit() boundTo data::slot
+					addLineEdit() boundTo data::game
 
-				addAction("Change Address") {
-					socket.yeet()
-					showConnectForm()
+					addAction("Change Address") {
+						context.socket.yeet()
+						showConnectForm()
+					}
 				}
 
-				onSubmit {
+				form.onSubmit {
 					(val password, val slot, val game) = data
-					login(socket, password, slot, game)
-				}
 
-				socket.onPacket { packet ->
-					if (packet is ConnectedPacket) {
-						showDashboard(socket, address, isPasswordRequired)
+					login(context, password, slot, game)
+
+					form.pending = true
+
+					context.socket.onPacket { packet ->
+						if (packet is ConnectedPacket) {
+							showDashboard(context)
+						}
+						if (packet is ConnectionRefusedPacket) {
+							form.pending = false
+						}
 					}
 				}
 			}
 	}
 
-	private fun showDashboard(
-		socket: ArchipelagoSocket,
-		address: String,
-		isPasswordRequired: Boolean,
-	) {
+	private fun showDashboard(context: ArchipelagoSocketContext) {
 		// TODO: extract to new scene, probably
+		fun disconnect() {
+			context.socket.yeet()
+			showConnectForm()
+		}
+
+		fun changeSlot() {
+			context.socket.yeet()
+
+			val newSocket = ArchipelagoSocket(context.address)
+			this@App.addChild(newSocket)
+			showLoginForm(
+				context.copy(socket = newSocket),
+			)
+		}
+
 		currentView =
 			VBoxContainer().apply {
 				addChild(Label().apply { text = "Dashboard!" })
@@ -92,22 +116,13 @@ class App : Control() {
 						addChild(
 							Button().apply {
 								text = "Disconnect"
-								pressed.connectLambda {
-									socket.yeet()
-									showConnectForm()
-								}
+								pressed.connectLambda { disconnect() }
 							},
 						)
 						addChild(
 							Button().apply {
 								text = "Change Slot"
-								pressed.connectLambda {
-									socket.yeet()
-
-									val newSocket = ArchipelagoSocket(address)
-									this@App.addChild(newSocket)
-									showLoginForm(newSocket, address, isPasswordRequired)
-								}
+								pressed.connectLambda { changeSlot() }
 							},
 						)
 					},
@@ -115,15 +130,14 @@ class App : Control() {
 			}
 	}
 
-	private fun connect(addressInput: String) {
+	private fun createSocket(
+		addressInput: String,
+		onReceivedRoomInfo: (ArchipelagoSocketContext) -> Unit = {},
+	) {
 		val address = addressInput.parseSimpleAddressInput()
 
 		ArchipelagoSocket(address).also(::addChild).apply {
-			onConnected {
-				GD.print("Connected")
-			}
-
-			onConnectFailed {
+			onConnectionFailed {
 				GD.printErr("Failed to connect")
 				showConnectForm()
 			}
@@ -133,20 +147,18 @@ class App : Control() {
 				showConnectForm()
 			}
 
-			var roomInfo: RoomInfoPacket? = null
-
 			onPacket { packet ->
 				GD.print("Received packet: $packet")
 
 				when (packet) {
 					is RoomInfoPacket -> {
-						roomInfo = packet
-						showLoginForm(this, address, roomInfo.password)
-					}
-
-					is ConnectedPacket -> {
-						roomInfo.checkNotNull { "Room info not received" }
-						showDashboard(this, address, roomInfo.password)
+						onReceivedRoomInfo(
+							ArchipelagoSocketContext(
+								socket = this,
+								address = address,
+								roomInfo = packet,
+							),
+						)
 					}
 
 					else -> {}
@@ -156,12 +168,12 @@ class App : Control() {
 	}
 
 	private fun login(
-		socket: ArchipelagoSocket,
+		context: ArchipelagoSocketContext,
 		password: String,
 		slot: String,
 		game: String,
 	) {
-		socket.send(
+		context.socket.send(
 			ConnectPacket(
 				password = password,
 				name = slot,
