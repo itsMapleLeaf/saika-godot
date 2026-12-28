@@ -239,3 +239,16 @@ fun <T> Node.listenTo(
 	signal: KtSignal<T>,
 	callback: KtSignalCallback<T>,
 ): KtSignalUnlisten = signal.bindTo(this, callback)
+
+class KtSignalScope {
+	val unlistenFns = mutableSetOf<KtSignalUnlisten>()
+
+	context(listener: Node)
+	fun <T> KtSignal<T>.scoped(callback: KtSignalCallback<T>) = listen(callback).also(unlistenFns::add)
+
+	fun disposeScopedListeners() {
+		for (fn in unlistenFns) fn()
+	}
+}
+
+inline fun ktSignalScope(block: KtSignalScope.() -> Unit) = block(KtSignalScope())

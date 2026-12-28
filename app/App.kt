@@ -2,6 +2,7 @@ package app
 
 import app.archipelago.*
 import app.helpers.KtSignalUnlisten
+import app.helpers.ktSignalScope
 import app.helpers.removeWhiteSpace
 import godot.annotation.Script
 import godot.api.*
@@ -139,28 +140,20 @@ class App : Control() {
 		val socket = ArchipelagoSocket(address).also(::addChild)
 
 		return suspendCancellableCoroutine { continuation ->
-			val unlistenFns = mutableSetOf<KtSignalUnlisten>()
-
-			fun unbindListeners() {
-				for (unlisten in unlistenFns) unlisten()
-			}
-
-			socket
-				.onConnectionFailed {
+			ktSignalScope {
+				socket.onConnectionFailed.scoped {
 					continuation.resumeWithException(Exception("Failed to connect"))
 					showConnectForm()
-					unbindListeners()
-				}.also(unlistenFns::add)
+					disposeScopedListeners()
+				}
 
-			socket
-				.onClosed {
+				socket.onClosed.scoped {
 					continuation.resumeWithException(Exception("Connection was closed"))
 					showConnectForm()
-					unbindListeners()
-				}.also(unlistenFns::add)
+					disposeScopedListeners()
+				}
 
-			socket
-				.onPacket { packet ->
+				socket.onPacket.scoped { packet ->
 					GD.print("Received packet: $packet")
 
 					if (packet is RoomInfoPacket) {
@@ -174,9 +167,10 @@ class App : Control() {
 								value.socket.yeet()
 							},
 						)
-						unbindListeners()
+						disposeScopedListeners()
 					}
-				}.also(unlistenFns::add)
+				}
+			}
 		}
 	}
 
@@ -195,21 +189,25 @@ class App : Control() {
 		)
 
 		return suspendCancellableCoroutine { continuation ->
-			context.socket.onPacket { packet ->
-				when (packet) {
-					is ConnectedPacket -> {
-						continuation.resume(Unit)
-					}
+			var unlisten: KtSignalUnlisten = {}
+			unlisten =
+				context.socket.onPacket { packet ->
+					when (packet) {
+						is ConnectedPacket -> {
+							continuation.resume(Unit)
+							unlisten()
+						}
 
-					is ConnectionRefusedPacket -> {
-						continuation.resumeWithException(
-							Exception("Login refused: ${packet.errors}"),
-						)
-					}
+						is ConnectionRefusedPacket -> {
+							continuation.resumeWithException(
+								Exception("Login refused: ${packet.errors}"),
+							)
+							unlisten()
+						}
 
-					else -> {}
+						else -> {}
+					}
 				}
-			}
 		}
 	}
 }
