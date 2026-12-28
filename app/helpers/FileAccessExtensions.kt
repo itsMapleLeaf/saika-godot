@@ -20,7 +20,11 @@ companion fun <Result> FileAccess.withFile(
 ): Result {
 	val file =
 		FileAccess.open(path, modeFlags)
-			?: throw FileAccessException(path, modeFlags, FileAccess.getOpenError())
+			?: throw FileAccessException(
+				path,
+				modeFlags,
+				FileAccess.getOpenError(),
+			)
 
 	return try {
 		block(file)

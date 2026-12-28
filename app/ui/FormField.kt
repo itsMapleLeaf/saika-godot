@@ -57,4 +57,5 @@ class FormField(
 	}
 }
 
-fun Node.getFormField(nodePath: String) = FormField(ensureNode<Control>(nodePath))
+fun Node.getFormField(nodePath: String) =
+	FormField(ensureNode<Control>(nodePath))

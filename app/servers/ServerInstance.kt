@@ -25,11 +25,13 @@ class ServerInstance(
 	val slots: List<SlotInstance>
 		field = disposableListOf<SlotInstance>()
 
-	val hasNoSlots get() =
-		slots.isEmpty()
+	val hasNoSlots
+		get() =
+			slots.isEmpty()
 
-	val slotRoutes get() =
-		slots.map { it.route }
+	val slotRoutes
+		get() =
+			slots.map { it.route }
 
 	var onSlotAdded: (SlotInstance) -> Unit = {}
 

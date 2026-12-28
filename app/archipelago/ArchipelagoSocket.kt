@@ -35,7 +35,8 @@ class ArchipelagoSocket(
 		HttpClient(CIO) {
 			install(WebSockets.Plugin) {
 				pingIntervalMillis = 10_000
-				contentConverter = KotlinxWebsocketSerializationConverter(socketJson)
+				contentConverter =
+					KotlinxWebsocketSerializationConverter(socketJson)
 
 				extensions {
 					install(WebSocketDeflateExtension.Companion)

@@ -119,7 +119,10 @@ class SessionManager(
 	fun removeSession(session: Session) {
 		val index = sessions.indexOf(session)
 		if (index == -1) {
-			GD.pushWarning("Attempt to remove instance that was not found in instances array")
+			GD
+				.pushWarning(
+					"Attempt to remove instance that was not found in instances array",
+				)
 			return
 		}
 

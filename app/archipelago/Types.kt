@@ -143,10 +143,16 @@ value class ItemsHandling private constructor(
 		/** Indicates you get items sent from other worlds. */
 		val FromOtherWorlds = ItemsHandling(0b001)
 
-		/** Indicates you get items sent from your own world. Requires [FromOtherWorlds]. */
+		/**
+		 * Indicates you get items sent from your own world. Requires
+		 * [FromOtherWorlds].
+		 */
 		val FromOwnWorld = ItemsHandling(0b010 and FromOtherWorlds.bits)
 
-		/** Indicates you get your starting inventory sent. Requires [FromOtherWorlds]. */
+		/**
+		 * Indicates you get your starting inventory sent. Requires
+		 * [FromOtherWorlds].
+		 */
 		val StartingInventory = ItemsHandling(0b100 and FromOtherWorlds.bits)
 
 		val All = ItemsHandling(0b111)

@@ -24,7 +24,8 @@ sealed class OutgoingCommand {
 	) : OutgoingCommand()
 
 	/**
-	 * Update arguments from the Connect package, currently only updating tags and items_handling is
+	 * Update arguments from the Connect package, currently only updating tags
+	 * and items_handling is
 	 * supported.
 	 */
 	@Serializable
@@ -32,7 +33,10 @@ sealed class OutgoingCommand {
 	data class ConnectUpdate(
 		/** Flags configuring which items should be sent by the server. */
 		val itemsHandling: ItemsHandling,
-		/** Denotes special features or capabilities that the sender is capable of. [ClientTag] */
+		/**
+		 * Denotes special features or capabilities that the sender is capable of.
+		 * [ClientTag]
+		 */
 		val tags: List<ClientTag>,
 	) : OutgoingCommand()
 
@@ -47,35 +51,51 @@ sealed class OutgoingCommand {
 	) : OutgoingCommand()
 
 	/**
-	 * Sent to the server to retrieve the items that are on a specified list of locations. The
-	 * server will respond with a [IncomingCommand.LocationInfo] packet containing the items located
-	 * in the scouted locations. Fully remote clients without a patch file may use this to "place"
-	 * items onto their in-game locations, most commonly to display their names or item
+	 * Sent to the server to retrieve the items that are on a specified list of
+	 * locations. The
+	 * server will respond with a [IncomingCommand.LocationInfo] packet
+	 * containing the items located
+	 * in the scouted locations. Fully remote clients without a patch file may
+	 * use this to "place"
+	 * items onto their in-game locations, most commonly to display their names
+	 * or item
 	 * classifications before/upon pickup.
 	 *
-	 * [LocationScouts] can also be used to inform the server of locations the client has seen, but
-	 * not checked. This creates a hint as if the player had run !hint_location on a location, but
-	 * without deducting hint points. This is useful in cases where an item appears in the game
-	 * world, such as 'ledge items' in A Link to the Past. To do this, set the [createAsHint]
+	 * [LocationScouts] can also be used to inform the server of locations the
+	 * client has seen, but
+	 * not checked. This creates a hint as if the player had run !hint_location
+	 * on a location, but
+	 * without deducting hint points. This is useful in cases where an item
+	 * appears in the game
+	 * world, such as 'ledge items' in A Link to the Past. To do this, set the
+	 * [createAsHint]
 	 * parameter to a non-zero value.
 	 *
-	 * Note that [LocationScouts] with a non-zero [createAsHint] value will always create a
-	 * persistent hint (listed in the Hints tab of concerning players' TextClients), even if the
-	 * location was already found. If this is not desired behavior, you need to prevent sending
-	 * [LocationScouts] with [createAsHint] for already found locations in your client-side code.
+	 * Note that [LocationScouts] with a non-zero [createAsHint] value will
+	 * always create a
+	 * persistent hint (listed in the Hints tab of concerning players'
+	 * TextClients), even if the
+	 * location was already found. If this is not desired behavior, you need to
+	 * prevent sending
+	 * [LocationScouts] with [createAsHint] for already found locations in your
+	 * client-side code.
 	 */
 	@Serializable
 	@SerialName("LocationScouts")
 	data class LocationScouts(
 		/**
-		 * The ids of the locations seen by the client. May contain any number of locations, even
-		 * ones sent before; duplicates do not cause issues with the Archipelago server.
+		 * The ids of the locations seen by the client. May contain any number of
+		 * locations, even
+		 * ones sent before; duplicates do not cause issues with the Archipelago
+		 * server.
 		 */
 		val locations: List<Int>,
 		/**
-		 * If non-zero, the scouted locations get created and broadcasted as a player-visible hint.
+		 * If non-zero, the scouted locations get created and broadcasted as a
+		 * player-visible hint.
 		 *
-		 * If 2 only new hints are broadcast, however this does not remove them from the
+		 * If 2 only new hints are broadcast, however this does not remove them
+		 * from the
 		 * LocationInfo reply.
 		 */
 		val createAsHint: Int,

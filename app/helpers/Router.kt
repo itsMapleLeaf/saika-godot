@@ -43,4 +43,5 @@ fun Node.nodeRouteAt(nodePath: String) =
 	}
 
 context(node: Node)
-fun Router.staticNodeRouteAt(nodePath: String) = staticRoute(node.nodeRouteAt(nodePath))
+fun Router.staticNodeRouteAt(nodePath: String) =
+	staticRoute(node.nodeRouteAt(nodePath))

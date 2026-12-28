@@ -26,7 +26,11 @@ class Table : Control() {
 		NodeListRenderer(
 			container = ensureNode<Control>("%Header"),
 			keyOf = Column::key,
-			createNode = { Label().apply { sizeFlagsHorizontal = SizeFlags.EXPAND_FILL } },
+			createNode = {
+				Label().apply {
+					sizeFlagsHorizontal = SizeFlags.EXPAND_FILL
+				}
+			},
 			updateNode = { column, node -> node.text = column.label },
 		)
 	}
@@ -36,7 +40,9 @@ class Table : Control() {
 			container = ensureNode<Control>("%Rows"),
 			keyOf = Row::key,
 			createNode = {
-				HBoxContainer().apply { sizeFlagsHorizontal = SizeFlags.EXPAND_FILL }
+				HBoxContainer().apply {
+					sizeFlagsHorizontal = SizeFlags.EXPAND_FILL
+				}
 			},
 			updateNode = { row, rowNode ->
 				rowNode.clear()

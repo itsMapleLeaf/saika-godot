@@ -20,7 +20,8 @@ class ServerForm : Control() {
 	companion object : PackedSceneCompanion<ServerForm>("uid://cxp5k3bf7vbbc")
 
 	/**
-	 * Callback to make a form submission. Returns an error message to show in case of failure,
+	 * Callback to make a form submission. Returns an error message to show in
+	 * case of failure,
 	 * or return an empty string on success
 	 */
 	var onSubmit: suspend (data: Data) -> String = { "" }
@@ -52,7 +53,8 @@ class ServerForm : Control() {
 		addressField.submitted.connectLambda { submit() }
 
 		addressField.useValue { address ->
-			aliasField.inputPlaceholder = address.ifEmpty { "The MultiWorld of All Time" }
+			aliasField.inputPlaceholder =
+				address.ifEmpty { "The MultiWorld of All Time" }
 			if (hasSubmitted) {
 				addressField.errorText = validateAddress(addressField.value)
 			}

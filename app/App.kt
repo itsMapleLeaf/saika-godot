@@ -109,7 +109,7 @@ class App : Control() {
 					)
 				}
 			}
-		
+
 		val tracker =
 			Label().apply {
 				name = godot.core.StringName("Tracker")

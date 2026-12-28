@@ -8,7 +8,8 @@ class Tab(
 	val node: Control,
 ) {
 	companion object {
-		fun create(): Tab = Tab(loadSceneAs<Control>("uid://bep7uu8jr50og").instantiate())
+		fun create(): Tab =
+			Tab(loadSceneAs<Control>("uid://bep7uu8jr50og").instantiate())
 	}
 
 	val activated

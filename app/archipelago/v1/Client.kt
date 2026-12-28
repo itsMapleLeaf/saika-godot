@@ -96,7 +96,8 @@ class Client(
 			HttpClient(CIO) {
 				install(WebSockets.Plugin) {
 					pingIntervalMillis = 10_000
-					contentConverter = KotlinxWebsocketSerializationConverter(socketJson)
+					contentConverter =
+						KotlinxWebsocketSerializationConverter(socketJson)
 
 					extensions {
 						install(WebSocketDeflateExtension.Companion)
@@ -185,7 +186,8 @@ class Client(
 	): String {
 		val defaultName = "Item $itemId"
 		val playerSlotInfo = slotInfo[playerSlot] ?: return defaultName
-		return dataPackages[playerSlotInfo.game]?.itemNamesById[itemId] ?: defaultName
+		return dataPackages[playerSlotInfo.game]?.itemNamesById[itemId]
+			?: defaultName
 	}
 
 	fun getSlotPlayerName(slot: SlotNumber): String =

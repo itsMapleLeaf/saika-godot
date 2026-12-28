@@ -18,7 +18,8 @@ class BottomScrollContainer : ScrollContainer() {
 	}
 
 	fun followScroll(updateUi: () -> Unit) {
-		val atBottomBeforeUpdate = scrollVertical > getScrollVerticalMax() - AT_BOTTOM_THRESHOLD
+		val atBottomBeforeUpdate =
+			scrollVertical > getScrollVerticalMax() - AT_BOTTOM_THRESHOLD
 
 		updateUi()
 

@@ -17,7 +17,8 @@ import kotlin.math.min
 @Script
 @Tool
 class LocationButton : Control() {
-	companion object : PackedSceneCompanion<LocationButton>("uid://ccvukg7iuhyra") {
+	companion object :
+		PackedSceneCompanion<LocationButton>("uid://ccvukg7iuhyra") {
 		private const val SEND_TIME_SECONDS = 0.5
 	}
 
@@ -73,7 +74,8 @@ class LocationButton : Control() {
 			}
 
 			is Sending -> {
-				state.currentTime = min(state.currentTime + delta, SEND_TIME_SECONDS)
+				state.currentTime =
+					min(state.currentTime + delta, SEND_TIME_SECONDS)
 				if (state.currentTime == SEND_TIME_SECONDS) {
 					this.state = State.Sent
 					sent.emit()

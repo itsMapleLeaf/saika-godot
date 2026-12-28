@@ -75,7 +75,9 @@ class SessionPanel : Control() {
 			listOf(offlineState, connectingState, onlineState)
 		}
 
-	private val chatMessageInput by lazy { ensureNode<ChatMessageInput>("%ChatMessageInput") }
+	private val chatMessageInput by lazy {
+		ensureNode<ChatMessageInput>("%ChatMessageInput")
+	}
 	private val chatScrollContainer by lazy {
 		ensureNode<BottomScrollContainer>("%ChatScrollContainer")
 	}
@@ -187,14 +189,15 @@ class SessionPanel : Control() {
 	}
 
 	private fun renderLocations(client: Client) {
-		fun Set<LocationId>.mapToLocationData(getStatus: (locationId: LocationId) -> LocationStatus) =
-			map { id ->
-				LocationData(
-					id = id,
-					name = client.getLocationName(id),
-					status = getStatus(id),
-				)
-			}
+		fun Set<LocationId>.mapToLocationData(
+			getStatus: (locationId: LocationId) -> LocationStatus,
+		) = map { id ->
+			LocationData(
+				id = id,
+				name = client.getLocationName(id),
+				status = getStatus(id),
+			)
+		}
 
 		val missingLocationDataList =
 			client.missingLocations.mapToLocationData { locationId ->

@@ -33,7 +33,8 @@ fun Int.weightBetween(
 
 fun Number.asPercent() = toDouble().times(100).roundToInt()
 
-fun ClosedFloatingPointRange<Double>.random() = Random.nextDouble(start, endInclusive)
+fun ClosedFloatingPointRange<Double>.random() =
+	Random.nextDouble(start, endInclusive)
 
 fun joinLines(vararg lines: String) = lines.joinToString("\n")
 

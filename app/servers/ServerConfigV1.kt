@@ -15,28 +15,30 @@ data class ServerConfigV1(
 		get() = aliasInput.ifEmpty { addressInput }
 
 	/**
-	 * Resolved from the input [addressInput], used to actually connect to the server.
+	 * Resolved from the input [addressInput], used to actually connect to the
+	 * server.
 	 * Provides a default protocol and port based on input,
 	 * while preserving the original URL as entered (user/pass, path, etc.)
 	 */
 	val address: String
 		get() {
-			val match = simpleFormatRegex.matchEntire(addressInput)
-				// If it doesn't match the simple format, assume it's a valid URL.
-				// This is an advanced edge case for when the server isn't just localhost
-				// or ap.gg
-				?: return addressInput
+			val match =
+				simpleFormatRegex.matchEntire(addressInput)
+					// If it doesn't match the simple format, assume it's a valid URL.
+					// This is an advanced edge case for when the server isn't just localhost
+					// or ap.gg
+					?: return addressInput
 
 			val [protocolMatch, host, portMatch] = match.destructured
 
 			val protocol =
 				protocolMatch.ifEmpty {
 
-			if (isLocalhost(host)) {
-					"ws"
-				} else {
-					"wss"
-				}
+					if (isLocalhost(host)) {
+						"ws"
+					} else {
+						"wss"
+					}
 				}
 
 			val port = portMatch.ifEmpty { "38281" }
