@@ -1,11 +1,16 @@
 package app
 
 import app.archipelago.*
+import app.helpers.KtSignalUnlisten
 import app.helpers.removeWhiteSpace
 import godot.annotation.Script
 import godot.api.*
+import godot.coroutines.launch
 import godot.extension.connectLambda
 import godot.global.GD
+import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlin.coroutines.resume
+import kotlin.coroutines.resumeWithException
 
 @Script
 class App : Control() {
@@ -46,9 +51,13 @@ class App : Control() {
 			Form(submitButtonText = "Connect").apply {
 				addLineEdit() boundTo data::address
 				onSubmit {
-					createSocket(data.address, onReceivedRoomInfo = { context ->
+					pending = true
+					launch {
+						val context = connect(data.address)
 						showLoginForm(context)
-					})
+					}.invokeOnCompletion {
+						pending = false
+					}
 				}
 			}
 	}
@@ -75,99 +84,103 @@ class App : Control() {
 				form.onSubmit {
 					(val password, val slot, val game) = data
 
-					login(context, password, slot, game)
-
 					form.pending = true
 
-					context.socket.onPacket { packet ->
-						if (packet is ConnectedPacket) {
-							showDashboard(context)
-						}
-						if (packet is ConnectionRefusedPacket) {
-							form.pending = false
-						}
+					launch {
+						login(context, password, slot, game)
+						showDashboard(context)
+					}.invokeOnCompletion {
+						form.pending = false
 					}
 				}
 			}
 	}
 
 	private fun showDashboard(context: ArchipelagoSocketContext) {
-		// TODO: extract to new scene, probably
-		fun disconnect() {
-			context.socket.yeet()
-			showConnectForm()
-		}
+		// TODO: extract all this stuff to a standalone scene, probably
 
-		fun changeSlot() {
-			context.socket.yeet()
+		val disconnectButton =
+			Button().apply {
+				text = "Disconnect"
+				pressed.connectLambda {
+					context.socket.yeet()
+					showConnectForm()
+				}
+			}
 
-			val newSocket = ArchipelagoSocket(context.address)
-			this@App.addChild(newSocket)
-			showLoginForm(
-				context.copy(socket = newSocket),
-			)
-		}
+		val changeSlotButton =
+			Button().apply {
+				text = "Change Slot"
+				pressed.connectLambda {
+					context.socket.yeet()
 
+					val newSocket = ArchipelagoSocket(context.address)
+					this@App.addChild(newSocket)
+					showLoginForm(
+						context.copy(socket = newSocket),
+					)
+				}
+			}
+		
 		currentView =
 			VBoxContainer().apply {
 				addChild(Label().apply { text = "Dashboard!" })
 				addChild(
 					HBoxContainer().apply {
-						addChild(
-							Button().apply {
-								text = "Disconnect"
-								pressed.connectLambda { disconnect() }
-							},
-						)
-						addChild(
-							Button().apply {
-								text = "Change Slot"
-								pressed.connectLambda { changeSlot() }
-							},
-						)
+						addChild(disconnectButton)
+						addChild(changeSlotButton)
 					},
 				)
 			}
 	}
 
-	private fun createSocket(
-		addressInput: String,
-		onReceivedRoomInfo: (ArchipelagoSocketContext) -> Unit = {},
-	) {
+	private suspend fun connect(addressInput: String): ArchipelagoSocketContext {
 		val address = addressInput.parseSimpleAddressInput()
+		val socket = ArchipelagoSocket(address).also(::addChild)
 
-		ArchipelagoSocket(address).also(::addChild).apply {
-			onConnectionFailed {
-				GD.printErr("Failed to connect")
-				showConnectForm()
+		return suspendCancellableCoroutine { continuation ->
+			val unlistenFns = mutableSetOf<KtSignalUnlisten>()
+
+			fun unbindListeners() {
+				for (unlisten in unlistenFns) unlisten()
 			}
 
-			onClosed {
-				GD.print("Socket closed")
-				showConnectForm()
-			}
+			socket
+				.onConnectionFailed {
+					continuation.resumeWithException(Exception("Failed to connect"))
+					showConnectForm()
+					unbindListeners()
+				}.also(unlistenFns::add)
 
-			onPacket { packet ->
-				GD.print("Received packet: $packet")
+			socket
+				.onClosed {
+					continuation.resumeWithException(Exception("Connection was closed"))
+					showConnectForm()
+					unbindListeners()
+				}.also(unlistenFns::add)
 
-				when (packet) {
-					is RoomInfoPacket -> {
-						onReceivedRoomInfo(
+			socket
+				.onPacket { packet ->
+					GD.print("Received packet: $packet")
+
+					if (packet is RoomInfoPacket) {
+						continuation.resume(
 							ArchipelagoSocketContext(
-								socket = this,
+								socket = socket,
 								address = address,
 								roomInfo = packet,
 							),
+							onCancellation = { _, value, _ ->
+								value.socket.yeet()
+							},
 						)
+						unbindListeners()
 					}
-
-					else -> {}
-				}
-			}
+				}.also(unlistenFns::add)
 		}
 	}
 
-	private fun login(
+	private suspend fun login(
 		context: ArchipelagoSocketContext,
 		password: String,
 		slot: String,
@@ -180,6 +193,24 @@ class App : Control() {
 				game = GameName(game),
 			),
 		)
+
+		return suspendCancellableCoroutine { continuation ->
+			context.socket.onPacket { packet ->
+				when (packet) {
+					is ConnectedPacket -> {
+						continuation.resume(Unit)
+					}
+
+					is ConnectionRefusedPacket -> {
+						continuation.resumeWithException(
+							Exception("Login refused: ${packet.errors}"),
+						)
+					}
+
+					else -> {}
+				}
+			}
+		}
 	}
 }
 

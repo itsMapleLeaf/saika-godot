@@ -50,6 +50,8 @@ class ArchipelagoSocket(
 	private var wasYeeted = false
 
 	override fun _ready() {
+		var failed = false
+
 		// job is automatically canceled when node exits the tree,
 		// which then closes the socket
 		launch {
@@ -58,6 +60,7 @@ class ArchipelagoSocket(
 					client.webSocketSession(url)
 				} catch (ex: ConnectException) {
 					GD.printErr("Connection failed: $ex")
+					failed = true
 					onConnectionFailed.emit()
 					return@launch
 				}
@@ -73,7 +76,7 @@ class ArchipelagoSocket(
 			}
 		}.invokeOnCompletion { ex ->
 			// prevent unnecessary logging and closing steps
-			if (wasYeeted) {
+			if (wasYeeted || failed) {
 				return@invokeOnCompletion
 			}
 
