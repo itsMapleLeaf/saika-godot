@@ -1,4 +1,4 @@
-package main
+package main.testing
 
 import godot.api.Button
 import godot.api.LineEdit

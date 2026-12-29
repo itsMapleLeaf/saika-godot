@@ -7,6 +7,9 @@ import godot.api.LineEdit
 import godot.api.Node
 import godot.coroutines.launch
 import main.helpers.getNodeChecked
+import main.testing.enterText
+import main.testing.press
+import main.testing.waitFor
 
 @Script
 class AppTest : Node() {
