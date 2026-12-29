@@ -8,12 +8,12 @@ import kotlin.test.assertTrue
 
 class GodotIntegrationTest {
 	@Test
-	fun connectAndJoinGame() {
+	fun runGodotIntegrationTests() {
 		val command =
 			listOf(
 				System.getProperty("godotExecutable"),
 				"--headless",
-				"res://test/runner/TestRunner.tscn",
+				"res://app/AppTest.tscn",
 			)
 
 		withDefer {

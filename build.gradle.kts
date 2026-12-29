@@ -52,13 +52,10 @@ godot {
 
 sourceSets.main {
 	kotlin.srcDir("app")
-	kotlin.srcDir("test/runner")
 }
 
 sourceSets.test {
 	kotlin.srcDir("test")
-	kotlin.exclude("runner/**")
-	compileClasspath += sourceSets.main.get().compileClasspath
 }
 
 idea.module.settings {
