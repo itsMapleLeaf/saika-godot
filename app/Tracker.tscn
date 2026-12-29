@@ -1,0 +1,76 @@
+[gd_scene format=3 uid="uid://bw40ddfyruno"]
+
+[ext_resource type="Script" uid="uid://bpyjsynduy65v" path="res://app/Tracker.kt" id="1_fe6fr"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_j0png"]
+
+[node name="Tracker" type="PanelContainer" unique_id=1468644664]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxEmpty_j0png")
+script = ExtResource("1_fe6fr")
+
+[node name="MarginContainer" type="MarginContainer" parent="." unique_id=630842147]
+layout_mode = 2
+theme_override_constants/margin_left = 8
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 8
+theme_override_constants/margin_bottom = 8
+
+[node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer" unique_id=1087851517]
+layout_mode = 2
+
+[node name="VSplitContainer" type="VSplitContainer" parent="MarginContainer/VBoxContainer" unique_id=1678252534]
+layout_mode = 2
+size_flags_vertical = 3
+split_offsets = PackedInt32Array(0, 0)
+
+[node name="HSplitContainer" type="HSplitContainer" parent="MarginContainer/VBoxContainer/VSplitContainer" unique_id=597316518]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="ItemsContainer" type="PanelContainer" parent="MarginContainer/VBoxContainer/VSplitContainer/HSplitContainer" unique_id=1027338231]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="LocationsContainer" type="PanelContainer" parent="MarginContainer/VBoxContainer/VSplitContainer/HSplitContainer" unique_id=1831599107]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="HintsContainer" type="PanelContainer" parent="MarginContainer/VBoxContainer/VSplitContainer" unique_id=615350953]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="ChatContainer" type="PanelContainer" parent="MarginContainer/VBoxContainer/VSplitContainer" unique_id=2118159244]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="HBoxContainer" type="HBoxContainer" parent="MarginContainer/VBoxContainer" unique_id=126936775]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="TrackerMenuButton" type="MenuButton" parent="MarginContainer/VBoxContainer/HBoxContainer" unique_id=1384818284]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Menu"
+flat = false
+item_count = 2
+popup/item_0/text = "Disconnect"
+popup/item_0/id = 0
+popup/item_1/text = "Change Slot"
+popup/item_1/id = 1
+
+[node name="LineEdit" type="LineEdit" parent="MarginContainer/VBoxContainer/HBoxContainer" unique_id=1928170656]
+layout_mode = 2
+size_flags_horizontal = 3
+placeholder_text = "Chatting as {SlotName}..."
+
+[node name="SendMessageButton" type="Button" parent="MarginContainer/VBoxContainer/HBoxContainer" unique_id=1840127415]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Send"
