@@ -114,7 +114,9 @@ class LineEditField(
 		LineEdit().apply {
 			editable = this@LineEditField.editable
 			whenReady {
-				form.pending.map(Boolean::not).bindTo(::editable)
+				if (this@LineEditField.editable) {
+					form.pending.map(Boolean::not).bindTo(::editable)
+				}
 			}
 		}
 
