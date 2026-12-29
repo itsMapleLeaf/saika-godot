@@ -51,16 +51,16 @@ godot {
 }
 
 sourceSets.main {
-	kotlin.srcDir("app")
+	kotlin.srcDir("src/main")
 }
 
 sourceSets.test {
-	kotlin.srcDir("test")
+	kotlin.srcDir("src/test")
 }
 
 idea.module.settings {
-	packagePrefix["app"] = "app"
-	packagePrefix["test"] = "test"
+	packagePrefix["src/main"] = "main"
+	packagePrefix["src/test"] = "test"
 }
 
 tasks.test {

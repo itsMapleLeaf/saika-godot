@@ -1,0 +1,18 @@
+[gd_scene format=3 uid="uid://dsb6l2head0o7"]
+
+[ext_resource type="Script" path="res://src/main/App.kt" id="1_eewff"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_lnk3x"]
+content_margin_left = 16.0
+content_margin_top = 16.0
+content_margin_right = 16.0
+content_margin_bottom = 16.0
+
+[node name="App" type="PanelContainer" unique_id=652693618]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxEmpty_lnk3x")
+script = ExtResource("1_eewff")

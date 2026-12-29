@@ -1,0 +1,47 @@
+package main.session
+
+import godot.annotation.Export
+import godot.annotation.Script
+import godot.api.Button
+import godot.api.Control
+import godot.api.Resource
+import godot.core.signal1
+import godot.extension.connectLambda
+import main.helpers.ensureNode
+import main.ui.FormField
+
+@Script
+class NewSessionForm : Control() {
+	val submit by signal1<Submission>()
+
+	private val addressField by lazy { FormField(ensureNode("%AddressField")) }
+	private val passwordField by lazy { FormField(ensureNode("%PasswordField")) }
+	private val slotField by lazy { FormField(ensureNode("%SlotField")) }
+	private val gameField by lazy { FormField(ensureNode("%GameField")) }
+	private val submitButton by lazy { ensureNode<Button>("%SubmitButton") }
+
+	override fun _ready() {
+		submitButton.pressed.connectLambda { submit() }
+		slotField.submitted.connectLambda { submit() }
+		gameField.submitted.connectLambda { submit() }
+	}
+
+	private fun submit() {
+		val submission =
+			Submission(
+				address = addressField.inputText,
+				password = passwordField.inputText,
+				gameName = gameField.inputText,
+				slotName = slotField.inputText,
+			)
+		submit.emit(submission)
+	}
+
+	@Script("NewSessionForm.Submission")
+	class Submission(
+		@Export val address: String,
+		@Export val password: String,
+		@Export val gameName: String,
+		@Export val slotName: String,
+	) : Resource()
+}

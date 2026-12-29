@@ -1,0 +1,31 @@
+[gd_scene format=3 uid="uid://caed6g1oksc2y"]
+
+[ext_resource type="Script" uid="uid://bef1lgi47cnw2" path="res://src/main/ui/FormField.gd" id="1_408pj"]
+
+[node name="FormField" type="VBoxContainer" unique_id=953438041]
+offset_right = 349.0
+offset_bottom = 48.0
+theme_override_constants/separation = 4
+script = ExtResource("1_408pj")
+label_text = "Label"
+input_placeholder = "Sample Text"
+
+[node name="Label" type="Label" parent="." unique_id=346597036]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Label"
+text_overrun_behavior = 3
+
+[node name="Input" type="LineEdit" parent="." unique_id=1581419350]
+unique_name_in_owner = true
+layout_mode = 2
+placeholder_text = "Sample Text"
+keep_editing_on_text_submit = true
+drag_and_drop_selection_enabled = false
+select_all_on_focus = true
+
+[node name="Error" type="Label" parent="." unique_id=1580108826]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+text_overrun_behavior = 3
