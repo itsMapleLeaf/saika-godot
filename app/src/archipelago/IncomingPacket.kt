@@ -55,68 +55,6 @@ data class ConnectionRefusedPacket(
 ) : IncomingPacket
 
 @Serializable
-@SerialName("PrintJSON")
-data class PrintJSONPacket(
-	val data: List<JSONMessagePart>,
-	val type: PrintJSONType = PrintJSONType.Chat,
-	val receiving: SlotNumber? = null,
-	val item: NetworkItem? = null,
-	val found: Boolean? = null,
-	val team: TeamNumber? = null,
-	val slot: SlotNumber? = null,
-	val message: String? = null,
-	val tags: List<ClientTag>? = null,
-	val countdown: Int? = null,
-) : IncomingPacket
-
-enum class PrintJSONType {
-	// A player received an item.
-	ItemSend,
-
-	// A player used the !getitem command.
-	ItemCheat,
-
-	// A player hinted.
-	Hint,
-
-	// A player connected.
-	Join,
-
-	// A player disconnected.
-	Part,
-
-	// A player sent a chat message.
-	Chat,
-
-	// The server broadcasted a message.
-	ServerChat,
-
-	// The client has triggered a tutorial message, such as when first connecting.
-	Tutorial,
-
-	// A player changed their tags.
-	TagsChanged,
-
-	// Someone (usually the client) entered an ! command.
-	CommandResult,
-
-	// The client entered an !admin command.
-	AdminCommandResult,
-
-	// A player reached their goal.
-	Goal,
-
-	// A player released the remaining items in their world.
-	Release,
-
-	// A player collected the remaining items for their world.
-	Collect,
-
-	// The current server countdown has progressed.
-	Countdown,
-}
-
-@Serializable
 @SerialName("ReceivedItems")
 data class ReceivedItemsPacket(
 	val items: List<NetworkItem>,

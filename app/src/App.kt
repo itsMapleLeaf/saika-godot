@@ -3,6 +3,7 @@ package app
 import app.archipelago.*
 import app.helpers.PackedSceneCompanion
 import app.helpers.removeWhiteSpace
+import app.helpers.whenReady
 import godot.annotation.Script
 import godot.api.Control
 import godot.api.Node
@@ -42,27 +43,42 @@ class App : Control() {
 	private fun showConnectForm() {
 		val data = ConnectFormData()
 
+		suspend fun submit(): ArchipelagoConnectedSocketContext {
+			val socket = createSocket(data.address)
+			addChild(socket)
+			val roomInfo = socket.tryReceiveRoomInfo()
+			return ArchipelagoConnectedSocketContext(
+				socket = socket,
+				roomInfo = roomInfo,
+			)
+		}
+
 		currentView =
 			Form(
 				submitButtonText = "Connect",
-				handleSubmit = {
-					val context = connect(data.address)
-					showLoginForm(context)
-				},
+				submitHandler =
+					Form.asyncSubmitHandler(
+						doSubmit = ::submit,
+						afterSubmit = ::showLoginForm,
+					),
 			).apply {
 				addLineEdit() boundTo data::address
 			}
 	}
 
-	private fun showLoginForm(context: ArchipelagoSocketContext) {
-		val data = LoginFormData(context.address)
+	private fun showLoginForm(context: ArchipelagoConnectedSocketContext) {
+		val data = LoginFormData(context.socket.url)
 
 		currentView =
 			Form(
 				submitButtonText = "Join Game",
-				handleSubmit = {
-					showTracker(context, context.login(data))
-				},
+				submitHandler =
+					Form.asyncSubmitHandler(
+						doSubmit = { context.login(data) },
+						afterSubmit = { connectedInfo ->
+							showTracker(context, connectedInfo)
+						},
+					),
 			).apply {
 				addLineEdit(editable = false) boundTo data::address
 				if (context.isPasswordRequired) {
@@ -79,29 +95,13 @@ class App : Control() {
 	}
 
 	private fun showTracker(
-		context: ArchipelagoSocketContext,
+		context: ArchipelagoConnectedSocketContext,
 		connectedInfo: ConnectedPacket,
 	) {
 		currentView =
-			Tracker.create().also { tracker ->
-				tracker.render(context, connectedInfo)
+			Tracker.create().apply {
+				whenReady { init(context, connectedInfo) }
 			}
-	}
-
-	private suspend fun connect(addressInput: String): ArchipelagoSocketContext {
-		val address = addressInput.parseSimpleAddressInput()
-		val socket = ArchipelagoSocket(address).also(::addChild)
-
-		val roomInfo =
-			socket.withTimeoutYeeted(5.seconds) {
-				socket.tryReceivePacketOf<RoomInfoPacket>()
-			}
-
-		return ArchipelagoSocketContext(
-			socket = socket,
-			address = address,
-			roomInfo = roomInfo,
-		)
 	}
 }
 
@@ -136,9 +136,18 @@ private fun String.parseSimpleAddressInput(): String {
 	return result
 }
 
-class ArchipelagoSocketContext(
+private fun createSocket(addressInput: String): ArchipelagoSocket {
+	val address = addressInput.parseSimpleAddressInput()
+	return ArchipelagoSocket(address)
+}
+
+private suspend fun ArchipelagoSocket.tryReceiveRoomInfo() =
+	withTimeoutYeeted(5.seconds) {
+		tryReceivePacketOf<RoomInfoPacket>()
+	}
+
+class ArchipelagoConnectedSocketContext(
 	val socket: ArchipelagoSocket,
-	val address: String,
 	val roomInfo: RoomInfoPacket,
 ) {
 	val isPasswordRequired get() = roomInfo.password
@@ -172,6 +181,6 @@ class ArchipelagoSocketContext(
 	}
 
 	class LoginException(
-		@Suppress("CanBeParameter") val errors: List<String>,
+		val errors: List<String>,
 	) : Exception("Login refused: ${errors.joinToString()}")
 }

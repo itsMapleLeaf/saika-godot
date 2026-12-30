@@ -7,8 +7,11 @@ import app.helpers.whenReady
 import godot.annotation.Script
 import godot.api.*
 import godot.core.asStringName
+import godot.coroutines.async
 import godot.coroutines.launch
 import godot.extension.connectLambda
+import godot.global.GD
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
 import kotlin.reflect.KMutableProperty0
@@ -16,7 +19,7 @@ import kotlin.reflect.KMutableProperty0
 @Script
 class Form(
 	submitButtonText: String = "Submit",
-	private val handleSubmit: suspend () -> Unit,
+	private val submitHandler: SubmitHandler,
 ) : VBoxContainer() {
 	var pending = MutableStateFlow(false)
 
@@ -29,7 +32,7 @@ class Form(
 			text = submitButtonText
 			name = (submitButtonText.replace(" ", "") + "Button").asStringName()
 			pressed.connectLambda {
-				launch { submit() }
+				submit()
 			}
 		}
 
@@ -64,13 +67,37 @@ class Form(
 		submitButton.moveToFront()
 	}
 
-	suspend fun submit() {
-		pending.value = true
-		try {
-			handleSubmit()
-		} finally {
-			pending.value = false
+	fun submit() {
+		submitHandler.handleSubmit(this)
+	}
+
+	companion {
+		context(node: Node)
+		fun <Result> asyncSubmitHandler(
+			doSubmit: suspend () -> Result,
+			afterSubmit: (result: Result) -> Unit,
+		) = object : SubmitHandler {
+			override fun handleSubmit(form: Form) {
+				form.pending.value = true
+
+				val deferred = node.async { doSubmit() }
+
+				deferred.invokeOnCompletion { ex ->
+					form.pending.value = false
+
+					if (ex != null) {
+						GD.printErr("Submission failed: $ex")
+					} else {
+						@OptIn(ExperimentalCoroutinesApi::class)
+						afterSubmit(deferred.getCompleted())
+					}
+				}
+			}
 		}
+	}
+
+	interface SubmitHandler {
+		fun handleSubmit(form: Form)
 	}
 }
 
@@ -91,7 +118,7 @@ interface FormField<V> {
 
 		onSubmitValue { value ->
 			property.set(value)
-			launch { submit() }
+			submit()
 		}
 	}
 

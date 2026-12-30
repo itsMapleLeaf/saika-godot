@@ -4,6 +4,31 @@
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_j0png"]
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_falw6"]
+bg_color = Color(0.11083413, 0.18205824, 0.13154528, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+shadow_color = Color(0, 0, 0, 0.16470589)
+shadow_size = 4
+shadow_offset = Vector2(0, 2)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_rjtt1"]
+content_margin_left = 10.0
+content_margin_top = 6.0
+content_margin_right = 12.0
+content_margin_bottom = 6.0
+bg_color = Color(0, 0, 0, 0.21568628)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_falw6"]
+content_margin_left = 10.0
+content_margin_top = 2.0
+content_margin_right = 10.0
+content_margin_bottom = 2.0
+
 [node name="Tracker" type="PanelContainer" unique_id=1468644664]
 anchors_preset = 15
 anchor_right = 1.0
@@ -45,16 +70,48 @@ layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 
-[node name="ChatContainer" type="PanelContainer" parent="MarginContainer/VBoxContainer/VSplitContainer" unique_id=2118159244]
+[node name="ChatContainer" type="VBoxContainer" parent="MarginContainer/VBoxContainer/VSplitContainer" unique_id=1181190942]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="PanelContainer" type="PanelContainer" parent="MarginContainer/VBoxContainer/VSplitContainer/ChatContainer" unique_id=2118159244]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_falw6")
 
-[node name="HBoxContainer" type="HBoxContainer" parent="MarginContainer/VBoxContainer" unique_id=126936775]
+[node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer/VBoxContainer/VSplitContainer/ChatContainer/PanelContainer" unique_id=1815204180]
+layout_mode = 2
+
+[node name="PanelContainer" type="PanelContainer" parent="MarginContainer/VBoxContainer/VSplitContainer/ChatContainer/PanelContainer/VBoxContainer" unique_id=1826147010]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_rjtt1")
+
+[node name="Label" type="Label" parent="MarginContainer/VBoxContainer/VSplitContainer/ChatContainer/PanelContainer/VBoxContainer/PanelContainer" unique_id=688355252]
+layout_mode = 2
+text = "Chat"
+
+[node name="ChatContent" type="RichTextLabel" parent="MarginContainer/VBoxContainer/VSplitContainer/ChatContainer/PanelContainer/VBoxContainer" unique_id=940356876]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+focus_mode = 2
+theme_override_constants/line_separation = -2
+theme_override_constants/paragraph_separation = 4
+theme_override_styles/normal = SubResource("StyleBoxEmpty_falw6")
+bbcode_enabled = true
+text = "[color=red]hello[/color] [color=blue]world[/color]
+test 123
+very long line very long line very long line very long line very long line very long line very long line very long line very long line very long line very long line very long line very long line very long line very long line very long line very long line very long line very long line very long line very long line very long line very long line very long line "
+fit_content = true
+scroll_following = true
+selection_enabled = true
+
+[node name="Footer" type="HBoxContainer" parent="MarginContainer/VBoxContainer/VSplitContainer/ChatContainer" unique_id=126936775]
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="TrackerMenuButton" type="MenuButton" parent="MarginContainer/VBoxContainer/HBoxContainer" unique_id=1384818284]
+[node name="TrackerMenuButton" type="MenuButton" parent="MarginContainer/VBoxContainer/VSplitContainer/ChatContainer/Footer" unique_id=1384818284]
 unique_name_in_owner = true
 layout_mode = 2
 text = "Menu"
@@ -65,13 +122,14 @@ popup/item_0/id = 0
 popup/item_1/text = "Change Slot"
 popup/item_1/id = 1
 
-[node name="MessageInput" type="LineEdit" parent="MarginContainer/VBoxContainer/HBoxContainer" unique_id=1928170656]
+[node name="MessageInput" type="LineEdit" parent="MarginContainer/VBoxContainer/VSplitContainer/ChatContainer/Footer" unique_id=1928170656]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 placeholder_text = "Chatting as {SlotName}..."
+keep_editing_on_text_submit = true
 
-[node name="SendMessageButton" type="Button" parent="MarginContainer/VBoxContainer/HBoxContainer" unique_id=1840127415]
+[node name="SendMessageButton" type="Button" parent="MarginContainer/VBoxContainer/VSplitContainer/ChatContainer/Footer" unique_id=1840127415]
 unique_name_in_owner = true
 layout_mode = 2
 text = "Send"

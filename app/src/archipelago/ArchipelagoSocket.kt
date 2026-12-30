@@ -14,6 +14,9 @@ import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.channels.ReceiveChannel
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.mapNotNull
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.withTimeout
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonNamingStrategy
@@ -120,6 +123,12 @@ class ArchipelagoSocket(
 			}
 		}
 	}
+
+	fun packetFlow() =
+		events
+			.receiveAsFlow()
+			.mapNotNull { it as? Events.Packet }
+			.map { it.packet }
 
 	suspend inline fun <reified T : IncomingPacket> tryReceivePacketOf(): T {
 		while (true) {

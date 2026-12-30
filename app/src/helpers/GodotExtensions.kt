@@ -5,6 +5,7 @@ import godot.core.Key
 import godot.core.asCallable
 import godot.core.asNodePath
 import godot.core.asStringName
+import godot.coroutines.GodotDispatchers
 import godot.coroutines.await
 import godot.coroutines.launch
 import godot.extension.connectLambda
@@ -257,3 +258,6 @@ fun <T> Flow<T>.bindTo(property: KMutableProperty0<T>) =
 	node.launch {
 		collect { property.set(it) }
 	}
+
+fun Node.launchDeferred(block: suspend () -> Unit) =
+	launch(GodotDispatchers.MainThreadDeferred) { block() }
