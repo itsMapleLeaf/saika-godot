@@ -1,24 +1,15 @@
 package app
 
-import app.archipelago.*
+import app.archipelago.ArchipelagoAuthenticatedContext
+import app.archipelago.ArchipelagoConnectedContext
+import app.archipelago.ArchipelagoSocket
+import app.archipelago.GameName
 import app.helpers.PackedSceneCompanion
 import app.helpers.removeWhiteSpace
 import app.helpers.whenReady
 import godot.annotation.Script
 import godot.api.Control
 import godot.api.Node
-import kotlin.time.Duration.Companion.seconds
-
-private data class ConnectFormData(
-	var address: String = "localhost",
-)
-
-data class LoginFormData(
-	var address: String,
-	var slot: String = "Luna",
-	var game: String = "Autopelago",
-	var password: String = "",
-)
 
 @Script
 class App : Control() {
@@ -36,6 +27,17 @@ class App : Control() {
 			if (value != null) addChild(value)
 		}
 
+	private data class ConnectFormData(
+		var address: String = "localhost",
+	)
+
+	private data class LoginFormData(
+		var address: String,
+		var slot: String = "Luna",
+		var game: String = "Autopelago",
+		var password: String = "",
+	)
+
 	override fun _ready() {
 		showConnectForm()
 	}
@@ -43,15 +45,41 @@ class App : Control() {
 	private fun showConnectForm() {
 		val data = ConnectFormData()
 
-		suspend fun submit(): ArchipelagoConnectedSocketContext {
-			val socket = createSocket(data.address)
-			addChild(socket)
-			val roomInfo = socket.tryReceiveRoomInfo()
-			return ArchipelagoConnectedSocketContext(
-				socket = socket,
-				roomInfo = roomInfo,
-			)
+		fun String.parseSimpleAddressInput(): String {
+			var result = removeWhiteSpace()
+
+			val simpleAddressFormatRegex =
+				Regex("""(?:(ws|wss)://)?([a-z.]+)(?::(\d+))?""", RegexOption.IGNORE_CASE)
+
+			val matches = simpleAddressFormatRegex.matchEntire(result)
+			if (matches != null) {
+				var [protocol, host, port] = matches.destructured
+
+				val localhostAddresses =
+					setOf(
+						"localhost",
+						"0.0.0.0",
+						"127.0.0.1",
+						"::1",
+					)
+
+				protocol =
+					protocol.ifEmpty {
+						if (host in localhostAddresses) "ws" else "wss"
+					}
+
+				port = port.ifEmpty { "38281" }
+
+				result = "$protocol://$host:$port"
+			}
+
+			return result
 		}
+
+		suspend fun submit(): ArchipelagoConnectedContext =
+			ArchipelagoSocket(data.address.parseSimpleAddressInput())
+				.also(::addChild)
+				.awaitConnection()
 
 		currentView =
 			Form(
@@ -66,7 +94,7 @@ class App : Control() {
 			}
 	}
 
-	private fun showLoginForm(context: ArchipelagoConnectedSocketContext) {
+	private fun showLoginForm(context: ArchipelagoConnectedContext) {
 		val data = LoginFormData(context.socket.url)
 
 		currentView =
@@ -74,10 +102,14 @@ class App : Control() {
 				submitButtonText = "Join Game",
 				submitHandler =
 					Form.asyncSubmitHandler(
-						doSubmit = { context.login(data) },
-						afterSubmit = { connectedInfo ->
-							showTracker(context, connectedInfo)
+						doSubmit = {
+							context.login(
+								slotName = data.slot,
+								game = GameName(data.game),
+								password = data.password,
+							)
 						},
+						afterSubmit = ::showTracker,
 					),
 			).apply {
 				addLineEdit(editable = false) boundTo data::address
@@ -94,93 +126,10 @@ class App : Control() {
 			}
 	}
 
-	private fun showTracker(
-		context: ArchipelagoConnectedSocketContext,
-		connectedInfo: ConnectedPacket,
-	) {
+	private fun showTracker(context: ArchipelagoAuthenticatedContext) {
 		currentView =
 			Tracker.create().apply {
-				whenReady { init(context, connectedInfo) }
+				whenReady { init(context) }
 			}
 	}
-}
-
-private fun String.parseSimpleAddressInput(): String {
-	var result = removeWhiteSpace()
-
-	val simpleAddressFormatRegex =
-		Regex("""(?:(ws|wss)://)?([a-z.]+)(?::(\d+))?""", RegexOption.IGNORE_CASE)
-
-	val matches = simpleAddressFormatRegex.matchEntire(result)
-	if (matches != null) {
-		var [protocol, host, port] = matches.destructured
-
-		val localhostAddresses =
-			setOf(
-				"localhost",
-				"0.0.0.0",
-				"127.0.0.1",
-				"::1",
-			)
-
-		protocol =
-			protocol.ifEmpty {
-				if (host in localhostAddresses) "ws" else "wss"
-			}
-
-		port = port.ifEmpty { "38281" }
-
-		result = "$protocol://$host:$port"
-	}
-
-	return result
-}
-
-private fun createSocket(addressInput: String): ArchipelagoSocket {
-	val address = addressInput.parseSimpleAddressInput()
-	return ArchipelagoSocket(address)
-}
-
-private suspend fun ArchipelagoSocket.tryReceiveRoomInfo() =
-	withTimeoutYeeted(5.seconds) {
-		tryReceivePacketOf<RoomInfoPacket>()
-	}
-
-class ArchipelagoConnectedSocketContext(
-	val socket: ArchipelagoSocket,
-	val roomInfo: RoomInfoPacket,
-) {
-	val isPasswordRequired get() = roomInfo.password
-
-	suspend fun login(args: LoginFormData): ConnectedPacket {
-		socket.send(
-			ConnectPacket(
-				password = args.password,
-				name = args.slot,
-				game = GameName(args.game),
-			),
-		)
-
-		return socket.withTimeoutYeeted(5.seconds) {
-			while (true) {
-				when (val packet = socket.tryReceivePacket()) {
-					is ConnectedPacket -> {
-						return@withTimeoutYeeted packet
-					}
-
-					is ConnectionRefusedPacket -> {
-						throw LoginException(packet.errors)
-					}
-
-					else -> {}
-				}
-			}
-			@Suppress("KotlinUnreachableCode")
-			error("Unreachable")
-		}
-	}
-
-	class LoginException(
-		val errors: List<String>,
-	) : Exception("Login refused: ${errors.joinToString()}")
 }

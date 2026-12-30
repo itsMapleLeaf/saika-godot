@@ -12,15 +12,12 @@ import io.ktor.websocket.*
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.TimeoutCancellationException
-import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.channels.ReceiveChannel
-import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.mapNotNull
-import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.withTimeout
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonNamingStrategy
 import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
 
 private val socketJson =
 	Json {
@@ -49,8 +46,8 @@ class ArchipelagoSocket(
 
 	private var currentSocket: DefaultClientWebSocketSession? = null
 
-	val events: ReceiveChannel<Events>
-		field = Channel()
+	val events: SharedFlow<Events>
+		field = MutableSharedFlow<Events>()
 
 	sealed interface Events {
 		object Connected : Events
@@ -77,56 +74,55 @@ class ArchipelagoSocket(
 					client.webSocketSession(url)
 				} catch (ex: ConnectException) {
 					GD.printErr("Connection failed: $ex")
-					events.send(Events.ConnectionFailed)
+					events.emit(Events.ConnectionFailed)
 					return@launch
 				}
 
 			try {
 				currentSocket = socket
-				events.send(Events.Connected)
+				events.emit(Events.Connected)
 
 				while (true) {
 					val packets = socket.receiveDeserialized<List<IncomingPacket>>()
 					for (packet in packets) {
-						events.send(Events.Packet(packet))
+						events.emit(Events.Packet(packet))
 					}
 				}
 			} finally {
-				events.send(Events.Closed)
 				currentSocket = null
+				events.emit(Events.Closed)
 			}
 		}
 	}
 
-	fun send(vararg packets: OutgoingPacket) {
-		launch {
-			currentSocket?.sendSerialized(packets.toList())
-		}
+	suspend fun send(vararg packets: OutgoingPacket) {
+		currentSocket?.sendSerialized(packets.toList())
 	}
 
-	suspend fun tryReceivePacket(): IncomingPacket {
-		while (true) {
-			when (val event = events.receive()) {
-				is Events.ConnectionFailed -> {
-					throw ConnectException("Connection failed")
-				}
+	suspend fun tryReceivePacket(): IncomingPacket =
+		events
+			.mapNotNull { event ->
+				when (event) {
+					is Events.ConnectionFailed -> {
+						throw ConnectException("Connection failed")
+					}
 
-				Events.Closed -> {
-					throw ConnectException("Connection closed after opening")
-				}
+					Events.Closed -> {
+						throw ConnectException("Connection closed after opening")
+					}
 
-				is Events.Packet -> {
-					return event.packet
-				}
+					is Events.Packet -> {
+						event.packet
+					}
 
-				else -> {}
-			}
-		}
-	}
+					else -> {
+						null
+					}
+				}
+			}.first()
 
 	fun packetFlow() =
 		events
-			.receiveAsFlow()
 			.mapNotNull { it as? Events.Packet }
 			.map { it.packet }
 
@@ -138,7 +134,6 @@ class ArchipelagoSocket(
 	}
 
 	fun yeet() {
-		events.cancel()
 		launch(NonCancellable) {
 			currentSocket?.close()
 		}.invokeOnCompletion {
@@ -156,4 +151,83 @@ class ArchipelagoSocket(
 			yeet()
 			throw e
 		}
+
+	suspend fun awaitConnection(): ArchipelagoConnectedContext {
+		val roomInfo =
+			withTimeoutYeeted(5.seconds) {
+				tryReceivePacketOf<RoomInfoPacket>()
+			}
+
+		return ArchipelagoConnectedContext(
+			socket = this,
+			roomInfo = roomInfo,
+		)
+	}
+}
+
+class ArchipelagoConnectedContext(
+	val socket: ArchipelagoSocket,
+	val roomInfo: RoomInfoPacket,
+) {
+	val isPasswordRequired get() = roomInfo.password
+
+	suspend fun login(
+		slotName: String,
+		game: GameName,
+		password: String,
+	): ArchipelagoAuthenticatedContext {
+		socket.send(
+			ConnectPacket(
+				name = slotName,
+				game = game,
+				password = password,
+			),
+		)
+
+		val connectedPacket =
+			socket.withTimeoutYeeted(5.seconds) {
+				while (true) {
+					when (val packet = socket.tryReceivePacket()) {
+						is ConnectedPacket -> {
+							return@withTimeoutYeeted packet
+						}
+
+						is ConnectionRefusedPacket -> {
+							throw LoginException(packet.errors)
+						}
+
+						else -> {}
+					}
+				}
+				@Suppress("KotlinUnreachableCode")
+				error("Unreachable")
+			}
+
+		return ArchipelagoAuthenticatedContext(socket, roomInfo, connectedPacket)
+	}
+
+	class LoginException(
+		val errors: List<String>,
+	) : Exception("Login refused: ${errors.joinToString()}")
+}
+
+class ArchipelagoAuthenticatedContext(
+	val socket: ArchipelagoSocket,
+	val roomInfo: RoomInfoPacket,
+	val connectedInfo: ConnectedPacket,
+) {
+	suspend fun say(messageText: String) {
+		socket.send(SayPacket(messageText))
+
+		withTimeout(5.seconds) {
+			while (true) {
+				val packet = socket.tryReceivePacketOf<PrintJSONPacket>()
+				if (packet.type == PrintJSONType.Chat &&
+					packet.slot == connectedInfo.slot
+				) {
+					break
+				}
+			}
+		}
+	}
 }

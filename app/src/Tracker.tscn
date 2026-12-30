@@ -25,9 +25,9 @@ corner_radius_top_right = 4
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_falw6"]
 content_margin_left = 10.0
-content_margin_top = 2.0
+content_margin_top = 4.0
 content_margin_right = 10.0
-content_margin_bottom = 2.0
+content_margin_bottom = 4.0
 
 [node name="Tracker" type="PanelContainer" unique_id=1468644664]
 anchors_preset = 15
@@ -96,8 +96,8 @@ unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3
 focus_mode = 2
-theme_override_constants/line_separation = -2
-theme_override_constants/paragraph_separation = 4
+theme_override_constants/line_separation = 0
+theme_override_constants/paragraph_separation = 10
 theme_override_styles/normal = SubResource("StyleBoxEmpty_falw6")
 bbcode_enabled = true
 text = "[color=red]hello[/color] [color=blue]world[/color]

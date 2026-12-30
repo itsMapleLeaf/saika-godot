@@ -1,6 +1,8 @@
 package app.helpers
 
 import godot.global.GD
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.descriptors.PrimitiveKind
 import kotlinx.serialization.descriptors.PrimitiveSerialDescriptor
@@ -104,3 +106,5 @@ fun <T> observed(
 ) = Delegates.observable(initialValue) { _, _, newValue -> onChange(newValue) }
 
 fun String.removeWhiteSpace() = replace(Regex("""\s+"""), "")
+
+fun Flow<Boolean>.mapNot() = map { !it }

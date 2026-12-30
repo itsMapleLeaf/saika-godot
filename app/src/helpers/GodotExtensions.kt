@@ -12,6 +12,7 @@ import godot.extension.connectLambda
 import godot.extension.getNodeAs
 import godot.global.GD
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 import kotlin.properties.ReadWriteProperty
 import kotlin.reflect.KMutableProperty0
 import kotlin.reflect.KMutableProperty1
@@ -253,11 +254,36 @@ fun <T> Node.listenTo(
 	callback: KtSignalCallback<T>,
 ): KtSignalUnlisten = signal.bindTo(this, callback)
 
+@Suppress("DeprecatedCallableAddReplaceWith")
+@Deprecated("Use syncProp instead")
 context(node: Node)
 fun <T> Flow<T>.bindTo(property: KMutableProperty0<T>) =
 	node.launch {
 		collect { property.set(it) }
 	}
+
+@Suppress("DeprecatedCallableAddReplaceWith")
+@Deprecated("Use syncProp instead")
+context(node: Node)
+inline fun <In, Out> Flow<In>.bindTo(
+	property: KMutableProperty0<Out>,
+	crossinline transform: suspend (In) -> Out,
+) = map(transform).bindTo(property)
+
+fun <T> Node.syncProp(
+	source: Flow<T>,
+	destination: KMutableProperty0<T>,
+) = launch {
+	source.collect { destination.set(it) }
+}
+
+inline fun <In, Out> Node.syncProp(
+	source: Flow<In>,
+	destination: KMutableProperty0<Out>,
+	crossinline transform: suspend (In) -> Out,
+) = launch {
+	source.map(transform).collect { destination.set(it) }
+}
 
 fun Node.launchDeferred(block: suspend () -> Unit) =
 	launch(GodotDispatchers.MainThreadDeferred) { block() }
