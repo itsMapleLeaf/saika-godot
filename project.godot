@@ -42,12 +42,10 @@ folder_colors={
 "res://app/session/": "orange",
 "res://app/shared/": "blue",
 "res://app/ui/": "pink",
-"res://assets/": "yellow",
-"res://docs/": "green",
+"res://docs/": "yellow",
 "res://game/extensions/": "green",
 "res://game/ui/": "pink",
-"res://jvm/": "teal",
-"res://tests/": "blue"
+"res://test/": "green"
 }
 
 [gui]

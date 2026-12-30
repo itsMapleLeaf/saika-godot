@@ -4,10 +4,20 @@ import app.archipelago.*
 import app.helpers.PackedSceneCompanion
 import app.helpers.removeWhiteSpace
 import godot.annotation.Script
-import godot.api.*
-import godot.core.StringName
-import godot.extension.connectLambda
+import godot.api.Control
+import godot.api.Node
 import kotlin.time.Duration.Companion.seconds
+
+private data class ConnectFormData(
+	var address: String = "localhost",
+)
+
+data class LoginFormData(
+	var address: String,
+	var slot: String = "Luna",
+	var game: String = "Autopelago",
+	var password: String = "",
+)
 
 @Script
 class App : Control() {
@@ -24,25 +34,6 @@ class App : Control() {
 			field = value
 			if (value != null) addChild(value)
 		}
-
-	private data class ConnectFormData(
-		var address: String = "localhost",
-	)
-
-	private data class LoginFormData(
-		var address: String,
-		var slot: String = "Luna",
-		var game: String = "Autopelago",
-		var password: String = "",
-	)
-
-	private data class ArchipelagoSocketContext(
-		val socket: ArchipelagoSocket,
-		val address: String,
-		val roomInfo: RoomInfoPacket,
-	) {
-		val isPasswordRequired get() = roomInfo.password
-	}
 
 	override fun _ready() {
 		showConnectForm()
@@ -70,8 +61,7 @@ class App : Control() {
 			Form(
 				submitButtonText = "Join Game",
 				handleSubmit = {
-					login(context, data)
-					showTracker(context)
+					showTracker(context, context.login(data))
 				},
 			).apply {
 				addLineEdit(editable = false) boundTo data::address
@@ -88,54 +78,14 @@ class App : Control() {
 			}
 	}
 
-	private fun showTracker(context: ArchipelagoSocketContext) {
-		// TODO: extract all this stuff to a standalone scene, probably
-
-		val disconnectButton =
-			Button().apply {
-				text = "Disconnect"
-				pressed.connectLambda {
-					context.socket.yeet()
-					showConnectForm()
-				}
-			}
-
-		val changeSlotButton =
-			Button().apply {
-				text = "Change Slot"
-				pressed.connectLambda {
-					context.socket.yeet()
-
-					val newSocket = ArchipelagoSocket(context.address)
-					this@App.addChild(newSocket)
-					showLoginForm(
-						context.copy(socket = newSocket),
-					)
-				}
-			}
-
-		val tracker =
-			Label().apply {
-				name = StringName("Tracker")
-				text = "Tracker!"
-			}
-
+	private fun showTracker(
+		context: ArchipelagoSocketContext,
+		connectedInfo: ConnectedPacket,
+	) {
 		currentView =
-			VBoxContainer().apply {
-				addChild(tracker)
-				addChild(
-					HBoxContainer().apply {
-						addChild(disconnectButton)
-						addChild(changeSlotButton)
-					},
-				)
+			Tracker.create().also { tracker ->
+				tracker.render(context, connectedInfo)
 			}
-
-		// owner can only be set after it's added to the tree
-		with(tracker) {
-			owner = this@App
-			uniqueNameInOwner = true
-		}
 	}
 
 	private suspend fun connect(addressInput: String): ArchipelagoSocketContext {
@@ -152,39 +102,6 @@ class App : Control() {
 			address = address,
 			roomInfo = roomInfo,
 		)
-	}
-
-	private class LoginException(
-		@Suppress("CanBeParameter") val errors: List<String>,
-	) : Exception("Login refused: ${errors.joinToString()}")
-
-	private suspend fun login(
-		context: ArchipelagoSocketContext,
-		args: LoginFormData,
-	) {
-		context.socket.send(
-			ConnectPacket(
-				password = args.password,
-				name = args.slot,
-				game = GameName(args.game),
-			),
-		)
-
-		context.socket.withTimeoutYeeted(5.seconds) {
-			while (true) {
-				when (val packet = context.socket.tryReceivePacket()) {
-					is ConnectedPacket -> {
-						break
-					}
-
-					is ConnectionRefusedPacket -> {
-						throw LoginException(packet.errors)
-					}
-
-					else -> {}
-				}
-			}
-		}
 	}
 }
 
@@ -217,4 +134,44 @@ private fun String.parseSimpleAddressInput(): String {
 	}
 
 	return result
+}
+
+class ArchipelagoSocketContext(
+	val socket: ArchipelagoSocket,
+	val address: String,
+	val roomInfo: RoomInfoPacket,
+) {
+	val isPasswordRequired get() = roomInfo.password
+
+	suspend fun login(args: LoginFormData): ConnectedPacket {
+		socket.send(
+			ConnectPacket(
+				password = args.password,
+				name = args.slot,
+				game = GameName(args.game),
+			),
+		)
+
+		return socket.withTimeoutYeeted(5.seconds) {
+			while (true) {
+				when (val packet = socket.tryReceivePacket()) {
+					is ConnectedPacket -> {
+						return@withTimeoutYeeted packet
+					}
+
+					is ConnectionRefusedPacket -> {
+						throw LoginException(packet.errors)
+					}
+
+					else -> {}
+				}
+			}
+			@Suppress("KotlinUnreachableCode")
+			error("Unreachable")
+		}
+	}
+
+	class LoginException(
+		@Suppress("CanBeParameter") val errors: List<String>,
+	) : Exception("Login refused: ${errors.joinToString()}")
 }

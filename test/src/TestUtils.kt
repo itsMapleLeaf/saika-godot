@@ -1,4 +1,4 @@
-package tests
+package test
 
 import godot.api.Button
 import godot.api.CanvasItem

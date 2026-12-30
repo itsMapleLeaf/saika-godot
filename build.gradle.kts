@@ -51,12 +51,12 @@ godot {
 }
 
 sourceSets.main {
-	kotlin.srcDirs("app", "tests")
+	kotlin.srcDirs("app/src", "test/src")
 }
 
 idea.module.settings {
-	packagePrefix["app"] = "app"
-	packagePrefix["tests"] = "tests"
+	packagePrefix["app/src"] = "app"
+	packagePrefix["test/src"] = "test"
 }
 
 tasks.test {
@@ -68,7 +68,7 @@ tasks.register<Exec>("godotTests") {
 	commandLine(
 		providers.gradleProperty("godotExecutable").getOrElse("godot"),
 		"--scene",
-		"res://tests/AppTests.tscn",
+		"res://test/src/AppTests.tscn",
 		"--headless",
 	)
 	dependsOn(tasks.build)

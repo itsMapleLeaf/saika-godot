@@ -1,4 +1,4 @@
-package tests
+package test
 
 import app.App
 import app.helpers.getNodeChecked
@@ -12,7 +12,6 @@ import godot.global.GD
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-@Suppress("TestFunctionName")
 @Script
 class AppTests : Node() {
 	override fun _ready() {

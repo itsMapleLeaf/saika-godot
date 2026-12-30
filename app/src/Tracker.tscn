@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://bw40ddfyruno"]
 
-[ext_resource type="Script" uid="uid://bpyjsynduy65v" path="res://app/Tracker.kt" id="1_fe6fr"]
+[ext_resource type="Script" uid="uid://bpyjsynduy65v" path="res://app/src/Tracker.kt" id="1_fe6fr"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_j0png"]
 
@@ -65,7 +65,8 @@ popup/item_0/id = 0
 popup/item_1/text = "Change Slot"
 popup/item_1/id = 1
 
-[node name="LineEdit" type="LineEdit" parent="MarginContainer/VBoxContainer/HBoxContainer" unique_id=1928170656]
+[node name="MessageInput" type="LineEdit" parent="MarginContainer/VBoxContainer/HBoxContainer" unique_id=1928170656]
+unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 placeholder_text = "Chatting as {SlotName}..."
