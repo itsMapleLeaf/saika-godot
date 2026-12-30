@@ -1,0 +1,3 @@
+[submodule "test/resources/archipelago"]
+	path = test/resources/archipelago
+	url = https://github.com/ArchipelagoMW/Archipelago
