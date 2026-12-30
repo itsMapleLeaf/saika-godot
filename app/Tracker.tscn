@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://bw40ddfyruno"]
 
-[ext_resource type="Script" uid="uid://bpyjsynduy65v" path="res://src/main/Tracker.kt" id="1_fe6fr"]
+[ext_resource type="Script" uid="uid://bpyjsynduy65v" path="res://app/Tracker.kt" id="1_fe6fr"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_j0png"]
 

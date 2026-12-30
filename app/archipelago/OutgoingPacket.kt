@@ -1,4 +1,4 @@
-package main.archipelago
+package app.archipelago
 
 import kotlinx.serialization.EncodeDefault
 import kotlinx.serialization.SerialName

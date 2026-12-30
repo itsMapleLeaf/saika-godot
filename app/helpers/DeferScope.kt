@@ -1,4 +1,4 @@
-package main.helpers
+package app.helpers
 
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext

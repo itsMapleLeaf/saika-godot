@@ -1,5 +1,9 @@
-package main
+package app
 
+import app.helpers.KtSignal
+import app.helpers.bindTo
+import app.helpers.ktSignalOf
+import app.helpers.whenReady
 import godot.annotation.Script
 import godot.api.*
 import godot.core.asStringName
@@ -7,10 +11,6 @@ import godot.coroutines.launch
 import godot.extension.connectLambda
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
-import main.helpers.KtSignal
-import main.helpers.bindTo
-import main.helpers.ktSignalOf
-import main.helpers.whenReady
 import kotlin.reflect.KMutableProperty0
 
 @Script

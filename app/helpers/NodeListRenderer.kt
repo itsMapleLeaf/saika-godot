@@ -1,4 +1,4 @@
-package main.helpers
+package app.helpers
 
 import godot.api.Node
 

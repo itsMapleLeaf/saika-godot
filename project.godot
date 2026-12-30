@@ -34,19 +34,20 @@ enabled=PackedStringArray("res://addons/godot_analyzer/plugin.cfg")
 
 folder_colors={
 "res://addons/": "red",
-"res://app/": "teal",
+"res://app/": "orange",
 "res://app/archipelago/": "teal",
 "res://app/data/": "yellow",
 "res://app/helpers/": "blue",
 "res://app/sandbox/": "yellow",
 "res://app/session/": "orange",
+"res://app/shared/": "blue",
 "res://app/ui/": "pink",
-"res://assets/": "orange",
-"res://docs/": "blue",
+"res://assets/": "yellow",
+"res://docs/": "green",
 "res://game/extensions/": "green",
 "res://game/ui/": "pink",
-"res://jvm/": "gray",
-"res://src/shared/": "blue"
+"res://jvm/": "teal",
+"res://tests/": "blue"
 }
 
 [gui]

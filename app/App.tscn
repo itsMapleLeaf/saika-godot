@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://dsb6l2head0o7"]
 
-[ext_resource type="Script" path="res://src/main/App.kt" id="1_eewff"]
+[ext_resource type="Script" path="res://app/App.kt" id="1_eewff"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_lnk3x"]
 content_margin_left = 16.0

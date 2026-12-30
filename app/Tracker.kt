@@ -1,8 +1,8 @@
-package main
+package app
 
+import app.helpers.PackedSceneCompanion
 import godot.annotation.Script
 import godot.api.Control
-import main.helpers.PackedSceneCompanion
 
 @Script
 class Tracker : Control() {

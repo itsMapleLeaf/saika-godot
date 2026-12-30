@@ -1,4 +1,4 @@
-package main.archipelago
+package app.archipelago
 
 import godot.annotation.Script
 import godot.api.Node

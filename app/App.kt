@@ -1,15 +1,18 @@
-package main
+package app
 
+import app.archipelago.*
+import app.helpers.PackedSceneCompanion
+import app.helpers.removeWhiteSpace
 import godot.annotation.Script
 import godot.api.*
 import godot.core.StringName
 import godot.extension.connectLambda
-import main.archipelago.*
-import main.helpers.removeWhiteSpace
 import kotlin.time.Duration.Companion.seconds
 
 @Script
 class App : Control() {
+	companion object : PackedSceneCompanion<App>("uid://dsb6l2head0o7")
+
 	private var currentView: Node? = null
 		set(value) {
 			field?.let {

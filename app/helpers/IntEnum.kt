@@ -1,4 +1,4 @@
-package main.helpers
+package app.helpers
 
 interface IntEnum {
 	val value: Int

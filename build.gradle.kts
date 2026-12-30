@@ -24,7 +24,7 @@ dependencies {
 	implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.12.0")
 
 	implementation(kotlin("reflect"))
-	testImplementation(kotlin("test-junit"))
+	implementation(kotlin("test"))
 }
 
 repositories {
@@ -51,23 +51,25 @@ godot {
 }
 
 sourceSets.main {
-	kotlin.srcDir("src/main")
-}
-
-sourceSets.test {
-	kotlin.srcDir("src/test")
+	kotlin.srcDirs("app", "tests")
 }
 
 idea.module.settings {
-	packagePrefix["src/main"] = "main"
-	packagePrefix["src/test"] = "test"
+	packagePrefix["app"] = "app"
+	packagePrefix["tests"] = "tests"
 }
 
 tasks.test {
-	dependsOn("copyUserCode", "syncSplitDependencies")
-	systemProperty(
-		"godotExecutable",
-		providers.gradleProperty("godotExecutable").get(),
+	enabled = false
+}
+
+tasks.register<Exec>("godotTests") {
+	description = "Run app tests in Godot"
+	commandLine(
+		providers.gradleProperty("godotExecutable").getOrElse("godot"),
+		"--scene",
+		"res://tests/AppTests.tscn",
+		"--headless",
 	)
-	outputs.upToDateWhen { false }
+	dependsOn(tasks.build)
 }

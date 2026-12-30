@@ -1,4 +1,4 @@
-package main.helpers
+package app.helpers
 
 typealias EventListener<T> = (data: T) -> Unit
 typealias UnlistenFn = () -> Unit
