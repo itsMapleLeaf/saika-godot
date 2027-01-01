@@ -49,6 +49,11 @@ class ArchipelagoSocket(
 	val events: SharedFlow<Events>
 		field = MutableSharedFlow<Events>()
 
+	val packets get() =
+		events
+			.mapNotNull { it as? Events.Packet }
+			.map { it.packet }
+
 	sealed interface Events {
 		object Connected : Events
 
@@ -121,11 +126,6 @@ class ArchipelagoSocket(
 				}
 			}.first()
 
-	fun packetFlow() =
-		events
-			.mapNotNull { it as? Events.Packet }
-			.map { it.packet }
-
 	suspend inline fun <reified T : IncomingPacket> tryReceivePacketOf(): T {
 		while (true) {
 			val packet = tryReceivePacket()
@@ -152,82 +152,102 @@ class ArchipelagoSocket(
 			throw e
 		}
 
-	suspend fun awaitConnection(): ArchipelagoConnectedContext {
+	suspend fun awaitConnection(): JoinedRoomContext {
 		val roomInfo =
 			withTimeoutYeeted(5.seconds) {
 				tryReceivePacketOf<RoomInfoPacket>()
 			}
 
-		return ArchipelagoConnectedContext(
+		return JoinedRoomContext(
 			socket = this,
-			roomInfo = roomInfo,
+			room = roomInfo,
 		)
 	}
-}
 
-class ArchipelagoConnectedContext(
-	val socket: ArchipelagoSocket,
-	val roomInfo: RoomInfoPacket,
-) {
-	val isPasswordRequired get() = roomInfo.password
+	interface ConnectedSocketContext {
+		val socket: ArchipelagoSocket
+		val room: RoomInfoPacket
 
-	suspend fun login(
-		slotName: String,
-		game: GameName,
-		password: String,
-	): ArchipelagoAuthenticatedContext {
-		socket.send(
-			ConnectPacket(
-				name = slotName,
-				game = game,
-				password = password,
-			),
-		)
-
-		val connectedPacket =
-			socket.withTimeoutYeeted(5.seconds) {
-				while (true) {
-					when (val packet = socket.tryReceivePacket()) {
-						is ConnectedPacket -> {
-							return@withTimeoutYeeted packet
-						}
-
-						is ConnectionRefusedPacket -> {
-							throw LoginException(packet.errors)
-						}
-
-						else -> {}
-					}
-				}
-				@Suppress("KotlinUnreachableCode")
-				error("Unreachable")
+		context(node: Node)
+		fun onPacket(collector: (packet: IncomingPacket) -> Unit) =
+			node.launch {
+				socket.packets.collect(collector)
 			}
+	}
 
-		return ArchipelagoAuthenticatedContext(socket, roomInfo, connectedPacket)
+	class JoinedRoomContext(
+		override val socket: ArchipelagoSocket,
+		override val room: RoomInfoPacket,
+	) : ConnectedSocketContext {
+		val isPasswordRequired get() = room.password
+
+		suspend fun login(
+			slotName: String,
+			game: GameName,
+			password: String,
+		): AuthenticatedContext {
+			socket.send(
+				ConnectPacket(
+					name = slotName,
+					game = game,
+					password = password,
+				),
+			)
+
+			val connectedPacket =
+				socket.withTimeoutYeeted(5.seconds) {
+					while (true) {
+						when (val packet = socket.tryReceivePacket()) {
+							is ConnectedPacket -> {
+								return@withTimeoutYeeted packet
+							}
+
+							is ConnectionRefusedPacket -> {
+								throw LoginException(packet.errors)
+							}
+
+							else -> {}
+						}
+					}
+					@Suppress("KotlinUnreachableCode")
+					error("Unreachable")
+				}
+
+			return AuthenticatedContext(socket, room, connectedPacket)
+		}
 	}
 
 	class LoginException(
 		val errors: List<String>,
 	) : Exception("Login refused: ${errors.joinToString()}")
-}
 
-class ArchipelagoAuthenticatedContext(
-	val socket: ArchipelagoSocket,
-	val roomInfo: RoomInfoPacket,
-	val connectedInfo: ConnectedPacket,
-) {
-	suspend fun say(messageText: String) {
-		socket.send(SayPacket(messageText))
+	class AuthenticatedContext(
+		override val socket: ArchipelagoSocket,
+		override val room: RoomInfoPacket,
+		val auth: ConnectedPacket,
+	) : ConnectedSocketContext {
+		val localSlot = auth.run { slotInfo.getValue(slot) }
 
-		withTimeout(5.seconds) {
-			while (true) {
-				val packet = socket.tryReceivePacketOf<PrintJSONPacket>()
-				if (packet.type == PrintJSONType.Chat &&
-					packet.slot == connectedInfo.slot
-				) {
-					break
+		suspend fun say(messageText: String) {
+			socket.send(SayPacket(messageText))
+
+			withTimeout(5.seconds) {
+				while (true) {
+					val packet = socket.tryReceivePacketOf<PrintJSONPacket>()
+					if (packet.type == PrintJSONType.Chat &&
+						packet.slot == auth.slot
+					) {
+						break
+					}
 				}
 			}
 		}
 	}
 }
+
+@Suppress("ktlint:standard:max-line-length")
+context(node: Node)
+inline fun <reified T : IncomingPacket> ArchipelagoSocket.ConnectedSocketContext.onPacketOf(crossinline collector: (packet: T) -> Unit) =
+	onPacket { packet ->
+		if (packet is T) collector(packet)
+	}

@@ -1,7 +1,5 @@
 package app
 
-import app.archipelago.ArchipelagoAuthenticatedContext
-import app.archipelago.ArchipelagoConnectedContext
 import app.archipelago.ArchipelagoSocket
 import app.archipelago.GameName
 import app.helpers.PackedSceneCompanion
@@ -76,7 +74,7 @@ class App : Control() {
 			return result
 		}
 
-		suspend fun submit(): ArchipelagoConnectedContext =
+		suspend fun submit(): ArchipelagoSocket.JoinedRoomContext =
 			ArchipelagoSocket(data.address.parseSimpleAddressInput())
 				.also(::addChild)
 				.awaitConnection()
@@ -94,7 +92,7 @@ class App : Control() {
 			}
 	}
 
-	private fun showLoginForm(context: ArchipelagoConnectedContext) {
+	private fun showLoginForm(context: ArchipelagoSocket.JoinedRoomContext) {
 		val data = LoginFormData(context.socket.url)
 
 		currentView =
@@ -126,10 +124,10 @@ class App : Control() {
 			}
 	}
 
-	private fun showTracker(context: ArchipelagoAuthenticatedContext) {
+	private fun showTracker(context: ArchipelagoSocket.AuthenticatedContext) {
 		currentView =
 			Tracker.create().apply {
-				whenReady { init(context) }
+				whenReady { setup(context) }
 			}
 	}
 }

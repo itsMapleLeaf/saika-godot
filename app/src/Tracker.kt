@@ -1,7 +1,8 @@
 package app
 
-import app.archipelago.ArchipelagoAuthenticatedContext
+import app.archipelago.ArchipelagoSocket
 import app.archipelago.PrintJSONPacket
+import app.archipelago.onPacketOf
 import app.helpers.PackedSceneCompanion
 import app.helpers.getNodeChecked
 import app.helpers.syncProp
@@ -19,19 +20,28 @@ import kotlinx.coroutines.flow.MutableStateFlow
 class Tracker : Control() {
 	companion object : PackedSceneCompanion<Tracker>("uid://bw40ddfyruno")
 
-	fun init(context: ArchipelagoAuthenticatedContext) {
-		val localSlot =
-			context.connectedInfo.slotInfo.getValue(
-				context.connectedInfo.slot,
+	fun setup(context: ArchipelagoSocket.AuthenticatedContext) {
+		setupChatInput(context)
+		setupChatContent(context)
+	}
+
+	private fun setupChatContent(context: ArchipelagoSocket.AuthenticatedContext) {
+		val chatContent = getNodeChecked<RichTextLabel>("%ChatContent")
+		chatContent.text = ""
+
+		context.onPacketOf<PrintJSONPacket> { packet ->
+			chatContent.appendText(
+				packet.data.joinToString("") { it.text } + "\n",
 			)
+		}
+	}
 
-		// TODO: move message input stuff to separate component/scene
-
+	private fun setupChatInput(context: ArchipelagoSocket.AuthenticatedContext) {
 		val messageSubmitPending = MutableStateFlow(false)
 
 		val messageInput =
 			getNodeChecked<LineEdit>("%MessageInput").apply {
-				placeholderText = "Chatting as ${localSlot.name}..."
+				placeholderText = "Chatting as ${context.localSlot.name}..."
 				syncProp(messageSubmitPending, ::editable) { !it }
 			}
 
@@ -62,38 +72,6 @@ class Tracker : Control() {
 			syncProp(messageSubmitPending, ::disabled)
 			pressed.connectLambda {
 				submitMessage()
-			}
-		}
-
-		val chatContent = getNodeChecked<RichTextLabel>("%ChatContent")
-		chatContent.text = ""
-
-		launch {
-			context.socket.packetFlow().collect { packet ->
-				when (packet) {
-					// is BouncedPacket -> TODO()
-					// is ConnectedPacket -> TODO()
-					// is ConnectionRefusedPacket -> TODO()
-					// is DataPackagePacket -> TODO()
-					// is InvalidPacket -> TODO()
-					// is LocationInfoPacket -> TODO()
-
-					is PrintJSONPacket -> {
-						chatContent.appendText(
-							packet.data.joinToString("") { it.text } + "\n",
-						)
-					}
-
-					// is ReceivedItemsPacket -> TODO()
-					// is RetrievedPacket -> TODO()
-					// is RoomInfoPacket -> TODO()
-					// is RoomUpdatePacket -> TODO()
-					// is SetReplyPacket -> TODO()
-
-					else -> {
-						GD.print("Unhandled packet: $packet")
-					}
-				}
 			}
 		}
 	}
